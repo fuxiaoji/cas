@@ -24,11 +24,16 @@ func show_receipt(point: Vector2, success: bool, animated: bool) -> void:
 	set_process(true)
 	queue_redraw()
 
+func clear_receipt() -> void:
+	world_point = Vector2.INF
+	set_process(false)
+	queue_redraw()
+
 func _process(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= LIFETIME:
-		world_point = Vector2.INF
-		set_process(false)
+		clear_receipt()
+		return
 	queue_redraw()
 
 func _draw() -> void:

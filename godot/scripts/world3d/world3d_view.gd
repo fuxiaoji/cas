@@ -619,7 +619,7 @@ func _add_actor(id:String,row:Dictionary,model_id:String)->void:
 			if _models[path]!=null:model=(_models[path] as PackedScene).instantiate() as Node3D;anchor.add_child(model);_vertex_color(model)
 	if model==null:
 		sprite=Sprite3D.new();sprite.name="OwnIdentityBody";sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED;sprite.shaded=false;sprite.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD;sprite.alpha_scissor_threshold=.12;sprite.double_sided=true;sprite.no_depth_test=false;anchor.add_child(sprite)
-	var record:Dictionary={"node":anchor,"model":model,"sprite":sprite,"model_id":model_id,"row":row,"target":Vector3.ZERO,"from":Vector3.ZERO,"sample_age":0.0,"sample_duration":SAMPLE_INTERVAL_S,"direction":Vector2.ZERO,"moving":false,"walk_time":0.0,"walk_weight":0.0,"phase":float(posmod(int(row.get("id",0)),19))*.193,"primed":false,"reference_height":512.0,"frame_key":"","fallen":null,"fallen_key":"","rotor":model.find_child("MainRotor",true,false) if model!=null else null}
+	var record:Dictionary={"node":anchor,"model":model,"sprite":sprite,"model_id":model_id,"row":row,"target":Vector3.ZERO,"from":Vector3.ZERO,"sample_age":0.0,"sample_duration":SAMPLE_INTERVAL_S,"direction":Vector2.ZERO,"moving":false,"walk_time":0.0,"walk_weight":0.0,"phase":float(posmod(int(row.get("id",0)),19))*.193,"primed":false,"reference_height":512.0,"frame_key":"","fallen":null,"fallen_key":null,"rotor":model.find_child("MainRotor",true,false) if model!=null else null}
 	if model!=null:
 		if model_id=="procedural_transport_aircraft":record["props"]=[model.get_node("PropL"),model.get_node("PropR")]
 		if model_id=="cas_attack_helicopter":preload("res://scripts/world3d/island_air_art.gd").gunship_pods(model)
@@ -721,6 +721,7 @@ func _animate_body(record:Dictionary)->void:
 	elif not bool(record.get("moving",false)) and _clock<float(record.get("fire_until",-1)):state="fire"
 	if not playing and state=="walk":state="idle"
 	record["state"]=state
+	if state=="defeated" and _same_fallen_pose(record,id,row):return
 	var step_time:float=float(record.walk_time)+float(record.phase)
 	var frame:Dictionary=Art.frame(id,state,step_time if state=="walk" else _clock+float(record.phase),int(row.get("id",0)))
 	var legacy_walk:bool=frame.is_empty()
@@ -728,7 +729,9 @@ func _animate_body(record:Dictionary)->void:
 		if str(row.get("side","allies"))=="allies":
 			# Unknown friendly identity stays explicitly unpictured; another recruit
 			# or the hostile security sheet is never borrowed as her miniature.
-			sprite.visible=false;return
+			sprite.visible=false
+			if is_instance_valid(record.fallen):record.fallen.hide()
+			return
 		# Enemy security uses its own registered sheet, never another recruit's image.
 		var enemy:Texture2D=Art.texture("res://assets/tactical/sprites/enemy-security-sheet.png")
 		if enemy!=null:
@@ -780,14 +783,21 @@ func _update_body_facing(record:Dictionary)->void:
 		var rect:Array=frame.rect;var pivot:Array=frame.pivot
 		record.sprite.offset=Vector2((float(rect[2])*.5-float(pivot[0]))*(-1.0 if record.sprite.flip_h else 1.0),float(pivot[1])-float(rect[3])*.5)
 
+func _same_fallen_pose(record:Dictionary,id:String,row:Dictionary)->bool:
+	# Defeat frames depend on identity and seed, never on the animation clock.
+	# Avoid stringifying transforms or allocating a new key on each animation tick.
+	if not is_instance_valid(record.fallen) or not record.fallen.visible or record.sprite.visible:return false
+	var pose: Dictionary = record.fallen_key
+	return (pose.unit_id==id and pose.seed==int(row.get("id",0)) and pose.side==row.get("side","allies")
+		and pose.direction==record.direction and pose.at==record.node.position
+		and pose.basis==camera.global_basis and pose.view==view_mode and pose.surface==surface.get_instance_id())
+
 func _place_fallen(record:Dictionary,frame:Dictionary,texture:Texture2D)->void:
 	# The authored defeat image already contains a horizontal pose. It is an SD
 	# image, not a flat ground decal: face the camera exactly, just as the living
 	# SD image does. Keep depth testing and the same public ground anchor.
 	var at:Vector3=record.node.position
 	var facing_basis:Basis=camera.global_basis.orthonormalized()
-	var key:String=str(record.frame_key)+str(record.sprite.region_rect)+str(view_mode)+str(record.sprite.flip_h)+str(frame.get("reference_height",0))+str(facing_basis)+str(at)+str(surface.get_instance_id())
-	if str(record.fallen_key)==key and is_instance_valid(record.fallen):record.fallen.show();return
 	if not is_instance_valid(record.fallen):
 		var fallen:Sprite3D=Sprite3D.new();fallen.name="OwnIdentityFallenLying2D";fallen.billboard=BaseMaterial3D.BILLBOARD_ENABLED;fallen.shaded=false;fallen.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD;fallen.alpha_scissor_threshold=.12;fallen.double_sided=true;fallen.no_depth_test=false;fallen.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;record.node.add_child(fallen);record["fallen"]=fallen
 	var fallen:Sprite3D=record.fallen
@@ -819,7 +829,11 @@ func _place_fallen(record:Dictionary,frame:Dictionary,texture:Texture2D)->void:
 			var sample:Vector3=at+facing_basis*Vector3(cx,cy,0)
 			lift=maxf(lift,surface_height_at(sample)-sample.y+.05)
 	fallen.position=Vector3(0,lift,0)
-	fallen.show();record["fallen_key"]=key
+	var row: Dictionary = record.row
+	record.fallen_key={"unit_id":str(row.get("unit_id","")), "seed":int(row.get("id",0)),
+		"side":row.get("side","allies"), "direction":record.direction, "at":at,
+		"basis":camera.global_basis, "view":view_mode, "surface":surface.get_instance_id()}
+	fallen.show()
 
 func surface_height_at(world:Vector3)->float:
 	return surface.surface_at(Vector2(world.x,world.z)+surface.origin)

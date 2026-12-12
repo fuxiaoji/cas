@@ -118,7 +118,9 @@ func _layout_hint() -> void:
 	if _panel == null:
 		return
 	var panel_width: float = minf(610.0, maxf(250.0, size.x * .65))
-	_panel.position = Vector2(maxf(safe_margin, (size.x-panel_width)*.5), safe_margin)
+	# Keep time controls clickable during the guided land exercises.
+	var inset := 104.0 if _focus == "land" and size.y >= 630 else safe_margin
+	_panel.position = Vector2(maxf(safe_margin, (size.x-panel_width)*.5), inset)
 	_panel.size = Vector2(minf(panel_width, maxf(100.0, size.x-safe_margin*2)), clampf(_panel.get_combined_minimum_size().y, 72, 90))
 	queue_redraw()
 

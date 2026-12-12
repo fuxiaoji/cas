@@ -9,8 +9,11 @@ func _set_intent(value:String)->void:
 	if intent==value:return
 	intent=value;step_changed.emit(value,0)
 func notify_event(_kind:String,data:Dictionary={})->void:
-	if bool(data.get("accepted",false)) and data.has("focus"):_focus=str(data.focus)
-func observe_focus(focus:String)->void:_focus=focus
+	if bool(data.get("accepted",false)) and data.has("focus"):observe_focus(str(data.focus))
+func observe_focus(focus:String)->void:
+	if _focus != focus:
+		_focus=focus
+		_layout_hint()
 func observe_state(public_view:Dictionary)->void:
 	if not active or _finished:return
 	_view=public_view
@@ -56,7 +59,7 @@ func observe_state(public_view:Dictionary)->void:
 		text="把撤收卡拖到这支连队，将存活身体实际接回船；其他连队也要逐一接回。" if phase=="ground" else "正在接回这支连队，等待身体实际登船。"
 	elif phase=="embarked":
 		field_step["from"]="deploy_card";field_step["to"]="landing_zone"
-		text="先拖动部队卡到合法落点；普通登陆艇需要靠岸，空中部队也要避开防空。"
+		text="按住下方亮起的部队卡，拖到岛上的黄框，再松开。"
 	elif phase=="transit":
 		field_step["from"]="";field_step["to"]="transport";text="投送中；艇上乘员仍有各自耐久。可用倍速观察靠岸与卸载。"
 	else:
