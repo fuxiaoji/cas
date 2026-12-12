@@ -28,42 +28,21 @@ static func _launch(app, request: Dictionary, context: Dictionary) -> void:
 	if not app.economy.state.get("active_run",{}).is_empty(): app.notify({"ok":false,"message":"请先继续或结束活动航次"}); return
 	app.start_local_mode(request, context)
 
-static func _destination(app, title: String, subtitle: String, route: String, asset: String, rect: Rect2, icon: String) -> void:
-	var card := Control.new()
-	card.clip_contents = true
-	app.place(card, app.page, rect.position.x, rect.position.y, rect.size.x, rect.size.y)
-	app.picture(card, asset, 0, 0, 1600, 900, true)
-	Cinema.gradient(app, card, Rect2(0,0,1600,900), Color(0.04,0.15,0.23,0.05), Color(0.04,0.15,0.23,0.9))
-	app.label(app.page, title, rect.position.x+25, rect.end.y-111, rect.size.x-50, 49, 28, Cinema.WHITE)
-	app.label(app.page, subtitle, rect.position.x+28, rect.end.y-59, rect.size.x-50, 34, 20, Color("d5e5e6"))
-	var hit: Button = app.button(app.page, "", rect.position.x, rect.position.y, rect.size.x, rect.size.y, func():app.show_page(route))
-	hit.tooltip_text = title
-	for state in ["normal", "hover", "pressed", "focus"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(1,1,1,0.06 if state=="hover" else 0)
-		box.border_color = Color("e4cb8a")
-		box.set_border_width_all(3 if state=="focus" else 0)
-		hit.add_theme_stylebox_override(state, box)
-	if app.has_method("icon"): app.icon(app.page,icon,rect.position.x+25,rect.position.y+22,44,44,Cinema.WHITE)
-
 static func modes(app) -> void:
-	_destination(app,"剧情航线","借来的灯，自己的岸 · 第五小队航海日志","canon_catalog","res://assets/story/canon-v2/c1-rescue.png",Rect2(60,145,650,280),"story")
-	_destination(app,"搜打撤","编成舰队、登岛搜寻、携货返港","expedition","res://assets/backgrounds/harbor-day-v2.png",Rect2(735,145,805,280),"sortie")
-	_destination(app,"岛屿攻防","建设返航灯岛、部署驻军、组织出击","home","res://assets/home/story/island-first-light.png",Rect2(60,447,805,267),"fleet")
-	_destination(app,"舰队竞技","人机排位与 3v3 · 真人对战待开放","arena","res://assets/backgrounds/harbor-night.png",Rect2(890,447,650,267),"trophy")
-	var links:Dictionary={"编队整备":"formation","历史战役":"campaign","舰桥学堂":"academy","资源海域":"resources","天梯挑战":"ladder","航次档案":"archives"}
-	var i:=0
-	for title:String in links:
-		var route:String=links[title]
-		var entry:Button=app.button(app.page,title,60+i*249,750,235,52,func():app.show_page(route))
-		Design.apply_button(entry,false,true)
-		i+=1
+	preload("res://scripts/harbor/battle_entry.gd").render(app)
+
+const COURSES := [{"id":"day","name":"昼间实操","variant":"","text":"领舰、尾随、同步、炮击取消、雷击与接管AI。"},{"id":"night","name":"夜海初航","variant":"night-training","text":"建立接触，照明弹实际起亮，再完成炮击和雷击。"},{"id":"radar","name":"雷达与照明","variant":"night-radar-training","text":"开机、获取接触、照明与正式战情。"}]
+
+static func day_course(app) -> void:
+	_course(app, COURSES[0])
+
+static func _course(app, row: Dictionary) -> void:
+	_launch(app,{"op":"new","variant":str(row.variant),"seed":6106,"side":"allies","enemy":"gunnery","profile":"coord","realtime":true},{"mode":"training","id":str(row.id),"course_id":str(row.id),"title":str(row.name),"side":"allies"})
 
 static func academy(app) -> void:
 	_head(app,"舰桥学堂","从第一道航令开始。教学编队免费借用。")
-	var courses := [{"id":"day","name":"昼间实操","variant":"","text":"领舰、尾随、同步、炮击取消、雷击与接管AI。"},{"id":"night","name":"夜海初航","variant":"night-training","text":"建立接触，照明弹实际起亮，再完成炮击和雷击。"},{"id":"radar","name":"雷达与照明","variant":"night-radar-training","text":"开机、获取接触、照明与正式战情。"}]
-	for i in range(courses.size()):
-		var row: Dictionary = courses[i]
+	for i in range(COURSES.size()):
+		var row: Dictionary = COURSES[i]
 		var x := 60+i*500
 		app.panel(app.page,x,270,470,409)
 		app.picture(app.page,"res://assets/backgrounds/harbor-day-v2.png" if i==0 else "res://assets/backgrounds/harbor-night.png",x+12,282,446,145,true)
@@ -72,7 +51,7 @@ static func academy(app) -> void:
 		var done: bool = app.progression.data().courses.has(str(row.id))
 		app.label(app.page,"已结业" if done else "等待实操",x+25,565,420,30,19,GOLD)
 		app.button(app.page,"复习课程" if done else "开始课程",x+25,594,420,62,func():
-			_launch(app,{"op":"new","variant":str(row.variant),"seed":6106,"side":"allies","enemy":"gunnery","profile":"coord","realtime":true},{"mode":"training","id":str(row.id),"course_id":str(row.id),"title":str(row.name),"side":"allies"}),true)
+			_course(app, row),true)
 	app.button(app.page,"白昼5对5演习",65,700,340,48,func():_exercise(app,"","白昼演习"))
 	app.button(app.page,"夜航接敌",430,700,340,48,func():_exercise(app,"night","夜航演习"))
 	app.button(app.page,"1943雷达演习",795,700,340,48,func():_exercise(app,"radar","1943雷达演习"))

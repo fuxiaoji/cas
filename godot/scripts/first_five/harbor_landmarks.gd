@@ -2,6 +2,7 @@ extends Node3D
 ## A chapter view may call configure(1..5), or supply real arbitrary map anchors.
 ## Parts and effects only express visible state. This node never grants a resource.
 
+const WHARF := preload("res://scripts/harbor/wharf_props.gd")
 const MODEL_PATH := "res://assets/world3d/first_five/%s.glb"
 const TREE := "res://assets/world3d/nature/CommonTree_3.glb"
 const ARCHITECTURE := preload("res://scripts/world3d/coastal_architecture.gd")
@@ -428,6 +429,7 @@ func _build_waterfront() -> void:
 	_build_breakwater(stage)
 	_build_dock_lines(stage)
 	_install_practicals(stage)
+	WHARF.populate(stage, chapter, apply_finishes)
 	_daylight = DAYLIGHT.new()
 	stage.add_child(_daylight)
 	_daylight.apply_to_port(chapter)

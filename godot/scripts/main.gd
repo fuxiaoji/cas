@@ -550,12 +550,8 @@ func _render_page(next: String,managed:bool=false) -> void:
 		header.add_theme_font_override("font", Design.font(600))
 		if dark_story_menu:header.add_theme_color_override("font_color",Color("eef0e9"))
 		if coastal_home:header.z_index=12;header.add_theme_color_override("font_color",Color("fff4d5"));header.add_theme_color_override("font_shadow_color",Color(0,.09,.12,.8));header.add_theme_constant_override("shadow_offset_x",1);header.add_theme_constant_override("shadow_offset_y",2)
-	else:
-		panel(page, 35, 25, 226, 54, Color(1, 1, 1, .86))
-		icon(page, "compass", 49, 34, 34, 34)
-		label(page, "CAS / 归航", 95, 29, 160, 45, 22).add_theme_font_override("font", Design.font(600))
 	var wallet_keys: Array = []
-	if next in ["harbor", "shop", "warehouse", "roster"]: wallet_keys = ["origins", "credits", "stamina"]
+	if next in ["shop", "warehouse", "roster"]: wallet_keys = ["origins", "credits", "stamina"]
 	if next == "formation": wallet_keys = ["ammo_stock"]
 	if next in ["resources","ladder"]: wallet_keys=["origins","credits","stamina"]
 	if next == "ship_detail": wallet_keys=["credits","materials"]
@@ -563,28 +559,19 @@ func _render_page(next: String,managed:bool=false) -> void:
 	for i in range(wallet_keys.size()):
 		var key: String = str(wallet_keys[i])
 		var x := 832.0 + i * 154.0
-		if next == "harbor": panel(page, x, 25, 145, 54, Color(1,1,1,.86))
 		var currency_icon: String = {"origins":"recruit","credits":"coin","stamina":"heart","ammo_stock":"ammo","materials":"cargo"}.get(key,"coin")
 		var currency_name: String = {"origins":"元词","credits":"银币","stamina":"体力","ammo_stock":"弹药","materials":"养成材料"}.get(key,key)
 		icon(page, currency_icon, x + 8, 39, 24, 24, Color("267c9e")).tooltip_text=currency_name
 		var amount:=_compact_amount(int(wallet.get(key,0)))
 		if key=="stamina": amount+="/%d"%int(wallet.get("stamina_max",120))
 		label(page, amount, x + 41, 27, 102, 49, 21).tooltip_text=currency_name
-	if next == "harbor":
-		var profile:Dictionary=economy.player_profile()
-		button(page,"指挥官 Lv.%d"%int(profile.level),280,25,205,54,func():show_page("player"))
-		var island_entry:=button(page,"返航灯岛",500,25,155,54,func():show_page("home"))
-		island_entry.name="HomeIslandEntry";island_entry.tooltip_text="家园建设与海陆空协同行动"
-		button(page,"活动",1304,25,79,54,func():show_page("activity"))
-		var mail_button:=button(page,"",1394,25,79,54,func():show_page("mail"))
-		mail_button.tooltip_text="邮件"
-		icon(page,"mail",1417,39,29,29)
-	var settings_button := button(page, "", 1493, 25, 65, 54, func(): show_page("settings"))
-	settings_button.tooltip_text = "设置"
-	if dark_story_menu:Design.apply_overlay_button(settings_button)
-	if coastal_home:settings_button.z_index=12;Design.apply_overlay_button(settings_button)
-	var settings_icon:TextureRect=icon(page, "gear", 1511, 37, 29, 29,Color("eef0e9") if dark_story_menu or coastal_home else INK)
-	if coastal_home:settings_icon.z_index=13
+	if next != "harbor":
+		var settings_button := button(page, "", 1493, 25, 65, 54, func(): show_page("settings"))
+		settings_button.tooltip_text = "设置"
+		if dark_story_menu:Design.apply_overlay_button(settings_button)
+		if coastal_home:settings_button.z_index=12;Design.apply_overlay_button(settings_button)
+		var settings_icon:TextureRect=icon(page, "gear", 1511, 37, 29, 29,Color("eef0e9") if dark_story_menu or coastal_home else INK)
+		if coastal_home:settings_icon.z_index=13
 	toast_label = label(page, "", 48, 865 if next == "harbor" else 843, 1504, 30, 18, MUTED)
 	match next:
 		"harbor": harbor()
@@ -624,10 +611,7 @@ func _render_page(next: String,managed:bool=false) -> void:
 
 func harbor() -> void:
 	PortPresentation.render_harbor(self)
-	var port_entry:=button(page,"港务中心",665,25,156,54,func():show_page("first_five_port"))
-	port_entry.name="FirstFivePortEntry"
-	port_entry.tooltip_text="安排返航灯岛生产、工程、维修与运输"
-	port_entry.z_index=4
+	preload("res://scripts/harbor/harbor_navigation.gd").mount(self)
 
 func _compact_amount(value:int)->String:
 	if value>=100000000:return "%.2f亿"%(value/100000000.0)
@@ -924,7 +908,10 @@ func launch_home_exercise(request:Dictionary)->void:
 
 func close_home_exercise()->void:
 	if home_exercise_session==null or not home_exercise_session.active:return
-	close_modal();home_exercise_session.restore(self);show_page("home")
+	var destination: String = home_exercise_session.return_page
+	close_modal()
+	home_exercise_session.restore(self)
+	show_page(destination)
 
 func resume_run() -> void:
 	var response: Dictionary = economy.resume_sortie()

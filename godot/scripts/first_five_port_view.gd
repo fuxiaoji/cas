@@ -6,11 +6,11 @@ const Story = preload("res://scripts/canon_story_service.gd")
 const VisualProfile = preload("res://scripts/world3d/scene_visual_profile.gd")
 const MODEL_SCENE := "res://scenes/first_five/harbor_landmarks.tscn"
 const PORT_SERVICE := "res://scripts/first_five_port_economy.gd"
-const NAVY := Color("122d3a")
-const DEEP := Color("0d222e")
-const PAPER := Color("edf4f1")
-const GOLD := Color("efcd8a")
-const SUBTLE := Color("a3bcc1")
+const Kit = preload("res://scripts/harbor/harbor_kit.gd")
+const Dispatch = preload("res://scripts/harbor/port_dispatch.gd")
+const PAPER := Kit.MILK
+const SUBTLE := Kit.QUIET
+const RESOURCE_ICONS := ["cargo", "supply", "fleet", "ammo", "coin"]
 const RESOURCES := {
 	"building_material": "建材", "food": "口粮", "fuel": "燃油",
 	"ammunition": "弹药", "silver": "银币"
@@ -28,6 +28,12 @@ var fellow_portrait: TextureRect
 var fellow_label: Label
 var current_group := "harbor"
 var current_rows: Array = []
+var action_scroll: ScrollContainer
+var tutorial := preload("res://scripts/harbor/port_tutorial.gd").new()
+var dispatch_title: Label
+var dispatch_copy: Label
+var locate: Button
+var target_id := ""
 var orders: VBoxContainer
 var order_scroll: ScrollContainer
 var chapter_label: Label
@@ -57,170 +63,164 @@ func bind(owner) -> void:
 	timer.start()
 
 func _label(value: String, font_size: int, color: Color = PAPER, weight: int = 400) -> Label:
-	var item := Label.new()
-	item.text = value
-	item.add_theme_font_size_override("font_size", font_size)
-	item.add_theme_font_override("font", Design.font(weight))
-	item.add_theme_color_override("font_color", color)
+	var item := Kit.label(value, font_size, color, weight)
 	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return item
 
-func _button(value: String, callback: Callable, primary: bool = false) -> Button:
-	var item := Button.new()
-	item.text = value
-	item.custom_minimum_size = Vector2(132, 52)
-	item.focus_mode = Control.FOCUS_ALL
-	Design.apply_button(item, primary)
-	item.pressed.connect(callback)
-	return item
+func _stack(parent: Control, separation: int) -> VBoxContainer:
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", separation)
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(stack)
+	return stack
 
-func _pad(node: Control, padding: int) -> MarginContainer:
-	var pad := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, padding)
-	node.add_child(pad)
-	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return pad
-
-func _surface(color: Color = NAVY) -> PanelContainer:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = Color("426674")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 15
-	style.content_margin_bottom = 15
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
-
-func _section_title(value: String) -> Label:
-	return _label(value, 23, GOLD, 600)
+func _strip(parent: Control, separation: int) -> HBoxContainer:
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", separation)
+	parent.add_child(strip)
+	return strip
 
 func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = DEEP
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
-	_pad(self, 26).add_child(root)
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 14)
-	root.add_child(header)
-	var back_button := _button("‹ 母港", app.go_home)
-	header.add_child(back_button)
-	var heading := _label("返航灯岛　/　港务中心", 29, PAPER, 700)
+	var base := Kit.surface(Kit.DEPTH, 32, 19)
+	add_child(base)
+	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var root := _stack(base, 13)
+	var header := _strip(root, 18)
+	var back := Kit.button("‹  母港", app.go_home, "sea")
+	back.name = "BackToHarbor"
+	header.add_child(back)
+	var heading := Kit.label("返航灯岛  /  港务中心", 30, Kit.FOAM, 600, true)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
-	header.add_child(_button("海岛家园", func(): app.show_page("home")))
-	header.add_child(_button("继续剧情", func(): app.show_page("canon_catalog"), true))
-	back_button.grab_focus()
+	var help := Kit.button("首趟手册", _toggle_guide, "sea")
+	help.name = "PortGuide"
+	header.add_child(help)
+	header.add_child(Kit.button("海岛家园", func(): app.show_page("home"), "quiet"))
+	header.add_child(Kit.button("继续剧情", func(): app.show_page("canon_catalog"), "primary", 154))
+	back.grab_focus()
 
-	var balance_bar := HBoxContainer.new()
-	balance_bar.add_theme_constant_override("separation", 12)
-	root.add_child(balance_bar)
+	var stock := Kit.surface(Kit.INK, 18, 11)
+	root.add_child(stock)
+	var balances := _strip(stock, 20)
 	for id: String in RESOURCES:
-		var card := _surface()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		balance_bar.add_child(card)
-		var content := VBoxContainer.new()
-		card.add_child(content)
-		content.add_child(_label(RESOURCES[id], 18, SUBTLE, 500))
-		var amount := _label("—", 28, PAPER, 600)
+		var line := _strip(balances, 10)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(Kit.mark(RESOURCE_ICONS[balance_labels.size()], Kit.BRASS, 27))
+		line.add_child(Kit.label(RESOURCES[id], 19, Kit.QUIET))
+		var amount := Kit.label("—", 22, Kit.FOAM, 500)
 		amount.name = "Balance_" + id
-		content.add_child(amount)
+		line.add_child(amount)
 		balance_labels[id] = amount
 
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 18)
+	var body := _strip(root, 20)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-	var left_panel := _surface()
-	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 1.12
-	body.add_child(left_panel)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 12)
-	left_panel.add_child(left)
-	chapter_label = _section_title("返航灯岛")
-	left.add_child(chapter_label)
-	_build_viewport(left)
-	left.add_child(_label("港内工单", 22, GOLD, 600))
+	var left := _stack(body, 0)
+	left.size_flags_stretch_ratio = 1.06
+	var stage := Control.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.custom_minimum_size = Vector2(320, 280)
+	left.add_child(stage)
+	_build_viewport(stage)
+	stage.add_child(tutorial)
+	tutorial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tutorial.build(help)
+	var dock := Kit.surface(Kit.INK, 24, 16)
+	left.add_child(dock)
+	var memo := _stack(dock, 8)
+	var caption := _strip(memo, 12)
+	caption.add_child(Kit.mark("compass", Kit.BRASS, 25))
+	chapter_label = Kit.label("", 19, Kit.BRASS, 500)
+	caption.add_child(chapter_label)
+	var note := _strip(memo, 16)
+	var info := _stack(note, 3)
+	dispatch_title = Kit.label("", 29, Kit.FOAM, 600, true)
+	dispatch_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(dispatch_title)
+	dispatch_copy = _label("", 19, SUBTLE)
+	info.add_child(dispatch_copy)
+	locate = Kit.button("查看工单", _locate, "sea", 132)
+	locate.name = "LocateDispatch"
+	note.add_child(locate)
 	order_scroll = ScrollContainer.new()
-	order_scroll.custom_minimum_size = Vector2(0, 116)
+	order_scroll.custom_minimum_size.y = 58
 	order_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(order_scroll)
-	orders = VBoxContainer.new()
-	orders.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	order_scroll.add_child(orders)
+	memo.add_child(order_scroll)
+	orders = _stack(order_scroll, 2)
 	harbor_status = _label("", 18, SUBTLE)
-	left.add_child(harbor_status)
 	last_receipt = _label("", 18, PAPER)
-	left.add_child(last_receipt)
+	memo.add_child(harbor_status)
+	memo.add_child(last_receipt)
 
-	var action_panel := _surface()
-	action_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(action_panel)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 9)
-	action_panel.add_child(right)
-	right.add_child(_section_title("港务、工程与运输"))
-	right.add_child(_label("实际用料、工时、租金和交付结果会记入航海账。", 17, SUBTLE))
-	tabs = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	right.add_child(tabs)
-	var tab_names := {"harbor":"港务工单", "recruit":"招募 / 自选", "research":"培养 / 研究"}
-	for tab_id in tab_names:
-		var button := _button(tab_names[tab_id], _switch_group.bind(tab_id), tab_id == current_group)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.toggle_mode = true
-		button.button_pressed = tab_id == current_group
-		button.name = "Tab_" + tab_id
-		tabs.add_child(button)
-	group_context = _label("", 17, SUBTLE)
+	var ledger := Kit.surface(Kit.MILK, 24, 15)
+	ledger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(ledger)
+	var right := _stack(ledger, 8)
+	tabs = _strip(right, 0)
+	var titles := {"harbor":"港务工单", "recruit":"招募自选", "research":"培养研究"}
+	for key: String in titles:
+		var tab := Kit.button(titles[key], _switch_group.bind(key), "current" if key == current_group else "tab")
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.toggle_mode = true
+		tab.button_pressed = key == current_group
+		tab.name = "Tab_" + key
+		tabs.add_child(tab)
+	group_context = _label("", 18, Kit.PENCIL, 500)
 	right.add_child(group_context)
-	group_context.hide()
-	fellow_card = _surface(Color("23505a"))
+	fellow_card = Kit.surface(Kit.INK, 14, 9)
 	right.add_child(fellow_card)
-	var fellow_row := HBoxContainer.new()
-	fellow_row.add_theme_constant_override("separation", 12)
-	fellow_card.add_child(fellow_row)
+	var fellow_row := _strip(fellow_card, 12)
 	fellow_portrait = TextureRect.new()
 	fellow_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fellow_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fellow_portrait.custom_minimum_size = Vector2(68,68)
+	fellow_portrait.custom_minimum_size = Vector2(68, 68)
 	fellow_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fellow_row.add_child(fellow_portrait)
-	fellow_label = _label("",17,PAPER,500)
+	fellow_label = _label("", 18, PAPER, 500)
 	fellow_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fellow_row.add_child(fellow_label)
 	fellow_card.hide()
-	var scroll := ScrollContainer.new()
-	scroll.name = "PortActionsScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(scroll)
-	actions = VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
-	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(actions)
-	var footer := _surface(Color("163b46"))
-	root.add_child(footer)
-	status = _label("选择货运或工程合同，安排好下一次返航。", 19)
+	action_scroll = ScrollContainer.new()
+	action_scroll.name = "PortActionsScroll"
+	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	action_scroll.follow_focus = true
+	right.add_child(action_scroll)
+	actions = _stack(action_scroll, 0)
+	var footer := _strip(root, 14)
+	footer.add_child(Kit.mark("archive", Kit.BRASS, 27))
+	footer.add_child(Kit.label("航海账", 20, Kit.BRASS, 500))
+	status = _label("离港时扣除补给，船靠岸后请在工单上签收。", 19)
 	status.name = "PortReceipt"
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(status)
 
-func _build_viewport(parent: VBoxContainer) -> void:
+func _locate() -> void:
+	# Navigation only. A separate, explicit command is needed to change the ledger.
+	if current_group != "harbor":
+		_switch_group("harbor")
+	var button: Button = action_views.get(target_id, {}).get("button")
+	if is_instance_valid(button):
+		if not button.disabled:
+			button.grab_focus()
+		else:
+			tabs.get_node("Tab_harbor").grab_focus()
+		action_scroll.ensure_control_visible.call_deferred(button.get_parent().get_parent())
+
+func _toggle_guide() -> void:
+	if tutorial.visible:
+		tutorial.dismiss()
+	else:
+		tutorial.open_for(target_id)
+
+func _build_viewport(parent: Control) -> void:
 	var container := SubViewportContainer.new()
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	container.custom_minimum_size = Vector2(320, 260)
+	container.custom_minimum_size = Vector2(320, 220)
 	parent.add_child(container)
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tutorial.visibility_changed.connect(func(): container.visible = not tutorial.visible)
 	var viewport := SubViewport.new()
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
@@ -270,16 +270,6 @@ func _chapter() -> int:
 	return clampi(int(selected.get_slice("-", selected.get_slice_count("-") - 1)), 1, 5)
 
 func _refresh() -> void:
-	var result: Dictionary = service.overview()
-	if not result.get("ok", false):
-		status.text = str(result.get("message", "港务账本未就绪"))
-		return
-	var balances: Dictionary = result.get("balances", {})
-	var capacities: Dictionary = result.get("capacities", {})
-	for id: String in RESOURCES:
-		var value := int(balances.get(id, 0))
-		var cap := int(capacities.get(id, 0))
-		balance_labels[id].text = "%d / %d" % [value, cap] if cap > 0 else str(value)
 	var chapter := _chapter()
 	chapter_label.text = ["返航灯岛 · 初次归航", "最后一船淡水 · 修复泵房", "沉船与归航者 · 港口运输", "三港护航协定 · 港间往来", "被调走的守军 · 风暴季"][chapter - 1]
 	if chapter != current_chapter:
@@ -288,12 +278,29 @@ func _refresh() -> void:
 			model.configure(chapter)
 	if app.audio != null:
 		app.audio.set_port_ambience("storm" if chapter==5 else "pump" if chapter==2 else "calm")
+	_apply_overview(service.overview())
+	Story.new(app.economy).visit_port_tab(current_group)
+
+func _apply_overview(result: Dictionary) -> void:
+	if not result.get("ok", false):
+		status.text = str(result.get("message", "港务账本未就绪"))
+		return
+	var dispatch := Dispatch.dispatch(result)
+	dispatch_title.text = dispatch.title
+	dispatch_copy.text = dispatch.copy
+	target_id = dispatch.target
+	locate.disabled = target_id.is_empty()
+	var balances: Dictionary = result.get("balances", {})
+	var capacities: Dictionary = result.get("capacities", {})
+	for id: String in RESOURCES:
+		var value := int(balances.get(id, 0))
+		var cap := int(capacities.get(id, 0))
+		balance_labels[id].text = "%d / %d" % [value, cap] if cap > 0 else str(value)
 	current_rows = result.get("actions", [])
 	_render_actions(current_rows)
 	_render_orders(result.get("orders", []))
 	_update_group_context(result)
 	_update_harbor_state(result)
-	Story.new(app.economy).visit_port_tab(current_group)
 
 func _update_harbor_state(result: Dictionary) -> void:
 	var charter: Dictionary = result.get("charter", {})
@@ -326,12 +333,12 @@ func _switch_group(group: String) -> void:
 	for tab: Button in tabs.get_children():
 		var selected := str(tab.name) == "Tab_" + group
 		tab.set_pressed_no_signal(selected)
-		Design.apply_button(tab, selected)
-	_render_actions(current_rows)
-	_update_group_context(service.overview())
+		Kit.style(tab, "current" if selected else "tab")
+	action_scroll.scroll_vertical = 0
+	_apply_overview(service.overview())
 
 func _update_group_context(result: Dictionary) -> void:
-	group_context.visible = current_group != "harbor"
+	group_context.visible = true
 	var fellow: Dictionary = result.get("selected_fellow", {})
 	fellow_card.visible = current_group=="research" and not fellow.is_empty()
 	if fellow_card.visible:
@@ -344,7 +351,9 @@ func _update_group_context(result: Dictionary) -> void:
 			str(fellow.get("name","")),str(fellow.get("card_label","")),
 			str(fellow.get("level",0)),str(fellow.get("skill",0)),
 			fellow.get("assignments",{}).size()]
-	if current_group == "recruit":
+	if current_group == "harbor":
+		group_context.text = "运输与生产　/　" + ("有运单待签收" if target_id == "deliver" and not action_views["deliver"].button.disabled else "委托每日 05:00 更新")
+	elif current_group == "recruit":
 		var coupons: Dictionary = result.get("coupons", {})
 		var available := PackedStringArray()
 		for rarity: String in ["SSR", "UR"]:
@@ -363,29 +372,23 @@ func _character_portrait(action_id: String) -> Texture2D:
 	return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null
 
 func _render_actions(rows: Array) -> void:
-	var selected: Array[Dictionary] = []
+	var selected := Dispatch.section(rows, current_group)
 	var ids: Array[String] = []
-	for row: Dictionary in rows:
-		var id := str(row.get("id", ""))
-		var group := "harbor"
-		if id.begins_with("draw/") or id.begins_with("select/"):
-			group = "recruit"
-		elif id.begins_with("research/") or id.begins_with("module/") or id.begins_with("train/"):
-			group = "research"
-		if current_group != group:
-			continue
-		selected.append(row)
-		ids.append(id)
+	for row: Dictionary in selected:
+		ids.append(str(row.id))
 	if ids == action_views.keys():
 		for row in selected:
 			_update_action(row, action_views[str(row.id)])
 		return
+	var previous := get_viewport().gui_get_focus_owner()
+	var restore := is_instance_valid(previous) and actions.is_ancestor_of(previous)
+	var old_id := str(previous.get_meta("port_id", "")) if restore else ""
 	_clear(actions)
 	action_views.clear()
 	if selected.is_empty():
-		actions.add_child(_label("当前没有可办理的项目。", 20, SUBTLE))
+		actions.add_child(_label("当前没有可办理的项目。", 20, Kit.PENCIL))
 	for row in selected:
-		var card := _surface(Color("173846"))
+		var card := Kit.surface(Color.TRANSPARENT, 6, 14, Kit.RULE)
 		actions.add_child(card)
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 18)
@@ -403,18 +406,26 @@ func _render_actions(rows: Array) -> void:
 		var details := VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(details)
-		var title := _label("", 21, PAPER, 600)
-		var detail := _label("", 17, SUBTLE)
-		var reason := _label("", 16, Color("e3bf88"))
+		var title := _label("", 22, Kit.INK, 600)
+		var detail := _label("", 18, Kit.PENCIL)
+		var reason := _label("", 18, Kit.VERMILION)
 		details.add_child(title)
 		details.add_child(detail)
 		details.add_child(reason)
-		var action_button := _button("办理", _execute.bind(id), true)
+		var action_button := Kit.button(Dispatch.verb(id), _execute.bind(id), "stamp", 120)
+		action_button.set_meta("port_id", id)
+		action_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		action_button.name = "PortAction_" + id
 		line.add_child(action_button)
 		var view := {"title":title, "detail":detail, "reason":reason, "button":action_button}
 		action_views[id] = view
 		_update_action(row, view)
+	if restore:
+		var next: Button = action_views.get(old_id, {}).get("button")
+		if is_instance_valid(next) and not next.disabled:
+			next.grab_focus()
+		else:
+			tabs.get_node("Tab_" + current_group).grab_focus()
 
 func _update_action(row: Dictionary, view: Dictionary) -> void:
 	view.title.text = str(row.get("title", ""))
@@ -422,47 +433,29 @@ func _update_action(row: Dictionary, view: Dictionary) -> void:
 	var enabled := bool(row.get("enabled", false))
 	view.reason.text = str(row.get("reason", "暂不可用")) if not enabled else ""
 	view.reason.visible = not enabled
+	view.button.tooltip_text = view.title.text + "　" + (view.detail.text if enabled else view.reason.text)
 	view.button.disabled = not enabled
 
 func _render_orders(rows: Array) -> void:
-	_clear(orders)
+	# Reuse the visible labels. An ETA tick should not rebuild or move the list.
+	var count := maxi(1, rows.size())
+	while orders.get_child_count() > count:
+		var extra := orders.get_child(-1)
+		orders.remove_child(extra)
+		extra.queue_free()
+	while orders.get_child_count() < count:
+		orders.add_child(_label("", 18, PAPER))
 	if rows.is_empty():
-		orders.add_child(_label("暂无工单。可在右侧安排生产、维修或运输。", 18, SUBTLE))
+		orders.get_child(0).text = "港内暂无工单"
 		return
-	for row: Dictionary in rows:
-		var seconds := maxi(0, int(row.get("remaining_seconds", 0)))
-		var arrival := "%02d:%02d" % [seconds / 60, seconds % 60]
-		if seconds >= 86400:
-			arrival = "%d天 %d小时" % [seconds / 86400, (seconds % 86400) / 3600]
-		elif seconds >= 3600:
-			arrival = "%d小时 %02d分" % [seconds / 3600, (seconds % 3600) / 60]
-		orders.add_child(_label("%s　%s" % [str(row.get("title", "工单")), arrival], 18))
+	for index in rows.size():
+		var row: Dictionary = rows[index]
+		var arrival := Dispatch.eta(int(row.get("remaining_seconds", 0)))
+		orders.get_child(index).text = "%s　·　%s" % [str(row.get("title", "工单")), arrival]
 
 func _refresh_orders() -> void:
-	if service == null:
-		return
-	var result: Dictionary = service.overview()
-	if not result.get("ok", false):
-		return
-	var rows: Array = result.get("orders", [])
-	var balances: Dictionary = result.get("balances", {})
-	var changed := false
-	var capacities: Dictionary = result.get("capacities", {})
-	for id: String in RESOURCES:
-		var cap := int(capacities.get(id, 0))
-		var value := int(balances.get(id, 0))
-		var new_text := "%d / %d" % [value, cap] if cap > 0 else str(value)
-		if balance_labels[id].text != new_text:
-			changed = true
-			break
-	if changed:
-		_refresh()
-	else:
-		current_rows = result.get("actions", [])
-		_render_actions(current_rows)
-		_render_orders(rows)
-		_update_group_context(result)
-		_update_harbor_state(result)
+	if service != null:
+		_apply_overview(service.overview())
 
 func _execute(id: String) -> void:
 	request_sequence += 1
