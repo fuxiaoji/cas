@@ -56,7 +56,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if sea == null or sea.view.is_empty():
 		return
-	visible = sea.uses_anime_environment()
+	visible = sea.uses_anime_environment() and not sea._has_world_background()
 	if not visible:
 		return
 	weather.update(sea.view, delta, sea.weather_paused)
@@ -130,7 +130,7 @@ func tone(color: Color) -> Color:
 func _draw() -> void:
 	if sea == null or not sea.stylized_environment:
 		return
-	var islands:Array=sea.view.get("islands",[])
+	var islands:Array=[] if _has_native_coastal_land() else sea.view.get("islands",[])
 	var urban_islands:Dictionary={}
 	if str(sea.view.get("salvage",{}).get("terrainTheme",""))=="drowned_city":
 		for landmark in sea.view.get("salvage",{}).get("landmarks",[]):
@@ -188,7 +188,7 @@ func island_shape(polygon: PackedVector2Array, urban_foundation:bool=false) -> v
 func _update_islands() -> void:
 	# Combined-arms terrain has its own native town/shore renderer. Keep this
 	# layer alive for dynamic clouds, rain, wind and waves, without a second land.
-	if str(sea.view.get("littoral",{}).get("version",""))=="cas-littoral-v4":
+	if str(sea.view.get("littoral",{}).get("version",""))=="cas-littoral-v4" or _has_native_coastal_land():
 		visual_seed=int(sea.view.get("seed",0))
 		for node in land_nodes:node.hide()
 		for node in ruin_nodes:node.hide()
@@ -245,6 +245,10 @@ func _update_islands() -> void:
 	if is_instance_valid(expedition_scenery):move_child(expedition_scenery,land_nodes.size())
 	for ruin in ruin_nodes:
 		ruin.update_camera(sea,visual_time,night,float(weather.current.overcast))
+
+func _has_native_coastal_land()->bool:
+	# The coastal map already has a dedicated native terrain renderer.
+	return str(sea.view.get("littoral",{}).get("land",{}).get("geography",{}).get("version",""))=="cas-coastal-geography-v1"
 
 func _update_wake_history() -> void:
 	var tick := int(sea.view.get("tick",0))

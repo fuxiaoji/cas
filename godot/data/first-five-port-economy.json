@@ -1,0 +1,37 @@
+{
+  "version": "first-five-port-v1",
+  "chapters": [
+    {"xp": 1200, "material": 450, "silver": 2250},
+    {"xp": 1600, "material": 850, "silver": 4250},
+    {"xp": 1800, "material": 1100, "silver": 5500},
+    {"xp": 2100, "material": 1300, "silver": 6500},
+    {"xp": 2400, "material": 1550, "silver": 7750}
+  ],
+  "capacities": {"building_material": 2000, "food": 400, "fuel": 600, "ammunition": 700, "silver": 10000},
+  "port_tiers":[
+    {"seconds":[1350,2880,14400,17280,43200],"material":1,"silver":83,"cap":[2000,400,600,700,10000]},
+    {"seconds":[675,1440,7200,8640,21600],"material":1,"silver":83,"cap":[4500,800,1200,1400,25000]},
+    {"seconds":[6480,960,4320,4800,12960],"material":19,"silver":95,"cap":[9000,1200,2000,2400,60000]},
+    {"seconds":[1600,720,1800,3600,9600],"material":7,"silver":57,"cap":[18000,1800,3000,3600,120000]},
+    {"seconds":[2592,480,864,2400,6480],"material":17,"silver":41,"cap":[36000,2600,5000,6000,240000]}
+  ],
+  "production": [
+    {"id":"salvage","name":"回收加工","seconds":1350,"output":{"building_material":1},"input":{}},
+    {"id":"hydroponics","name":"水培区","seconds":2880,"output":{"food":1},"input":{}},
+    {"id":"market","name":"商港","seconds":14400,"output":{"silver":83},"input":{}},
+    {"id":"fuel","name":"油料商栈","seconds":17280,"output":{"fuel":10},"input":{"silver":30}},
+    {"id":"supply","name":"军械间","seconds":43200,"output":{"ammunition":30},"input":{"building_material":2,"silver":24}}
+  ],
+  "tactical": {
+    "SR":{"MCP-034":"礁刃","MCP-076":"冬鸢","MCP-009":"汐锚","MCP-011":"灯鲨","MCP-018":"苔原","MCP-052":"白鹭","MCP-063":"断浪","MCP-116":"银脉","MCP-145":"苍穹","MCP-167":"苇影","MCP-303":"栗遥"},
+    "SSR":{"MCP-001":"云隼","MCP-027":"赤隼","MCP-041":"雾雀","MCP-087":"砾火","MCP-103":"潮梭","MCP-128":"夜莺","MCP-184":"烬羽","MCP-240":"雨燕","MCP-088":"霜铃","MCP-301":"榛穗","MCP-302":"雪栀","MCP-304":"雾棠","MCP-305":"霜岑"},
+    "UR":{"MCP-022":"铁潮","MCP-006":"夜枭","MCP-203":"星桅"}
+  },
+  "ship_ur":["IBS-U-USN-GEARING","IBS-U-USN-ERMA-WORCESTER"],
+  "charter":{"fee":60,"capacity":2,"hull":100,"repair_base":40},
+  "construction":{"input":{"building_material":20,"silver":50},"output":{"scrap":25,"alloy":10,"energy":5,"credits":5}},
+  "contracts":[
+    {"id":"post","name":"给灯塔送一袋邮件","seconds":25,"cargo":1,"fee":100,"material":6,"wear":5,"fuel":2,"food":1,"records":1},
+    {"id":"medical","name":"转送两箱医用品","seconds":50,"cargo":2,"fee":160,"material":12,"wear":10,"fuel":4,"food":2,"records":2}
+  ]
+}

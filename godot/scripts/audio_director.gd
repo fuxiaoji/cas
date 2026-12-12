@@ -34,6 +34,8 @@ var _radio_active:=false
 var _time_poll:=0.0
 var time_provider:Callable
 var _voice: AudioStreamPlayer
+var _ambience: AudioStreamPlayer
+var _ambience_kind := ""
 var _ui_players: Array[AudioStreamPlayer] = []
 var _seen: Dictionary = {}
 var _cooldowns: Dictionary = {}
@@ -56,6 +58,9 @@ func _ready() -> void:
 	var alternate:=AudioStreamPlayer.new();alternate.name="MusicAlternate";add_child(alternate);_music_players.append(alternate)
 	add_child(_voice)
 	_voice.finished.connect(_voice_finished)
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "PortAmbience"
+	add_child(_ambience)
 	for i in range(4):
 		var player := AudioStreamPlayer.new()
 		player.name = "Interface%d" % i
@@ -118,6 +123,25 @@ func set_scene(scene: String) -> void:
 func set_dialogue_active(active:bool)->void:
 	_dialogue_active=active;_refresh_duck()
 
+func set_port_ambience(kind:String)->void:
+	if _shutting_down or _ambience == null or kind == _ambience_kind:
+		return
+	_ambience_kind = kind
+	_ambience.stop()
+	_ambience.stream = null
+	if not kind in ["calm", "pump", "storm"]:
+		return
+	var stream := _load_stream("res://assets/audio/first-five/%s.ogg" % kind)
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+	_ambience.stream = stream
+	_sync_volumes()
+	if enabled:
+		_ambience.play()
+		_ambience.stream_paused = _paused
+
 func _process(delta:float)->void:
 	if _shutting_down:return
 	_time_poll+=delta
@@ -147,7 +171,7 @@ func _refresh_duck()->void:
 func ui(cue: String = "tap") -> void:
 	if _shutting_down or not enabled or ui_volume <= 0 or _ui_players.is_empty():
 		return
-	var stream := _load_stream("res://assets/audio/ui/%s.ogg" % cue)
+	var stream := _load_stream("res://assets/audio/first-five/receipt.ogg" if cue=="port_receipt" else "res://assets/audio/ui/%s.ogg" % cue)
 	if stream == null:
 		return
 	var player: AudioStreamPlayer = _ui_players[_ui_index % _ui_players.size()]
@@ -173,9 +197,13 @@ func configure(music: float, voice: float, interface_volume: float, audio_enable
 	if not enabled:
 		for player in _music_players:player.stop()
 		_voice.stop()
+		if _ambience:_ambience.stop()
 		_queue.clear()
 	elif not was_enabled and _music.stream and not _music.playing:
 		_music.play()
+	if enabled and not was_enabled and _ambience and _ambience.stream:
+		_ambience.play()
+		_ambience.stream_paused=_paused
 	if not voices_enabled:
 		_voice.stop()
 		_queue.clear()
@@ -188,6 +216,8 @@ func set_paused(value: bool) -> void:
 		for player in _music_players:player.stream_paused=value
 	if _voice:
 		_voice.stream_paused = value
+	if _ambience:
+		_ambience.stream_paused = value
 	if not value:
 		_pump()
 
@@ -345,6 +375,8 @@ func _sync_volumes() -> void:
 		_apply_music_gain()
 	if _voice:
 		_voice.volume_db = linear_to_db(maxf(0.0001, voice_volume))
+	if _ambience:
+		_ambience.volume_db=linear_to_db(maxf(.0001,ui_volume*.65))
 
 
 func _load_stream(path: String) -> AudioStream:
@@ -365,7 +397,7 @@ func shutdown() -> void:
 	if _fade and _fade.is_valid():
 		_fade.kill()
 	_fade = null
-	for player in _music_players + [_voice] + _ui_players:
+	for player in _music_players + [_voice,_ambience] + _ui_players:
 		if is_instance_valid(player):
 			player.stop()
 			player.stream = null

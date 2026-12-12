@@ -88,7 +88,7 @@ func observe_state(public_view: Dictionary) -> void:
 		_index = 0
 		_needs_revalidation = true
 	if lesson == "sea_control":
-		_view = public_view.duplicate(true)
+		_view = public_view
 		if not active or _finished: return
 		if _needs_revalidation:
 			_needs_revalidation = false
@@ -102,7 +102,7 @@ func observe_state(public_view: Dictionary) -> void:
 		elif current_step() == "extract" and _successful_outcome(): _advance(_state_proof("successful_core_outcome"))
 		return
 	if lesson == "combined":
-		_view = public_view.duplicate(true)
+		_view = public_view
 		if not active or _finished: return
 		if _needs_revalidation and training.get("landed_company_ids",[]).size()==1:
 			unit_id=_primary

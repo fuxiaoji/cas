@@ -1,6 +1,6 @@
 extends SceneTree
 ## Actual Main and real core, isolated account. Pointer input drives the new controls.
-const ROOT:String="res://../artifacts/coastal-controls-20261116/"
+var output_dir:String="res://../artifacts/coastal-controls-20261116/"
 var app:Control
 var checks:int=0
 var inputs:int=0
@@ -41,11 +41,13 @@ func event(kind:String,data:Dictionary)->void:
 	if bool(data.get("accepted",false)) and data.has("command"):commands.append({"kind":kind,"command":data.command})
 func screenshot(name:String)->void:
 	if DisplayServer.get_name()=="headless":return
-	await frames(3);var path:String=ROOT+name+".png";root.get_texture().get_image().save_png(path);evidence.append(ProjectSettings.globalize_path(path))
+	await frames(3);var path:String=output_dir+name+".png";root.get_texture().get_image().save_png(path);evidence.append(ProjectSettings.globalize_path(path))
 func run()->void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT))
+	var custom_dir:=OS.get_environment("CAS_COASTAL_REVIEW_DIR")
+	if not custom_dir.is_empty():output_dir=custom_dir.trim_suffix("/")+"/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_dir))
 	for name:String in ["cas_port_v1.json","cas_port_v1.json.bak"]:normal[name]=FileAccess.get_sha256("user://"+name)
-	var profile:String=ProjectSettings.globalize_path(ROOT+"player-%d.json"%OS.get_process_id());DirAccess.copy_absolute(ProjectSettings.globalize_path("res://../artifacts/coastal-rebuild-20261116/player.json"),profile)
+	var profile:String=ProjectSettings.globalize_path(output_dir+"player-%d.json"%OS.get_process_id());DirAccess.copy_absolute(ProjectSettings.globalize_path("res://../artifacts/coastal-rebuild-20261116/player.json"),profile)
 	app=load("res://scenes/main.tscn").instantiate();app.economy=load("res://scripts/economy.gd").new(profile);app.immersive_fullscreen=false;app.boot_to_title=false;app.page_motion=false
 	root.size=Vector2i(1600,900);root.add_child(app);app.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);app.set_meta("reduced_motion",true);app.show_page("home");await frames(5)
 	var home=app.page.get_node("HomeIsland")
@@ -68,7 +70,7 @@ func run()->void:
 	var vehicles:Array=app.core.view.littoral.land.get("combat_vehicles",[]).filter(func(v):return str(v.get("side",""))=="allies" and str(v.get("phase","")) in ["active","loading","unloading"])
 	check(not vehicles.is_empty(),"real tank arrived")
 	if vehicles.is_empty():
-		FileAccess.open(ROOT+"landing-failure.json",FileAccess.WRITE).store_string(JSON.stringify(app.core.view));await finish();return
+		FileAccess.open(output_dir+"landing-failure.json",FileAccess.WRITE).store_string(JSON.stringify(app.core.view));await finish();return
 	var tank:Dictionary=vehicles[0]
 	for row:Dictionary in vehicles:
 		if str(row.vehicle_kind)=="tank":tank=row
@@ -81,13 +83,34 @@ func run()->void:
 	check(chip(battle,"fire")!=null and chip(battle,"face")!=null,"explicit fire and facing are separate")
 	var at:=Vector2(float(tank.x),float(tank.y));var destination:Vector2=at+Vector2(75,0)
 	var acceptable:bool=false
-	for offset:Vector2 in [Vector2(75,0),Vector2(-75,0),Vector2(0,75),Vector2(0,-75)]:
-		var preview:Dictionary=app.core.request({"op":"littoral_vehicle_preview","vehicle_id":int(tank.id),"action":"move","x":at.x+offset.x,"y":at.y+offset.y})
-		if bool(preview.get("data",{}).get("valid",false)):destination=at+offset;acceptable=true;break
-	check(acceptable,"native vehicle movement location found")
+	for offset:Vector2 in [Vector2(75,0),Vector2(-75,0),Vector2(0,75),Vector2(0,-75),Vector2(130,50),Vector2(-130,50),Vector2(50,130),Vector2(50,-130)]:
+		var candidate:=at+offset
+		var location:Dictionary=battle._drop_location(world_point(map,candidate))
+		if not bool(location.get("valid",false)):continue
+		var target:Dictionary=location.get("hit",{}).get("row",{})
+		# Map-origin drag correctly turns into attack on an actual visible opponent.
+		if str(target.get("side","allies"))!="allies" and float(target.get("hp",0))>0:continue
+		var goal:Vector2=location.world
+		if goal.distance_to(at)<45.0:continue
+		var preview:Dictionary=app.core.request({"op":"littoral_vehicle_preview","vehicle_id":int(tank.id),"action":"move","x":goal.x,"y":goal.y})
+		if bool(preview.get("data",{}).get("valid",false)):destination=candidate;acceptable=true;break
+	check(acceptable,"found a native-valid drop not hit-tested as a hostile target")
 	var before:int=commands.size();await drag(chip(battle,"move").get_global_rect().get_center(),world_point(map,destination));app.running=false
 	check(commands.size()>before and str(commands[-1].command.get("action",""))=="move","drag move commits native vehicle move")
 	check(commands.size()>before and at.distance_to(Vector2(float(commands[-1].command.get("x",at.x)),float(commands[-1].command.get("y",at.y))))>30,"movement drop differs from actual current vehicle position")
+	var receipt=map.get_node("CommandReceipt")
+	if commands.size()>before:
+		var sent:Dictionary=commands[-1].command
+		check(receipt.accepted and receipt.world_point.is_equal_approx(Vector2(float(sent.x),float(sent.y))),"accepted receipt uses the native movement coordinate")
+		check(str(battle.ui.get_node("Hint").text).contains("移动指令已接收"),"release displays affirmative text instead of hover copy")
+		check(not receipt.animate and receipt.mouse_filter==Control.MOUSE_FILTER_IGNORE,"reduced motion keeps a static, nonblocking receipt")
+		await screenshot("accepted-command")
+	before=commands.size()
+	await drag(chip(battle,"move").get_global_rect().get_center(),Vector2(20,865))
+	check(commands.size()==before,"off-map release sends no command")
+	check(not map.show_drag_target and str(battle.ui.get_node("Hint").text).contains("未下令"),"off-map rejection clears aim and names the failure")
+	await create_timer(0.9).timeout
+	check(not receipt.world_point.is_finite() and not receipt.is_processing(),"receipt expires and stops redrawing with battle paused")
 	before=commands.size();await drag(world_point(map,at),world_point(map,destination));app.running=false
 	check(commands.size()>before and str(commands[-1].command.get("action",""))=="move","drag actual map vehicle defaults to move rather than face")
 	await click(chip(battle,"face"));check(not battle.coastal_pending.is_empty(),"tap face waits for point")
@@ -163,12 +186,12 @@ func run()->void:
 					evidence.append({"type":"first_passengers_exit","largest_distance_m":largest,"bodies":first_exit,"vehicle":amphibious})
 				battle.update()
 	await screenshot("contextual-controls")
-	FileAccess.open(ROOT+"observation.json",FileAccess.WRITE).store_string(JSON.stringify(app.core.view))
+	FileAccess.open(output_dir+"observation.json",FileAccess.WRITE).store_string(JSON.stringify(app.core.view))
 	app.running=false;app.close_home_exercise();await frames();check(app.screen=="home","return from battle works");app.show_page("harbor");await frames();check(app.screen=="harbor","direct harbour works")
 	await finish()
 func finish()->void:
 	for name:String in normal:check(normal[name]==FileAccess.get_sha256("user://"+name),"normal account unchanged "+name)
 	var report:Dictionary={"passed":failures.is_empty(),"checks":checks,"input_events":inputs,"failures":failures,"commands":commands,"ui_events":ui_events,"images":evidence,"headless":DisplayServer.get_name()=="headless"}
-	FileAccess.open(ROOT+("headless.json" if DisplayServer.get_name()=="headless" else "gpu.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"  "));print("COASTAL_CONTROLS_REVIEW ",JSON.stringify(report))
+	FileAccess.open(output_dir+("headless.json" if DisplayServer.get_name()=="headless" else "gpu.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"  "));print("COASTAL_CONTROLS_REVIEW ",JSON.stringify(report))
 	if is_instance_valid(app):app.core.close();app.queue_free()
 	await frames();quit(0 if failures.is_empty() else 1)

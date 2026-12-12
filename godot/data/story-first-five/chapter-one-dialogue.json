@@ -1,0 +1,1857 @@
+{
+  "source": "CAS 第一章 V3.1 双语分镜；角色台词与下行简中",
+  "script": {
+    "v2c1-drifting": [
+      {
+        "speaker": "",
+        "text": "一根木刺扎在指腹里。我不敢松手，每松一根手指，木板就往浪里滑一点。远处有盏灯。我抬头去找，眼前却浮出一排排亮着的水下窗洞。"
+      },
+      {
+        "speaker": "warning_voice",
+        "text": "不要打开星门。"
+      },
+      {
+        "speaker": "player",
+        "text": "……谁？"
+      },
+      {
+        "speaker": "",
+        "text": "我以为她就在木板另一头。伸手一摸，那里只有水。我想喊人，才发现连自己的名字都记不得。"
+      },
+      {
+        "speaker": "warning_voice",
+        "text": "不管谁来找你，都不要——"
+      },
+      {
+        "speaker": "",
+        "text": "有东西砸破水面。我张嘴想说这里有人，只喝进一口咸水。绳圈从指间滑走，水里伸来一只温热的手，把它重新塞进我掌心。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "抓紧！对，跟着我调整呼吸。再来一次！",
+        "source_text": "しっかりつかまって！ そう、息を合わせて。もう一度！",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-beacon": [
+      {
+        "speaker": "jintsu",
+        "text": "弗莱彻，盯住右舷！我来把这个人带上船。",
+        "source_text": "フレッチャー、右舷を見て！ 私はこの人を船に上げる。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "两个接触目标，可能是三个。那些怪物怎么总挑甲板最挤的时候来？",
+        "source_text": "Two contacts, maybe three. Why do monsters always pick a crowded deck?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "drayton",
+        "text": "头转过来。能咳就咳。很好，你还在呼吸。",
+        "source_text": "Turn your head. Cough if you can. Good. You're breathing.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "她们没有先问我从哪里来。德雷顿用毯子裹住我的肩；另一个长着一模一样面孔的德雷顿正从后舱取来干净纱布。我眨了眨眼，以为自己还没从海水的幻觉里醒来。"
+      },
+      {
+        "speaker": "player",
+        "text": "我……看见两个你？"
+      },
+      {
+        "speaker": "drayton",
+        "text": "这艘船上有三个我。现在先别数了。",
+        "source_text": "There are three of me on this ship. Don't count them now.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "神通，信标还在发信号！它们是循着信标来的！",
+        "source_text": "Jintsu, the beacon is still transmitting. They’re following it!",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "神通姐！妹妹问我们还能不能回港。我只知道油已经不够绕第二次路了。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "会回去的。……不过，不能走原来的那条路了。",
+        "source_text": "帰るよ。……ただし、同じ道では帰れない。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-wet-deck": [
+      {
+        "speaker": "",
+        "text": "听见她们说话时，我先听见两种语言。一种像流水被石子截断，另一种几乎跟风一样快。耳边贴上一只临时耳机后，主角视野才出现两行细字：上面是声音本来的样子，下面是我能读懂的翻译。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "欢迎上船。我们的翻译器说，你的名字是“漂浮的萝卜”。",
+        "source_text": "Welcome aboard. Our translator says your name is ‘Drifting Turnip.’",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "……那不是我的名字。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "太好了！你还能纠正我，说明脑子还转得动。",
+        "source_text": "Excellent! A correction. That means your brain still works.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "也可能说明翻译器该办葬礼了。问点有用的吧。",
+        "source_text": "Or it means the translator needs a funeral. Ask a useful question.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我叫什么、从哪来……都想不起来。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "名字以后再说。现在，哪里疼？",
+        "source_text": "名前はあとでいい。今、痛むところは？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "浑身都疼。还有……有个人一直叫我不要开门。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "什么门？",
+        "source_text": "どんな扉？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "我也不知道。"
+      },
+      {
+        "speaker": "",
+        "text": "一小阵不合时宜的安静。神通没有追问。她先拧干一块毛巾，递给我，再把那片异常记进海图边的空白栏。"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "临时权限连接成功。我能翻译收到的通信，整理你实际看见的航迹；无法读取遗失的记忆。"
+      },
+      {
+        "speaker": "player",
+        "text": "刚才喊“不要开门”的，是你？"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "不是。连接建立之前的声音没有可信采集记录。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "等等，新来的居然自带第二个翻译器？这不公平吧。",
+        "source_text": "Wait. The new kid comes with a second translator? That's unfair.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "那就让两个翻译器先达成一个共识：别让这人靠近炮位。",
+        "source_text": "Then let both translators agree on one thing: stay off the gun deck.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "翻译器重新校准时，弗莱彻的英语忽然只剩原声。我努力对照口型，勉强听懂她在说“right”。她立刻抓起我的手指向右舷。我刚跟着转头，一只医用箱从摇晃的架上滑落，砸在我们刚才站着的位置。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "右边。我说的是你的右边，不是我的。",
+        "source_text": "Right. I meant your right, not mine.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我还以为你在说“你是对的”。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "还没呢。你还没赚到这句夸奖。",
+        "source_text": "Not yet. You haven't earned that compliment.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "drayton",
+        "text": "翻译器大概慢半秒，够人犯一个错误。",
+        "source_text": "The translator's delay is about half a second. Enough time to make a mistake.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "翻译来不及，就用手来说明。危险时，指路比说话更快。",
+        "source_text": "翻訳が遅れるなら、手でも伝えよう。危険なときは指差しが早い。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "神通将“左、右、停、跟上”画成四个小符号。弗莱彻故意把“停”画得很夸张，德雷顿则把那只医用箱放到了再也不会滑落的位置。人们并不因为语言不同就无法相处，只是必须学着不把误会当作对方的过错。"
+      },
+      {
+        "speaker": "player",
+        "text": "我怕我会听错你们的意思。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "所以不懂时就再问一遍。越紧急越要这样。",
+        "source_text": "だから、分からなければ聞き返して。急ぐ時こそね。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "走过半暗的货舱时，我终于知道这不是一艘专门载人的船。帆布裹着备件，靠近舷侧是扎在一起的床垫；一口锅用皮带固定在桌边。阿禾用两枚螺母压住一本花名册，每念一个名字，便把一段铅笔头挪到下一格。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "四十五个。都在。加上刚刚捞上来的——四十六个。她看着我，停笔，没有问我能不能付钱。"
+      },
+      {
+        "speaker": "player",
+        "text": "你们为什么要冒险接我？"
+      },
+      {
+        "speaker": "ahe",
+        "text": "神通姐说，手还够得着绳子的时候，不能先算这人值多少钱。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "她还说过不再多收一张嘴呢。结果转头就把自己的晚饭让了出来。",
+        "source_text": "She also said we were not taking in another mouth. Then she handed over her own dinner.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "我听见了，弗莱彻。",
+        "source_text": "聞こえてるよ、フレッチャー。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我是在夸你呀！",
+        "source_text": "I was complimenting you!",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "锅盖刚掀开，窗外响起预警钟。阿禾把勺子塞给妹妹，转身往救护舱跑；弗莱彻脸上的笑一下收起来。"
+      },
+      {
+        "speaker": "player",
+        "text": "那个信标……它在把敌人引过来？"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "已观察到三个接触目标转向。本席数据支持“可能正在追踪信标”，不支持确定其动机。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "先让船上的人回去。答案回港以后再找。",
+        "source_text": "この船の人を先に帰す。答えは帰ってから探そう。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-after-breakout": [
+      {
+        "speaker": "",
+        "text": "天亮时，德雷顿把湿名册摊在甲板上。帕金斯逐艘叫号，神通靠着舷栏等最后一声答复。直到最慢的那条船也回了话，她才在名册下写下“归港”。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "四十五名避难者，五艘驱逐舰，一艘轻巡洋舰，还有一位湿透了的新指挥官。",
+        "source_text": "Forty-five refugees. Five destroyers. One light cruiser. And one extremely soggy new commander.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "你们真打算让我当指挥官？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "还没决定。今天我们确实互相帮到了对方，只有这件事是真的。",
+        "source_text": "まだ決めてないよ。今日は助け合えた。それだけは確か。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "perkins",
+        "text": "也别急着当英雄。我们刚刚打掉的弹药，够一村人吃一周。",
+        "source_text": "And don't get heroic. We spent enough ammunition to feed a village for a week.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "可是我们活着回来了。那一周的饭……我来想办法。"
+      },
+      {
+        "speaker": "",
+        "text": "阿禾把那截铅笔头放回册子上方。她一直攥着漏水的小茶桶，点完人，才把桶搁到甲板上。"
+      },
+      {
+        "speaker": "player",
+        "text": "下回也给最慢的船留时间。我们能一起回来，我才肯签归港。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "这句话，我会记着。",
+        "source_text": "その言葉は、覚えておく。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "进港前，我们被要求关闭部分通讯。舰娘的武器许可在闸口逐项解除，刚刚站在舰桥上的人，此刻也要排队领补给。船靠了岸，没人敢把“回来了”说得太响。"
+      },
+      {
+        "speaker": "liaison",
+        "text": "避难者先去临时居住区，信标和所有未登记接口一律送检。请把无身份者交给安全处。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我们带回来的是个人，不是什么可疑货箱。",
+        "source_text": "We brought back a person. Not a suspicious crate.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "先拿签收单。别让他们有机会装作我们从没交过信标。",
+        "source_text": "Get the receipt first. Don't let them pretend we never delivered the beacon.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "避难者名册可以交。但请不要把人当成货物。",
+        "source_text": "避難者の名簿は渡します。でも、人を荷物として扱わないでください。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "红色识别灯亮起时，我看见阿禾在队伍另一端被人叫出了姓名。她走过闸门，却又回头望了我一眼。"
+      },
+      {
+        "speaker": "liaison",
+        "text": "抱歉。无编号、未登记接口，你必须接受军事审查。"
+      },
+      {
+        "speaker": "player",
+        "text": "那四十五个人呢？"
+      },
+      {
+        "speaker": "liaison",
+        "text": "他们有记录，也有姓名。你……我们还不知道怎么称呼。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "我陪你去。这不会变成你一个人的问题。",
+        "source_text": "一緒に行く。この人だけの問題にはしない。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-tribunal": [
+      {
+        "speaker": "judge",
+        "text": "无身份编号，无可靠入境航迹，携带未登记接口；附近憎恶实体的攻击方向发生异常偏移。你承认哪几项？"
+      },
+      {
+        "speaker": "player",
+        "text": "前两项和接口属实。敌人为什么改方向，我不知道。"
+      },
+      {
+        "speaker": "judge",
+        "text": "这类接口曾用于渗透，也可能意味着你自己就是受害者。两种可能都要查。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那也请记下其他事实。我看见敌人转向，也看见这个人救了我们的船队。",
+        "source_text": "Then record the rest. I saw them turn away, and I saw this person save our convoy.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "judge",
+        "text": "会记录。但后一个事实，不能替第一个事实提供答案。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "可以。把原始航迹附上，别只给别人方便编写的摘要。",
+        "source_text": "Fair. Attach the raw log, not just someone's convenient summary.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "下达命令的人是我。采纳那份方案的责任，也由我承担。",
+        "source_text": "命令を出したのは私です。その提案を採用した責任も私にあります。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "可你们没有固定驻地，连下季度停泊费都没有付清。你拿什么承诺长期监督？"
+      },
+      {
+        "speaker": "",
+        "text": "神通没有立即反驳。港口账本被推到桌面，海上拿来换晚饭的欠条，此刻忽然成了她无法绕开的法律事实。"
+      },
+      {
+        "speaker": "player",
+        "text": "如果我要留在这里检查，就先让我留下。不要扣住她们。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "这听着可不太像指挥官。",
+        "source_text": "That doesn't sound like a commander.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我本来就还不是。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "那就从现在开始决定。",
+        "source_text": "だったら、今から決めればいい。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "弗莱彻，你看到憎恶实体改变方向，能证明它是在回避这名陌生人吗？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我看见它转向，但我不能发誓知道原因。",
+        "source_text": "I saw it turn. I can't swear I know why.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "judge",
+        "text": "那你能证明主角提前知道敌人的位置吗？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "不能。我们看的是同一份雷达图。主角只是提出路线建议。",
+        "source_text": "No. We saw the same radar picture. They just suggested a route.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "很好。这才是实话。不多一分，不少一分。",
+        "source_text": "Good. That's the truth. No more, no less.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我也不能证明那条路线为什么看着熟悉。我甚至害怕自己说出错误的事，让她们再受伤。"
+      },
+      {
+        "speaker": "judge",
+        "text": "害怕不能作为安全证明，但承认不知道，比编出一个漂亮答案更有用。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "这个人没有夺走指挥权，而是听取我们的意见，提出了回家的路线。",
+        "source_text": "この人は命令を奪いませんでした。みんなの意見を聞いて、帰る道を提案したんです。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "法庭里一度没有声音。神通看了看自己袖口的补丁，又看向那条折线。这一次她没有说“相信她就好”，而是把最艰难的决定摆出来，让审查官也能够看见。"
+      },
+      {
+        "speaker": "judge",
+        "text": "如果后续证据说明你与教团有关系呢？"
+      },
+      {
+        "speaker": "player",
+        "text": "请允许我自己解释。也允许她们改变今天对我的看法。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "第五小队愿推举此人暂任指挥。我继续作为领舰承担责任。",
+        "source_text": "第五駆逐隊は、この人を暫定的な指揮者として推挙します。私も先任艦として責任を負います。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "推举是组织决定，但不是无罪证明。你们有诚意，我会记下。"
+      },
+      {
+        "speaker": "player",
+        "text": "可是你们连我的名字都不知道。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我们知道你始终回头看最慢的船。那已经说明了一些事。",
+        "source_text": "We know you kept looking back for the slowest ship. That's something.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "而且你没有把我的鱼雷放成烟花。这也算。",
+        "source_text": "And you didn't turn my torpedoes into fireworks. That counts.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "她们没有把我当英雄，只是把海上那几分钟放到法庭面前。可是所有证词都无法替空白栏填上名字。"
+      },
+      {
+        "speaker": "judge",
+        "text": "先移交观察室，暂缓裁定。"
+      }
+    ],
+    "v2c1-guarantor": [
+      {
+        "speaker": "shadow",
+        "text": "此人的观察期责任，由我承担。请保留所有记录。",
+        "source_text": "その人の観察期間の責任は、私が引き受けます。記録を消さないでください。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "阁下，签了字以后，如果身份调查涉及非法接口，您的授权也要公开受审。"
+      },
+      {
+        "speaker": "shadow",
+        "text": "我明白。不必破例，按规定执行。",
+        "source_text": "承知しています。例外ではなく、規定どおりに。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "审查官突然站起，甚至把原本放歪的铅笔摆正。舰装投影没有威胁任何人；只是一枚签章落在桌上，整个房间便静下来。"
+      },
+      {
+        "speaker": "player",
+        "text": "您认识我？"
+      },
+      {
+        "speaker": "shadow",
+        "text": "等你想起自己的名字，再来问我。",
+        "source_text": "自分の名前を思い出したとき、もう一度聞いて。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "为什么帮助我？"
+      },
+      {
+        "speaker": "shadow",
+        "text": "帮助一个人，难道每次都需要冠冕堂皇的理由吗？",
+        "source_text": "人を助けるのに、いつも立派な理由が必要かしら？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "shadow",
+        "text": "一份礼物。去不去由你决定。今天先吃饭。",
+        "source_text": "これは贈り物よ。行くかどうかはあなたが決めて。今日はまず、食事を。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "观察期间须定期报到，不得擅自接入封存接口。你可以离开，但调查还会继续。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "走吧。你也该休息一下了。",
+        "source_text": "行こう。少しは休まないと。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-audience-only": [
+      {
+        "speaker": "judge",
+        "text": "信浓阁下，您以前见过她？"
+      },
+      {
+        "speaker": "shinano",
+        "text": "比起急着找答案，先保留今天的记录。",
+        "source_text": "答えを急ぐより、今日の記録を残して。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "judge",
+        "text": "您甚至亲自重算了信标的风险报酬。"
+      },
+      {
+        "speaker": "shinano",
+        "text": "她们冒险救了人。承诺的补偿当然应当付清。",
+        "source_text": "危険を引き受けて人を救ったのだから。約束した分は支払うべきでしょう。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "法庭的灯陆续熄灭，玩家直到此刻才看清她的签章。镜头停在“信浓”二字一秒，然后切黑。"
+      }
+    ],
+    "v2c1-tour-start": [
+      {
+        "speaker": "fletcher",
+        "text": "恭喜你，萝卜指挥官。第一项职责：决定我们买得起几碗汤。",
+        "source_text": "Congratulations, Commander Turnip. Your first duty: decide how many bowls of soup we can afford.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "神通不是不让你这么叫？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "她说的是舰桥上。",
+        "source_text": "Only on the bridge.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "燃油、维修、食物、净水滤芯。先选两项吧。",
+        "source_text": "Fuel, drydock, food, new water filters. Pick two.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "不能都选？"
+      },
+      {
+        "speaker": "perkins",
+        "text": "这就是人们破产的方式。",
+        "source_text": "That's how people go bankrupt.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "滤芯再不换就不敢给妹妹接水了。不过食堂的饭……我可以再省一点。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "不用硬撑着忍耐。需要什么，就直接说。",
+        "source_text": "無理して我慢しなくていい。必要なものは、必要だと言って。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "先给每个人一顿热饭。滤芯我带队去找，燃油和维修费按返程预算留下。"
+      },
+      {
+        "speaker": "",
+        "text": "钱并不够。就在神通准备再缩减一项的时候，送货员拿来重算后的信标风险补偿，数额比原单多出不少。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "要么终于有人学会算账了，要么有人一直在关注我们的开支。",
+        "source_text": "Either someone finally learned arithmetic, or someone is watching our expenses.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "核对签章。我想分清这是应得的报酬，还是欠下的人情。",
+        "source_text": "署名を確認して。正当な報酬と借りは、分けておきたい。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-bodies": [
+      {
+        "speaker": "player",
+        "text": "我刚才以为看见三个德雷顿，现在连你也有三个？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "始终只有一个我。那边的我拿扳手，这边的我负责接受掌声。",
+        "source_text": "Still one me. That one holds the wrench. This one gets the applause.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "栈桥上搬油桶的她回头挥手，差一点踢到滚来的空桶。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "然后整个我都把那只桶忘了。",
+        "source_text": "And all of me forgot the barrel.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "同一个意识，同一份丢人记忆。",
+        "source_text": "One mind, one embarrassing memory.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "舰桥、炮塔、轮机舱里工作的都是我们自己。身体再多，责任也只有一份。",
+        "source_text": "艦橋も砲塔も機関室も、全部私たち自身。体がいくつあっても責任は一つよ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "那坏掉的身体不是一换就没事？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "记忆、疼痛和维修所需的时间都会留下。",
+        "source_text": "記憶も、痛みも、修理の時間も残る。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我可以拿这事开玩笑。维修账单可一点也不好笑。",
+        "source_text": "I can joke about it. The repair bill isn't funny.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "这是我的肖像。请别和维修账单搞混。",
+        "source_text": "That's my portrait. Please don't confuse it with my repair bill.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "出航之前，记得把返程燃料也算上。",
+        "source_text": "出航前に、帰りの燃料まで確認して。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "perkins",
+        "text": "不在库存清单里的，就不算我们的。哪怕弗莱彻说她亲眼看见过。",
+        "source_text": "If it's not in the inventory, we don't own it. Even if Fletcher says she saw it.",
+        "source_locale": "en-US"
+      }
+    ],
+    "v2c1-old-sky": [
+      {
+        "speaker": "",
+        "text": "档案室里最显眼的不是战舰，而是一副竖立在玻璃柜后的环形残骸。它比一扇普通的门还大，边缘刻着早已磨平的编号。展柜旁摆着一张旧照片：门的一侧站着穿工装的人，另一侧竟是一片雪地。"
+      },
+      {
+        "speaker": "player",
+        "text": "这是什么？旧文明把路修到屋子里了吗？"
+      },
+      {
+        "speaker": "ahe",
+        "text": "传送门呀！有的遗迹里还能见到。以前的人不用船，就能从一扇门走到很远的另一扇门。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "瞬间传送。从这边进去，从另一边出来。对我们这些跑船的可真不公平。",
+        "source_text": "Instant travel. Step in here, step out somewhere else. Pretty unfair to us sailors.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "前提是两端都还能运转。漂亮的圆环可不等于免费的货运公司。",
+        "source_text": "Only if both ends still work. A pretty ring isn't a free shipping service.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "所以世界上还有很多这种门？"
+      },
+      {
+        "speaker": "archive",
+        "text": "有不少遗址留着。确实有前文明传送技术可以让人或物资瞬间抵达另一端；至于具体哪座还能运行、连向哪里，都得按遗址记录核实。别看展览就以为随便跨进去一定能回来。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "从前确实有比海路短得多的道路。不过如今出航，还是得看如今的海图。",
+        "source_text": "昔は、海より短い道があったのね。でも、今の航海には今の地図が必要よ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "要是找到一扇能用的，我先把帕金斯连同维修账单一起传送过去。",
+        "source_text": "If we find a working one, I'm sending Perkins through it with the repair bills.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "账单单独送。我还要留下来收钱。",
+        "source_text": "Send the bills alone. I intend to collect them.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "大家的笑声让我放松了一点。我想问的却不是这扇门。脑海里那个声音，从来没有说过“传送门”。它说的是另一个名字。"
+      },
+      {
+        "speaker": "player",
+        "text": "那……有没有大到可以让一整支舰队通过的传送门？"
+      },
+      {
+        "speaker": "archive",
+        "text": "有。巨型传送门通常被称作“星门”。普通传送门的另一端还可能在地球上，星门的尺度，却让人怀疑另一端根本不在这颗星球。"
+      },
+      {
+        "speaker": "player",
+        "text": "另一颗星球？那前文明已经能去别的世界了？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那只是一种说法。围绕那些门的故事多得能塞满一间图书馆。",
+        "source_text": "That's one theory. There are so many stories about those gates that they could fill a library.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "archive",
+        "text": "月球联邦的人自称守护着另一扇巨门的方位，世世代代都在尝试让它重启。他们说门后能通向月亮——那是他们信仰中的天堂。究竟有多少是旧时代的真实遗物，又有多少只是教团传说，外人说不清。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我听过他们唱的歌。说月亮上住着逝去的亲人，等门打开，就能去天堂和他们团聚。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "通向天堂的门，还得请工程师修？听着就不便宜。",
+        "source_text": "A gate to heaven that still needs engineers? Sounds expensive.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "祈祷是人的自由。但打开未知的门，也得对如今活着的人负责。",
+        "source_text": "祈るのは自由よ。でも、知らない扉を開けるなら、今生きている人たちへの責任もある。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "perkins",
+        "text": "知道一扇门在哪里，不等于知道门后有什么。",
+        "source_text": "Knowing where a door stands isn't the same as knowing what's waiting on the other side.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我祖母说，前文明最后在南极用了核武器，冰盖融化，大陆才会被淹。可是……就算南极的冰全没了，真的能把这么多陆地都吞掉吗？"
+      },
+      {
+        "speaker": "archive",
+        "text": "这正是另一派人争论的地方。他们认为单靠南极冰盖不够，真正使海平面发生巨变的，是南极附近一座巨型星门——有人通过它，把其他星球的海水引到了地球。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "所以那种传说是……有人打开一扇门，把整颗星球淹了？",
+        "source_text": "So the story is that someone opened a door and flooded the planet?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "不能把传说当作事实。是谁、什么时候、打开了什么，我们都还不知道。",
+        "source_text": "伝説を事実として話してはいけないわ。誰が、いつ、何を開いたのか、まだ分からない。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "那也有人认为，门通向别的世界，是原本就用来跨星球航行的？"
+      },
+      {
+        "speaker": "archive",
+        "text": "是。还有完全相反的说法：星门不是道路，而是封印。前文明灭亡，是因为某些东西从封印里逃了出来。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "某些东西……是现在海里的怪物？"
+      },
+      {
+        "speaker": "archive",
+        "text": "没有可靠证据能把所有怪物都归到同一个源头。可有一座星门，不需要用传说来证明它存在。"
+      },
+      {
+        "speaker": "archive",
+        "text": "守护者联盟的要塞城市里，就有一座世人皆知的巨型星门。它会周期性涌出怪物，驻军必须反复迎击。这件事是公开事实。可那些怪物为什么出现，星门另一端究竟是什么，争论从没停过。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "一座城市专门守着一扇不断往外冒怪物的门……在那里过一辈子，可真不容易。",
+        "source_text": "A city built to guard a gate that keeps sending monsters out... That's one way to spend your life.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "一边称它为道路，另一边称它为封印，总会有人只为了证明自己正确，就试着把它打开。",
+        "source_text": "And if one side calls it a road, another calls it a seal, someone will try opening it just to prove they're right.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "有人想知道门后有什么，也有人只想让它一直关闭。所以如今，这不是可以轻易触碰的问题。",
+        "source_text": "門の向こうを知りたい人もいる。閉じたまま守りたい人もいる。だから、今は軽々しく触れられない問題ね。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "一座会向外吐出怪物的要塞，一群想打开另一座星门的人，一段把异星海水引进地球的传说，还有一群相信星门封着灭世之物的人。那些说法像四条互相拉扯的绳索，谁也不肯松手。"
+      },
+      {
+        "speaker": "player",
+        "text": "听起来……现在的局势，比我想的复杂。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "喂，你脸色不太好。要不要坐一会儿？",
+        "source_text": "Hey. You're pale. Do you want to sit down?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "没什么。只是刚发现自己连这个世界最基本的事都不知道。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "不知道的话，就一点点了解。今天先到这里吧。",
+        "source_text": "知らないなら、少しずつ知ればいい。今日はここまでにしましょう。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "我已经知道那句话有多危险。至少在弄清谁在开门、谁在守门、谁想利用这份警告之前，我不能把脑海里的声音随便讲给任何一方听。"
+      },
+      {
+        "speaker": "player",
+        "text": "对了，你们刚才说的联盟战网，还没带我看吧？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "这问题就安全多了。大概吧。",
+        "source_text": "Now that's a much safer question. Mostly.",
+        "source_locale": "en-US"
+      }
+    ],
+    "v2c1-growth": [
+      {
+        "speaker": "",
+        "text": "弗莱彻举着自己缝歪的袖口来找针线。她在舰桥可以同时处理三条航线，在针眼面前却总把线头弄成一小团。帕金斯在旁边看得眉头越皱越深，最后忍不住把针拿了过去。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我能瞄准鱼雷，可这根针也太难伺候了。",
+        "source_text": "I can aim a torpedo, but this needle is impossible.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "因为鱼雷不要求你把线穿进它鼻子里。",
+        "source_text": "A torpedo doesn't require you to put thread through its nose.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我可以帮你缝。以前住在漂流筏上的时候，大家的衣服都是这么补的。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "你以前有过房子吗？真正不会晃的那种？",
+        "source_text": "Did you ever have a house? A real one?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "有一小间。夏天窗边很热，我和妹妹要轮流坐在阴影里。后来有天台阶全进水了，父亲背着我们跑出去，连门锁都没来得及拿。"
+      },
+      {
+        "speaker": "player",
+        "text": "所以你想在下一座岛上先造屋顶。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "是。我不需要一座宫殿。我只想夜里下雨的时候，不用先摸鞋在哪。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "建屋顶可能比打仗更花时间。但如果是为了这个而战，就有意义。",
+        "source_text": "屋根を作るのは戦いより時間がかかるかもしれない。でも、そのために戦うなら意味がある。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "那我们可以把“给大家一处能睡觉的岸”写进下一趟任务计划吗？"
+      },
+      {
+        "speaker": "perkins",
+        "text": "写上吧。记得给费用留出足够大的空栏。",
+        "source_text": "Write it. Just leave enough space for the cost.",
+        "source_locale": "en-US"
+      }
+    ],
+    "v2c1-coordinate": [
+      {
+        "speaker": "player",
+        "text": "我们去看看这张坐标吧。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "未知海域。可能是礼物，也可能是很昂贵的恶作剧。",
+        "source_text": "Uncharted water. It might be a gift, or a very expensive prank.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "要是恶作剧，我要求退还汤钱。",
+        "source_text": "If it's a prank, I want the soup refunded.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "先算清返程的燃油和淡水，那样才算一条真正的航线。",
+        "source_text": "帰り道の燃料と水を先に計算して。それで初めて航路になる。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "ahe",
+        "text": "也许能找到净水滤芯。也许里面有我们根本修不起的机器。"
+      },
+      {
+        "speaker": "player",
+        "text": "有人替我们多付了危险补偿，至少够去试一次？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "接受好意，和不问原因就拿性命冒险，是两回事。",
+        "source_text": "親切を受けるのと、理由も知らずに命を預けるのは別よ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "那我们先定撤离线。滤芯、能换钱的零件和档案是目标；一旦返航余量不足，就撤。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "这回听着才像个指挥官。",
+        "source_text": "That sounds like a commander.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "还是个会算账的指挥官。更好了。",
+        "source_text": "A commander with a budget. Even better.",
+        "source_locale": "en-US"
+      }
+    ],
+    "v2c1-salvage-brief": [
+      {
+        "speaker": "",
+        "text": "我以为出海前的讨论会围着坐标。帕金斯却先把三只物资箱推过来，一只写着燃油，一只写着炮弹，一只干脆什么也没写，里面只有两卷绳子、一袋旧垫片和一个空饭盒。"
+      },
+      {
+        "speaker": "player",
+        "text": "第三只箱子是什么？"
+      },
+      {
+        "speaker": "perkins",
+        "text": "没人会记得，直到坏东西真的坏掉时才想起来的玩意儿。",
+        "source_text": "The things nobody remembers until something breaks.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "这一箱是弹药。这一箱是更多弹药。第三箱是帕金斯的性格。",
+        "source_text": "This is ammunition. This is more ammunition. And that one is Perkins' personality.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "那它的更换成本可比你的笑话高多了。",
+        "source_text": "Then it has a higher replacement cost than your jokes.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "燃油、备用弹、维修材料，还有返航时要留的空位。可不一定全部装得进一艘船。",
+        "source_text": "燃料、予備弾、修理材、そして帰りの空き。全部、同じ船に積めるとは限らないよ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "ahe",
+        "text": "能再给滤芯留两格吗？最值钱的东西不一定是最能救命的。"
+      },
+      {
+        "speaker": "player",
+        "text": "先留够回程要用的东西。旧信标档案要带出来，货格还有空，再给滤芯。"
+      }
+    ],
+    "v2c1-protocol-found": [
+      {
+        "speaker": "ahe",
+        "text": "零件没多少，可这个防水盒几乎没有进水。我擦了两遍，里面好像还有电。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "先别碰。认清它是什么，再决定要不要通电。",
+        "source_text": "Hands off. We identify it before we power it.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "有编号！这可比三袋锈铁强多了。",
+        "source_text": "It has a serial number. That's better than three bags of rust.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "MCP……011？"
+      },
+      {
+        "speaker": "",
+        "text": "神通的另一具身体在舰桥内停下记账。她原本伸向油料表的笔，轻轻碰到了玻璃。她看了一眼帕金斯，帕金斯却没有立刻开口。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "声音小一点。……要是真货，我们不知道会在港里被谁听见。",
+        "source_text": "声を落として。……本物なら、港で誰に聞かれるかわからない。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "MCP-011，第11夜航突击队。呼号……灯鲨。",
+        "source_text": "MCP-011. Eleventh Night Operations Unit. Call sign... Lamp Shark.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "完整战术协议。不是一张空招募券。",
+        "source_text": "A complete tactical protocol. Not an empty recruitment token.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我们有自己的军队了？以后是不是都不用搬家了？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "光有协议，军队也无法行动。还需要身体、工坊和能够守护的地方。",
+        "source_text": "協定だけで軍隊は動かない。体も、工房も、守る場所も必要よ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "那她现在能听见我们吗？"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "没有建立经授权的人格通道。只能确认协议封存完整，不能推断人格是否正在感知外界。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那我们是不是该停止管她叫战利品了。",
+        "source_text": "Then maybe we should stop calling her loot.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "弗莱彻原本捧着盒子的手慢慢松开。她把留给滤芯的软垫折成两层，垫在盒子下面。没人再敲那层封条。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "如果它能用，一整个大编制都可能围着它建立。有人会为了这个盒子杀人。",
+        "source_text": "If it's functional, a whole division could be built around it. People will kill for a box like this.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "你刚才叫的是“它”。十秒钟前你还叫“她”呢。",
+        "source_text": "You said ‘it.’ Ten seconds ago you said ‘she.’",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "我是在努力避免我们为了语法争执，最后把命都丢了。",
+        "source_text": "I'm trying not to get us killed while we argue grammar.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "如果她真的可以醒来，那她会不会也怕黑？你们把盒子收在最底下，她知道上面有人吗？"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "当前没有通道证据证明协议的人格正在感知。也不能排除重启时存在自身愿望。建议保存封条和原件，避免擅自尝试不受控唤醒。"
+      },
+      {
+        "speaker": "player",
+        "text": "如果能唤醒，你们最先想问她什么？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "你能替我们打仗吗？",
+        "source_text": "Can you fight for us?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "她说完就不再说话。帕金斯看了她一眼，似乎想接一句玩笑，却没有接。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "换作我，会先问她叫什么名字。能不能战斗，是之后的事。",
+        "source_text": "私なら、まず名前を聞くわ。戦えるかどうかは、そのあと。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那我想问她有没有地方睡觉。",
+        "source_text": "Then I want to ask if she has somewhere to sleep.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "弗莱彻把软垫边角盖回去。阿禾往盒子旁贴了一张纸，上面只写了她们刚念过的“灯鲨”。"
+      }
+    ],
+    "v2c1-confiscation": [
+      {
+        "speaker": "liaison",
+        "text": "完整 MCP 属受管制前文明军用遗产。按条例先转交技术处，待核身份后再申请授权。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "你们不能连她醒来的机会都不给，就把她当东西扣走！",
+        "source_text": "You can't seize a person before you even let her wake up!",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "liaison",
+        "text": "我在执行遗产保全令，不是人格裁决。你们有权提出书面异议。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "那就每页都盖章。编号、封存状态、保管链，碰过盒子的每只手都记上。",
+        "source_text": "Then stamp every page. Serial, seal condition, chain of custody, every hand that touches the case.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "现在在这里动手，也守不住她未来的归处。",
+        "source_text": "今ここで撃ち合っても、彼女の居場所は守れない。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "我们配合封存，但请写上“我们没有同意放弃她的人格授权”。"
+      },
+      {
+        "speaker": "liaison",
+        "text": "可以登记异议，不代表一定批准。"
+      },
+      {
+        "speaker": "",
+        "text": "盒子被放入透明封存袋，软垫却留在了桌上。联盟联络官并没有偷偷拿走它；她甚至让帕金斯当场复核了编号。让人愤怒的，恰好是这件事可以被一套完整程序执行。"
+      },
+      {
+        "speaker": "",
+        "text": "弗莱彻第一次没跟我打招呼就走到舰艏。雨点落在她帽檐上，她擦了一下，手背却碰到了眼角。帕金斯跟过去，又在两步外停住。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我们终于找到一件可能真正属于我们的东西，却又亲手把她签走了。",
+        "source_text": "We finally found something that could be ours. And we signed it away.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我也不愿意。可如果现在开火，我们连刚救回的人都要重新流浪。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我知道。可这不会让我好受一点。",
+        "source_text": "I know. That doesn't make me feel better.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "做了正确的决定，也不代表就不会难过。",
+        "source_text": "正しい判断をしたからって、悔しくなくなるわけじゃない。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "perkins",
+        "text": "编号还在，申请还在。现在他们必须在纸面上回答我们。",
+        "source_text": "We still have the number. We still have our claim. And now they have to answer it in writing.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那你答应我，等拿到岛以后，也别忘了那个盒子。",
+        "source_text": "Then promise you won't forget that box when we get our island.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我答应。但也别让大家为了这一份盒子再没地方睡。"
+      }
+    ],
+    "v2c1-borrowed-army": [
+      {
+        "speaker": "hologram",
+        "text": "保全是保全，拓殖是拓殖。两份合同不能混为一谈。",
+        "source_text": "保全は保全、開拓は開拓。二つの契約を混ぜないこと。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "liaison",
+        "text": "那座岛仍有敌人占据。就算给地契，她们也没有可投送的陆上兵力。"
+      },
+      {
+        "speaker": "hologram",
+        "text": "所以允许有期限的训练兵力和支援。损耗、归还条件都写明。",
+        "source_text": "だからこそ、期限付きの訓練兵力と支援を認めます。損耗も返還条件も明記して。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "不能居住的岛，我们不会接受。淡水、海岸、撤离路线必须先确认。",
+        "source_text": "住めない島なら受け取りません。水、岸、避難路まで確認します。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "您为什么不断替我们安排机会？"
+      },
+      {
+        "speaker": "hologram",
+        "text": "被人帮助一次，和永远依靠帮助，是两回事。去建自己的港口吧。",
+        "source_text": "助けられることと、助けられ続けることは違う。自分の港を作りなさい。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "帕金斯把合同读了两遍，在“归还”一栏画出红线。它不是一个奇迹，而是一份能核验、也能追责的现实机会。"
+      }
+    ],
+    "v2c1-island-deed": [
+      {
+        "speaker": "ahe",
+        "text": "我们真的可以在这里住了？妹妹刚才问，第一棵树可不可以让她挑。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "挑树之前，先检查淡水和风向吧。",
+        "source_text": "木を選ぶ前に、水と風向きを調べましょう。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "她的意思就是可以啦。用神通的语言说，那就是可以。",
+        "source_text": "She said yes. In Jintsu language, that's a yes.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "她明明说的是“先检查水”。",
+        "source_text": "What she said was ‘check the water first.’",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "你真是个不会聊天的人。",
+        "source_text": "You're impossible.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "岛上的第一张地契压在工具箱下面。纸上的每一条使用权，都标着曾经借来的兵力、归还期限和需要自行承担的维修。"
+      },
+      {
+        "speaker": "player",
+        "text": "先给临时住房搭屋顶，再建净水、仓库和修理站。我们不能赢了滩头，却让人睡在雨里。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "那么，从这里开始，就是我们自己的工作了。",
+        "source_text": "それなら、ここからは私たちの仕事ね。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我们真的有地了吗？妹妹想知道，这里下雨的时候屋顶会不会漏。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "从技术上说，这也是屋顶。一种非常灵活的屋顶。",
+        "source_text": "Technically, that's a roof. An extremely flexible roof.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "这是一张对“挡雨”没什么责任感的帆。",
+        "source_text": "It's a sail with commitment issues.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "那第一件事就不是给战帮立招牌，是给她们找不会漏水的地方。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "食物、水、睡觉的地方，然后是仓库和工坊。顺序不要弄错。",
+        "source_text": "食料と水、寝る場所。それから倉庫と工房。順番は間違えないで。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "阿禾带着测绘图跑过来，纸角还粘着晾衣服用的木夹。北坡有一条旧台阶，站在入口能看到整片海湾，但门前的几块路石沉得过分，像下面压着什么。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "乌龟山原来有哨台呀？邻居说晚上偶尔看见里面的灯亮，又听不到发电机。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "一座旧瞭望所。你们说上面的风景会不会很不错？",
+        "source_text": "An old lookout. Think the view's any good?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "我倒觉得这扇门比我们的维修预算活得还久。",
+        "source_text": "I think the door has survived longer than our repair budget.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "进去看看？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "今天先别进去。把居民的屋子修好再说。",
+        "source_text": "今日はやめよう。住民の家を先に直してから。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "",
+        "text": "一阵山风吹过，封闭哨台的窗缝传出两声轻响。阿禾说像茶杯碰到了桌沿。大家都笑了，神通却仍把门口标成“未经检查，不得施工”。"
+      },
+      {
+        "speaker": "",
+        "text": "工地准备在北坡搭一座通讯塔。弗莱彻拿着锤子敲了两下铁桩，山上那扇封死的门忽然从里面传来轻轻的敲击声，竟和她的节奏一模一样。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那是回声，还是有人在投诉？",
+        "source_text": "Was that an echo, or a complaint?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "山里真有人？那我们是不是吵到她睡觉了？"
+      },
+      {
+        "speaker": "perkins",
+        "text": "不管是哪种情况，没查地基就在这里施工都很蠢。",
+        "source_text": "Either way, building here without checking the foundation would be stupid.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "工程先放到明天吧。陌生的地方，也许早就有人在生活。",
+        "source_text": "工事は明日にしましょう。知らない場所には、知らない暮らしがあるかもしれない。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-return-protocol": [
+      {
+        "speaker": "hologram",
+        "text": "保全程序已经完成。MCP-011，现将同一份原件归还。",
+        "source_text": "保全処理は完了しました。MCP-011、同一の原本を返還します。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "就是原来那份？编号、封条、盒子都一样？",
+        "source_text": "The same one? Same serial, same seal, same case?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "hologram",
+        "text": "先核对，再高兴。留下记录，不就是为了这个吗？",
+        "source_text": "照合してから喜びなさい。そのために記録を残したのでしょう？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "perkins",
+        "text": "十一号。保管链完整。他们真的履行了返还条款。",
+        "source_text": "Eleven. Chain intact. They actually honored the return clause.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "我们会在自己的家里迎接她。……谢谢您。",
+        "source_text": "この子を、私たちの家に迎えます。……ありがとうございました。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "您一开始给坐标，就知道里面有她？"
+      },
+      {
+        "speaker": "hologram",
+        "text": "我知道那里有些东西，不该一直被封在那里。至少这一点我知道。",
+        "source_text": "閉じ込めたままにしてはいけないものが、そこにあった。それだけは知っていたわ。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "您还知道什么？"
+      },
+      {
+        "speaker": "hologram",
+        "text": "不要急着要答案。现在，先做好迎接她的准备。",
+        "source_text": "答えを急がないこと。今は、迎える準備を。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-lamp-shark": [
+      {
+        "speaker": "mcp011",
+        "text": "这里有人睡了吗？我把提示音关轻一点。第11夜航突击队，灯鲨，申请报到。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "还没人睡。总之，欢迎回家。",
+        "source_text": "No one's asleep yet. But welcome home.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "家？我以为先要核对驻地编号。"
+      },
+      {
+        "speaker": "player",
+        "text": "编号可以慢慢补。你自己希望待在哪里？"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "靠近后门的地方。我不是想逃走，只是夜里有人来，我可以先看见。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我把工具房左边那间小屋留给你。暂时没装门，但屋顶是好的！"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "谢谢。还有，我需要一张干燥保存图纸的桌子。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "这是原来那张垫子。我们替你留着。",
+        "source_text": "Here's the old padding. We kept it.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "你们连这个都留下了？"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "它……它是一张非常有用的垫子。",
+        "source_text": "It was a very useful piece of padding.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "需要什么就尽管说。你的身体可以有很多，但你自己始终只有一个。",
+        "source_text": "必要なものは遠慮せずに言って。あなたの体が多くても、あなた自身は一人だから。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "那我先提一个条件。请不要因为身体损失后能恢复，就让我站在不该站的位置上。"
+      },
+      {
+        "speaker": "player",
+        "text": "答应你。"
+      },
+      {
+        "speaker": "",
+        "text": "灯鲨还捏着软垫的一角。过了一会儿，她把垫子放在靠后门的那把椅子上，问今晚能不能先用这把。"
+      },
+      {
+        "speaker": "",
+        "text": "晚餐后，灯鲨的几个身体分散在不同屋顶，她们长着同一张脸，却各自抱着不同的装备。一个给门闩贴标签，一个修线路，另一个把伤员台阶上的灯调低了一点。"
+      },
+      {
+        "speaker": "player",
+        "text": "你能同时在这么多地方做事？"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "可以。可是如果所有地方都需要我立即回答，我会漏看东西。身体再多，注意力也不是无限的。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "所以我在厨房讲笑话，屋顶上的你也听得见？",
+        "source_text": "So if I make a joke in the kitchen, you hear it from the roof?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "是的。刚才那个……我没有听懂。"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "噢，那比没听见更糟。",
+        "source_text": "Oh, that's worse.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "夜班要有交接。守夜的人，也必须能休息。",
+        "source_text": "夜番は交代制にしよう。守る人が、休めるように。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "你先安排合理的轮班。最晚一班结束，我们重新检查防御。"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "收到。还有，指挥官，我说话小声并不是怕你。只是我本来就这样。"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "夜班路线我先画好了。请你和礁刃看看，谁那一班太长，我们再换。"
+      },
+      {
+        "speaker": "player",
+        "text": "对了，你说一个人能同时照看那么多身体。若其中一个受了伤，你也会觉得疼吗？"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "会。每个身体的感受都是真实的。能重新整备，并不代表以前的痛就不存在。"
+      },
+      {
+        "speaker": "player",
+        "text": "明白了。那我们的驻防计划也不能把重造当成无代价的补兵。"
+      }
+    ],
+    "v2c1-storm": [
+      {
+        "speaker": "ahe",
+        "text": "今天水里有一种怪味。风向和刚才不一样。灯鲨姐姐说，西边的警示灯要先关掉。"
+      },
+      {
+        "speaker": "player",
+        "text": "为什么？"
+      },
+      {
+        "speaker": "mcp011",
+        "text": "雾太重了。把灯全开，会把岸线送给从海上接近的人。我留了居民通道那一盏。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "气压降得太快了。这不是什么普通的午后阵雨。",
+        "source_text": "Barometer falling. Too fast. This isn't a normal afternoon squall.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "全员进屋。舰队准备离港。先守住避难路线。",
+        "source_text": "全員、屋内へ。艦隊は出港準備。まず避難路を守る。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "我们刚把屋顶修好啊。",
+        "source_text": "We just fixed that roof.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "ahe",
+        "text": "那就再修一次！人要先进去！"
+      },
+      {
+        "speaker": "",
+        "text": "第一道风墙扑过来的时候，全息远程通讯变成了无声的蓝线。我们刚刚拥有的这块岸，第一次需要靠自己守住。"
+      }
+    ],
+    "v2c1-turtle-awake": [
+      {
+        "speaker": "jintsu",
+        "text": "那条旧航道竟然还能用……？全员，趁现在撤回去！",
+        "source_text": "あの海路、まだ生きていたの……？ 全員、今のうちに帰ろう！",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那座山……刚才是不是救了我们？",
+        "source_text": "Did the mountain just save us?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "总之有人出手了。而策划这一切的人显然不想领勋章。",
+        "source_text": "Something did. And whoever planned it doesn't want a medal.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "",
+        "text": "礁道的闸门歪在水里，半截电线还在冒烟。灯一盏接一盏亮起来，照出一条海图上早就划掉的路。"
+      },
+      {
+        "speaker": "",
+        "text": "伤员从礁道接了回来。帕金斯把两张纸压在维修箱上。第一张记下方才的防守结果，第二张记的是旧航标启动后，增援舰队没能进入近岸。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "这是两件不同的事。不能因为后来有人帮忙，就把前一场战斗的结果重写。",
+        "source_text": "These are different events. We don't get to rewrite the first battle because someone helped afterward.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "如果有人帮了我们，我想道谢。但有时候也不能强行寻找别人的名字。",
+        "source_text": "助けてくれた人がいるなら、お礼を伝えたい。でも、無理に名前を探してはいけない時もある。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "我们可以先去山上的旧哨台看看。那里今晚肯定有人。"
+      },
+      {
+        "speaker": "ahe",
+        "text": "我跟你们去？"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "阿禾先陪着大家。帮我检查淡水和药品。",
+        "source_text": "阿禾は皆と一緒にいて。水と薬の確認をお願い。",
+        "source_locale": "ja-JP"
+      }
+    ],
+    "v2c1-rent": [
+      {
+        "speaker": "",
+        "text": "开门的人没有问我们的军衔，也没有看战报。她先扫了一眼神通衣袖上的血，才把热水放到桌边。墙上留着一张旧海图，上面许多航道已经被划成废线。"
+      },
+      {
+        "speaker": "player",
+        "text": "刚才外海的灯，是您打开的？"
+      },
+      {
+        "speaker": "stranger",
+        "text": "那些灯是我的。海是你们自己的。你们还是得亲自把人带回来。",
+        "source_text": "The lamps were mine. The sea was yours. You still had to bring your people home.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "那些旧防御设施几十年没人用了。您究竟是谁？",
+        "source_text": "Those old defenses have been abandoned for decades. Who are you?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "stranger",
+        "text": "密苏里。还有，劳烦这个名字只留在这间屋里。",
+        "source_text": "Missouri. I'd appreciate it if that name stayed inside this room.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "密苏里？那位失踪的战列舰？您一直在这里？",
+        "source_text": "Missouri? The missing battleship? You were here all along?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "missouri",
+        "text": "我是在隐居。这可是两回事。",
+        "source_text": "I was retired. There's a difference.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "那您为什么要帮助我们？"
+      },
+      {
+        "speaker": "missouri",
+        "text": "你让我想起一个人。那个人以前也问过我同样的问题。",
+        "source_text": "You reminded me of someone who once asked the same question.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "是谁？"
+      },
+      {
+        "speaker": "missouri",
+        "text": "一个我今晚不打算谈起的人。趁茶还热，喝了。",
+        "source_text": "Someone I don't intend to discuss tonight. Drink your tea before it gets cold.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "我们不会泄露您的名字。受到帮助这件事，与保守您的秘密，会分别处理。",
+        "source_text": "お名前は口外しません。助けていただいたことと、秘密を守ることは、別々に記録します。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "missouri",
+        "text": "很好。看来你们知道什么该写进报告。",
+        "source_text": "Good. You know what belongs in a report.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "source_text": "Sure thing, old-timer.",
+        "source_locale": "en-US",
+        "text": "听你的，老东西。"
+      },
+      {
+        "speaker": "",
+        "text": "茶杯在半空停了一瞬。密苏里慢慢喝完这一口，把账本推到了弗莱彻面前。"
+      },
+      {
+        "speaker": "missouri",
+        "source_text": "Then the tea's on you, little thing.",
+        "source_locale": "en-US",
+        "text": "那茶钱就记在你账上了，小东西。"
+      },
+      {
+        "speaker": "",
+        "text": "离开前，弗莱彻发现门口的旧水桶被修好了。密苏里嘴上说嫌她们吵，却早在我们敲门之前就为伤员备好了热水。"
+      },
+      {
+        "speaker": "player",
+        "text": "您真的觉得，我们能守住这座岛吗？"
+      },
+      {
+        "speaker": "missouri",
+        "text": "那要看你们明天是修好坏掉的东西，还是只顾着谈今天的胜利。",
+        "source_text": "That depends. Will you fix what's broken tomorrow, or just talk about today's victory?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "以您的本事，难道不能替我们挡住所有敌人？"
+      },
+      {
+        "speaker": "missouri",
+        "text": "我说过能打赢战列舰，可没说我能给四十六个人做饭。",
+        "source_text": "I said I could beat battleships. I never said I could cook for forty-six people.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "fletcher",
+        "text": "那地球最老的战列舰会洗盘子吗？",
+        "source_text": "But can the oldest battleship wash dishes?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "missouri",
+        "text": "最老的战列舰当然知道这些盘子是谁用的。",
+        "source_text": "The oldest battleship knows who used them.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "那我们先达成一个共识：开放频道绝不提名字。",
+        "source_text": "Then let's agree on one thing: no names on open radio.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "missouri",
+        "text": "如果警报再响，别等你们无路可退才来敲门。",
+        "source_text": "If the alarms return, knock on my door before you run out of places to go.",
+        "source_locale": "en-US"
+      }
+    ]
+  }
+}

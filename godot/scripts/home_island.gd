@@ -422,8 +422,10 @@ func _units()->void:
 		button.pressed.connect(func():_unit_detail(id))
 		button.tooltip_text=str(load("res://scripts/tactical_codex_v3.gd").ROLES.get(row.get("role",""),"战术部队"))+" · "+str(row.get("description",""))
 	app.label(layer,"核心不会消失 · 自然每30分钟恢复1%整备率",370,633,850,36,20,Design.MUTED)
-	if str(app.economy.state.get("test_account",""))=="cas-local-qa-2026-11-12":app.button(layer,"测试：同步%d编制"%service.latest_cards().size(),805,660,420,80,func():app.notify(service.unlock_test_units_latest());app.close_modal();refresh())
-	app.button(layer,"重学拖动指挥",370,660,400,80,func():app.close_modal();_start_drag_lesson())
+	var test_account:bool=str(app.economy.state.get("test_account",""))=="cas-local-qa-2026-11-12"
+	if test_account:app.button(layer,"测试：同步%d编制"%service.latest_cards().size(),950,660,275,80,func():app.notify(service.unlock_test_units_latest());app.close_modal();refresh())
+	app.button(layer,"重学拖动指挥",370,660,275 if test_account else 400,80,func():app.close_modal();_start_drag_lesson())
+	app.button(layer,"战术娘总图鉴",660 if test_account else 790,660,275 if test_account else 435,80,func():preload("res://scripts/home_tactical_archive.gd").open(app,_units),true).name="TacticalArchiveEntry"
 
 func _start_drag_lesson()->void:
 	_training_lessons()
@@ -439,8 +441,7 @@ func _training_lessons()->void:
 		var row:Dictionary=lessons[index];var key:String=str(row.id)
 		var button:=Button.new();button.text="%02d · %s\n\n%s"%[index+1,str(row.title),str(row.text)];button.custom_minimum_size=Vector2(270,150);Design.apply_button(button,index==0);button.pressed.connect(func():_start_lesson_row(key,bool(row.get("sample",false))));grid.add_child(button);button.name="Lesson-"+key;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.add_theme_font_size_override("font_size",21)
 	app.label(layer,"借用训练编队 · 独立无损模拟，不改动账号或当前航次",370,594,855,45,20,Design.MUTED)
-	app.button(layer,"旧版制海权训练",370,660,400,70,func():_start_training("sea_control")).name="LegacySeaControlLesson"
-	app.button(layer,"返回海岛",795,660,430,70,app.close_modal,true).name="BackFromTrainingLessons"
+	app.button(layer,"返回海岛",575,660,430,70,app.close_modal,true).name="BackFromTrainingLessons"
 
 func _coastal_scenarios()->Array:
 	var path:String="res://data/coastal-scenarios-v1.json"
@@ -462,7 +463,10 @@ func _start_coastal_scenario(id:String)->void:
 	for row:Dictionary in data.get("scenarios",[]):
 		if str(row.get("id"))==id:scenario=row;break
 	if scenario.is_empty():app.notify({"ok":false,"message":"未找到该攻防样板"});return
-	var geo:Dictionary=preload("res://scripts/coastal_map_settings.gd").geography()
+	var settings=preload("res://scripts/coastal_map_settings.gd")
+	var maps:Dictionary={"beach_fire":"rust_quay","industrial_depth":"old_arsenal","mobile_garrison":"cloudbreak","two_formation":"storm_relay"}
+	var geo:Dictionary=settings.geography() if settings.enabled() else settings.compact_geography(str(maps.get(id,"shoal_watch")))
+	if geo.is_empty():app.notify({"ok":false,"message":"该攻防样板的海岸地图尚未就绪。"});return
 	var garrison:Array=scenario.get("garrison",[])
 	var request:Dictionary={"op":"new_island_battle","version":"cas-island-war-coastal-v1","seed":int(scenario.get("seed",18031)),"mode":"exercise",
 		"company_layout":"multi-company-v1","transport_preset":"combat","ships":scenario.get("ships",[]),
@@ -472,6 +476,10 @@ func _start_coastal_scenario(id:String)->void:
 			"roster":garrison,
 			"unit_condition":garrison.map(func(u):return {"id":str(u),"hp":100.0})},
 		"geography":geo,"coastal_tuning":"coastal-combat-v2"}
+	if not settings.enabled():
+		var adapted:Dictionary=preload("res://scripts/coastal_battle_plan_v1.gd").adapt(request)
+		if not adapted.get("ok",false):app.notify(adapted);return
+		request=adapted.request
 	app.close_modal();app.launch_home_exercise(request)
 
 func _start_v3_training(lesson:String)->void:

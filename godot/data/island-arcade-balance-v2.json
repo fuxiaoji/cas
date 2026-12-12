@@ -1,0 +1,74 @@
+{
+  "weapons": {
+    "pistol": 30,
+    "shotgun": 38,
+    "smg": 55,
+    "carbine": 76,
+    "rifle": 100,
+    "lmg": 116,
+    "dmr": 142,
+    "sniper": 176,
+    "heavy_sniper": 192,
+    "grenade": 31,
+    "demolition_charge": 16,
+    "rocket": 108,
+    "aa_missile": 245,
+    "autocannon": 146,
+    "aa_cannon": 180,
+    "tank_gun": 185,
+    "howitzer": 235,
+    "helicopter_cannon": 129
+  },
+  "towers": {
+    "hq": [
+      0,
+      0,
+      1450
+    ],
+    "warehouse": [
+      0,
+      0,
+      540
+    ],
+    "machine_gun": [
+      0,
+      94,
+      415
+    ],
+    "watchtower": [
+      0,
+      164,
+      260
+    ],
+    "burst_turret": [
+      0,
+      58,
+      590
+    ],
+    "cannon": [
+      14,
+      156,
+      650
+    ],
+    "mortar": [
+      52,
+      205,
+      350
+    ],
+    "air_defense": [
+      0,
+      216,
+      440
+    ],
+    "anti_ship": [
+      70,
+      355,
+      780
+    ],
+    "repair": [
+      0,
+      68,
+      360
+    ]
+  }
+}

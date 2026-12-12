@@ -9,6 +9,7 @@ const SCENES:Dictionary={
 	"home_recruit":"res://scenes/ui/tactical_recruit.tscn",
 	"home_story":"res://scenes/ui/home_story.tscn",
 	"canon_story":"res://scenes/ui/canon_story.tscn",
+	"capital_frontline":"res://scenes/demos/capital_frontline_trial.tscn",
 	"recruit":"res://scenes/ui/recruit_banner.tscn",
 	"tide_story":"res://scenes/ui/tide_story.tscn",
 	"tide_event":"res://scenes/ui/tide_event_hub.tscn",

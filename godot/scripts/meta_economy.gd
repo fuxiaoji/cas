@@ -58,8 +58,8 @@ func stamina(now: int = -1) -> Dictionary:
 	var value := mini(int(config.stamina_max), int(saved.value)+int(elapsed/int(config.stamina_regen_seconds)))
 	return {"value":value,"max":int(config.stamina_max),"now":maxi(time,int(saved.at)),"next_seconds":0 if value==int(config.stamina_max) else int(config.stamina_regen_seconds)-elapsed%int(config.stamina_regen_seconds)}
 
-func spend_stamina(amount: int) -> void:
-	var current := stamina()
+func spend_stamina(amount: int, at: int = -1) -> void:
+	var current := stamina(at)
 	var elapsed := maxi(0,int(current.now)-int(account.state.stamina.at))
 	var remainder := 0 if int(current.value)==int(config.stamina_max) else elapsed%int(config.stamina_regen_seconds)
 	account.state.stamina={"value":int(current.value)-amount,"at":int(current.now)-remainder}

@@ -47,18 +47,17 @@ static func _destination(app, title: String, subtitle: String, route: String, as
 	if app.has_method("icon"): app.icon(app.page,icon,rect.position.x+25,rect.position.y+22,44,44,Cinema.WHITE)
 
 static func modes(app) -> void:
-	_destination(app,"打捞远征","自有舰队 · 搜索、交战、撤离","expedition","res://assets/backgrounds/harbor-day-v2.png",Rect2(60,145,530,575),"sortie")
-	_destination(app,"借来的灯，自己的岸","第五小队 · 航海日志","canon_catalog","res://assets/story/canon-v2/c1-rescue.png",Rect2(612,145,450,278),"story")
-	_destination(app,"历史战役","历史借用 · 自有舰演练","campaign","res://assets/backgrounds/harbor-night.png",Rect2(612,445,450,275),"fleet")
-	_destination(app,"资源海域","银币、装备与水手","resources","res://assets/backgrounds/harbor-day-v2.png",Rect2(1084,145,456,175),"cargo")
-	_destination(app,"天梯挑战","预算对抗 · 每周元词补给","ladder","res://assets/recruit/missouri-up-v1.png",Rect2(1084,340,456,175),"trophy")
-	_destination(app,"舰桥学堂","教学与进阶挑战","academy","res://assets/backgrounds/recruit-sky.png",Rect2(1084,535,456,185),"training")
-	for i in range(3):
-		var route: String = ["arena","activity","archives"][i]
-		var label: String = ["人机排位 / 3v3","补给与活动","航次档案"][i]
-		var entry: Button = app.button(app.page,label,612+i*315,747,298,55,func():app.show_page(route))
-		Design.apply_button(entry, false, true)
-	app.button(app.page,"整备出航",60,747,530,55,func():app.show_page("formation"),true)
+	_destination(app,"剧情航线","借来的灯，自己的岸 · 第五小队航海日志","canon_catalog","res://assets/story/canon-v2/c1-rescue.png",Rect2(60,145,650,280),"story")
+	_destination(app,"搜打撤","编成舰队、登岛搜寻、携货返港","expedition","res://assets/backgrounds/harbor-day-v2.png",Rect2(735,145,805,280),"sortie")
+	_destination(app,"岛屿攻防","建设返航灯岛、部署驻军、组织出击","home","res://assets/home/story/island-first-light.png",Rect2(60,447,805,267),"fleet")
+	_destination(app,"舰队竞技","人机排位与 3v3 · 真人对战待开放","arena","res://assets/backgrounds/harbor-night.png",Rect2(890,447,650,267),"trophy")
+	var links:Dictionary={"编队整备":"formation","历史战役":"campaign","舰桥学堂":"academy","资源海域":"resources","天梯挑战":"ladder","航次档案":"archives"}
+	var i:=0
+	for title:String in links:
+		var route:String=links[title]
+		var entry:Button=app.button(app.page,title,60+i*249,750,235,52,func():app.show_page(route))
+		Design.apply_button(entry,false,true)
+		i+=1
 
 static func academy(app) -> void:
 	_head(app,"舰桥学堂","从第一道航令开始。教学编队免费借用。")

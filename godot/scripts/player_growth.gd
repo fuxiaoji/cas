@@ -5,6 +5,8 @@ var config:Dictionary
 var rules=preload("res://data/player-growth.tres")
 func _init(owner) -> void:
 	account=owner;config=rules.catalog()
+func commander_limit() -> int:
+	return 60 if account.state.has("first_five_port_v1") else int(rules.commander_max_level)
 func ensure() -> void:
 	if account.state.is_empty():return
 	if not account.state.has("commander"):
@@ -20,17 +22,19 @@ func ensure() -> void:
 func profile() -> Dictionary:
 	ensure()
 	var saved:Dictionary=account.state.commander
-	var level:=clampi(int(saved.level),1,rules.commander_max_level)
-	return {"level":level,"max_level":rules.commander_max_level,"xp":int(saved.xp),"xp_next":0 if level==rules.commander_max_level else rules.commander_base_xp+level*rules.commander_step_xp,"unlocks":[{"level":1,"name":"基础资源海域","open":true},{"level":3,"name":"进阶资源 / 一阶突破","open":level>=3},{"level":6,"name":"深层资源 / 二阶突破","open":level>=6}],"scope":"指挥官等级解锁内容，不直接改变舰艇属性"}
+	var limit := commander_limit()
+	var level:=clampi(int(saved.level),1,limit)
+	return {"level":level,"max_level":limit,"xp":int(saved.xp),"xp_next":0 if level==limit else rules.commander_base_xp+level*rules.commander_step_xp,"unlocks":[{"level":1,"name":"基础资源海域","open":true},{"level":3,"name":"进阶资源 / 一阶突破","open":level>=3},{"level":6,"name":"深层资源 / 二阶突破","open":level>=6}],"scope":"指挥官等级解锁内容，不直接改变舰艇属性"}
 func grant(key:String,amount:int) -> Dictionary:
 	ensure()
 	var saved:Dictionary=account.state.commander
 	if amount<=0 or bool(saved.claims.get(key,false)):return {"xp":0,"duplicate":true}
 	var before:=int(saved.level)
 	saved.xp=int(saved.xp)+amount
-	while int(saved.level)<rules.commander_max_level and int(saved.xp)>=rules.commander_base_xp+int(saved.level)*rules.commander_step_xp:
+	var limit := commander_limit()
+	while int(saved.level)<limit and int(saved.xp)>=rules.commander_base_xp+int(saved.level)*rules.commander_step_xp:
 		saved.xp=int(saved.xp)-(rules.commander_base_xp+int(saved.level)*rules.commander_step_xp);saved.level=int(saved.level)+1
-	if int(saved.level)>=rules.commander_max_level:saved.xp=0
+	if int(saved.level)>=limit:saved.xp=0
 	saved.claims[key]=true
 	return {"xp":amount,"level_before":before,"level":int(saved.level)}
 func cap(ship:Dictionary) -> int:

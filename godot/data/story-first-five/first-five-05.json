@@ -1,0 +1,304 @@
+{
+  "id": "first-five-05",
+  "title": "被调走的守军",
+  "version": "first-five-v3",
+  "entry": "c5-roster",
+  "recap": "西线四人和东线三人各有签收。返航灯岛完成这次地方协防，正式代理仍等签发。",
+  "guests": {
+    "captain": {
+      "name": "登陆船长"
+    },
+    "insurer": {
+      "name": "保险代理"
+    },
+    "clerk": {
+      "name": "港务员"
+    },
+    "engineer": {
+      "name": "泵房师傅"
+    },
+    "north": {
+      "name": "守门军官"
+    },
+    "tender": {
+      "name": "航标换班员"
+    },
+    "alaska": {
+      "name": "阿拉斯加"
+    },
+    "carrier": {
+      "name": "联邦协防航母"
+    },
+    "resident": {
+      "name": "等船的居民"
+    },
+    "medic": {
+      "name": "随船护士"
+    }
+  },
+  "scenes": [
+    {
+      "id": "c5-roster",
+      "title": "少了一行名字",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 换班前",
+      "actors": [
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "north",
+          "text": "换班令我等了三个月。那班人谁没有家？走之前还有人把门钥匙塞在我手里，怕新来的人进不去。"
+        },
+        {
+          "speaker": "clerk",
+          "text": "那就给我一张今天能用的表。旧表上有十个名字，我早上叫过一遍，只答了六声。"
+        },
+        {
+          "speaker": "player",
+          "text": "昨晚的表先留着。把两个码头的记录拿来，我们对一遍谁已经离港、谁真的到了。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "duty",
+          "text": "先查离港的轮班表"
+        },
+        {
+          "id": "harbor",
+          "text": "先听守夜人的见闻"
+        }
+      ],
+      "next": "c5-emptywatch"
+    },
+    {
+      "id": "c5-emptywatch",
+      "title": "挂钩上少了两件雨衣",
+      "kind": "dialogue",
+      "location": "地方值班所 · 调令生效",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "雨衣挂钩一排十二个。最靠门的两个已经空了，挂钩底下的墙面还留着浅浅两块干斑。"
+        },
+        {
+          "speaker": "north",
+          "text": "这两家人盼交班盼了半年。有人说他们临阵走，我不同意。不过空了的岗，也不能叫一张签过字的纸来守。"
+        },
+        {
+          "speaker": "tender",
+          "text": "昨晚我去敲门，敲了半天才看见钥匙已经挂回墙上。今夜这段要是再来船，我该去叫谁？"
+        },
+        {
+          "speaker": "player",
+          "text": "先把两处真的有人接的泊位找出来。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c5-roster.png",
+      "next": "c5-scope"
+    },
+    {
+      "id": "c5-scope",
+      "kind": "desk",
+      "title": "核对临时协防边界",
+      "location": "防务办公室 · 通信中断前",
+      "clue": "临时回执列明返航灯岛的东侧与西侧两条航路。原司令暂不能履职，正式代理文书尚待签发。你能在当前回执上签下哪一项？",
+      "answers": [
+        {
+          "id": "region",
+          "label": "以战区司令身份调动所有地区编队",
+          "feedback": "正式职务尚未签发，附近港口也只委托了两线协防。"
+        },
+        {
+          "id": "local",
+          "label": "接受本次两条返航航路的地方协防",
+          "accept": true
+        },
+        {
+          "id": "annex",
+          "label": "将阿拉斯加与家族船队登记到自己的名下",
+          "feedback": "临时协防没有变更这些船与指挥官的归属。"
+        }
+      ],
+      "next": "c5-evidence"
+    },
+    {
+      "id": "c5-evidence",
+      "title": "抽调、天气和迁移",
+      "kind": "dialogue",
+      "location": "地方防务处 · 会签",
+      "actors": [
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "tender",
+          "text": "潮沟前天就浑了，风是今天才变的。我记得水里的影子是什么时辰过的。至于调令哪天到，得看你们手里那张纸。"
+        },
+        {
+          "speaker": "north",
+          "text": "原司令眼下没法签字。我可以就附近两段返航线交付协防。这张单上别多写一个港口。"
+        },
+        {
+          "speaker": "alaska",
+          "text": "西线我来联络。你到西侧渡口接那四个人，回灯岛以后，我的人在码头签收。",
+          "source_text": "I'll coordinate the west line. Pick up the four at the west crossing. My crew will sign them in when you get back to the island.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "player",
+          "text": "西边你联络。接驳船我开，两处都去。到灯岛交两份名单，西边交你的人，东边交港务组。"
+        }
+      ],
+      "next": "c5-message"
+    },
+    {
+      "id": "c5-message",
+      "title": "给另一条线留一盏灯",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 地方协防启用",
+      "lines": [
+        {
+          "speaker": "alaska",
+          "text": "我认识西边那条潮线，你认识东边的人。要是电台坏了，我们都去同一个灯底下见。",
+          "source_text": "I know the western tide. You know the people in the east. If the radio dies, meet me under the same light.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "jintsu",
+          "text": "听见了。我在灯下等。等两边的人都点清，再来交接。",
+          "source_text": "了解。灯の下で待ちます。両方の人数を確かめてから、引き継ぎましょう。",
+          "source_locale": "ja-JP"
+        },
+        {
+          "speaker": "",
+          "text": "电台只剩沙沙声。阿禾把西线名册系了一个结，东线系了两个。她关掉桌灯，闭上眼又摸了一遍。"
+        }
+      ],
+      "actors": [
+        "jintsu"
+      ],
+      "next": "c5-regional"
+    },
+    {
+      "id": "c5-regional",
+      "title": "两条路上的返航人",
+      "objective": "驾驶四座接驳船去西侧渡口接四人，去东侧泊地接三人。两地次序自选，分别送回返航灯岛交各自接应组签收。",
+      "kind": "charter",
+      "origin": "返航灯岛",
+      "ports": [
+        "返航灯岛",
+        "西侧渡口",
+        "东侧泊地"
+      ],
+      "capacity": {
+        "人": 4,
+        "格": 0
+      },
+      "jobs": [
+        {
+          "id": "west",
+          "label": "西线接回人员",
+          "count": 4,
+          "unit": "人",
+          "pickup": "西侧渡口",
+          "drop": "返航灯岛",
+          "receiver": "阿拉斯加接应组"
+        },
+        {
+          "id": "east",
+          "label": "东线换班人员",
+          "count": 3,
+          "unit": "人",
+          "pickup": "东侧泊地",
+          "drop": "返航灯岛",
+          "receiver": "东线港务组"
+        }
+      ],
+      "next": "c5-receipt",
+      "background": "storm"
+    },
+    {
+      "id": "c5-receipt",
+      "title": "握在手里的第二份名册",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 风暴将至",
+      "actors": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "阿禾从码头跑进来，手里攥着两册受潮的名簿。她先摸那两个绳结，再把东线三人的名字读了一遍。四个西线名字旁边，阿拉斯加的接应组都已经画了勾。"
+        },
+        {
+          "speaker": "north",
+          "text": "你先核过派遣单。看看东线这页，三个人都亲自到了，才补得上昨天空着的签名。",
+          "if_choice": {
+            "node": "c5-roster",
+            "value": "duty"
+          }
+        },
+        {
+          "speaker": "tender",
+          "text": "那天你先来问我听见什么。现在听听看，西沟的船笛记得这个泊位。",
+          "if_choice": {
+            "node": "c5-roster",
+            "value": "harbor"
+          }
+        },
+        {
+          "speaker": "alaska",
+          "text": "我说过会回来。下一班缺人手，记得先叫我一声。",
+          "source_text": "Told you I'd be back. Call me first if the next watch comes up short.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "north",
+          "text": "协防到这里为止。关于代理的正式文书，还要等签发人。今晚这两张名单，你们自己拿去交。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "以前是我给你补上一个名字。现在你也认得这些回来的人了。"
+        },
+        {
+          "speaker": "",
+          "text": "窗外又有船打了一回灯。主角把两份已签收的回执放好，伸手接过值班员新递来的纸。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c5-storm.png",
+      "next": "c5-freeport"
+    },
+    {
+      "id": "c5-freeport",
+      "title": "港口还在营业",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 交接以后",
+      "lines": [
+        {
+          "speaker": "ahe",
+          "text": "你接过来的是这一晚的班。等正式文书真到了，可别拿今晚这两张先替人家签了。"
+        },
+        {
+          "speaker": "player",
+          "text": "把原件入档。副本放在港口，有人回来问家里人的时候，谁值班谁就能翻给他看。"
+        },
+        {
+          "speaker": "clerk",
+          "text": "还有一船散货等着签。要喝一口水再走，还是现在去看合同？"
+        },
+        {
+          "speaker": "",
+          "text": "换班铃响了，下一位值班员把窗推开一点。刚才递进来的那张纸上，墨迹还没干。"
+        }
+      ],
+      "next": "c5-end"
+    },
+    {
+      "id": "c5-end",
+      "kind": "complete",
+      "title": "本章终",
+      "text": "两线人员已经签收，地方协防回执已归档。从母港可继续承接自由委托。下一批人仍在等《最后的撤离船》。"
+    }
+  ]
+}

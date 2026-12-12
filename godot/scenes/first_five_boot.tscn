@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/boot.tscn" id="1"]
+
+[node name="CASFirstFive" instance=ExtResource("1")]
+profile_override = "user://cas_first_five_preview_v3.json"
+immersive_fullscreen = false

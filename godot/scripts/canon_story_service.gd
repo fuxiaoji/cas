@@ -6,13 +6,15 @@ const VERSION:String="story-canon-v2"
 const KEY:String="story_canon_v2"
 const PROTOCOL:String="canon-v2-beacon-MCP-011"
 const TOUR:Array[String]=["roster","campaign","arena","ship_detail","shop","warehouse"]
+const Charter=preload("res://scripts/first_five_manifest.gd")
+const PortEconomy=preload("res://scripts/first_five_port_economy.gd")
 var account
 func _init(owner)->void:account=owner
 func enabled()->bool:return account.state.get("progression",{}).has(KEY)
 func ensure()->void:
 	account.state.get_or_add("progression",{})
 	account.state.progression.get_or_add(KEY,{"version":VERSION,"selected":"chapter-01","chapters":{},"pending":{},"protocol":{"id":PROTOCOL,"unit_id":"MCP-011","custody":"undiscovered","redeemed":false},"tour_seen":[],"visits":[],"transactions":{}})
-	for id in Data.IDS:
+	for id in Data.IDS + Data.FIRST_FIVE:
 		var data:Dictionary=Data.chapter(id)
 		if data.is_empty():continue
 		account.state.progression[KEY].chapters.get_or_add(id,{"node":str(data.get("entry","")),"line":0,"seen":[],"choices":{},"proofs":{},"complete":false})
@@ -27,16 +29,30 @@ func visible_lines(current:Dictionary)->Array:
 		if not condition.is_empty():
 			var source:Dictionary=state().chapters.get(str(condition.get("chapter",state().selected)),{})
 			if str(source.get("choices",{}).get(str(condition.get("node","")),""))!=str(condition.get("value","")):continue
+		if line.has("if_last_delivery"):
+			var delivery:Dictionary=line.if_last_delivery
+			var order:Array=chapter().proofs.get(delivery.node,{}).get("order",[])
+			if order.is_empty() or order.back()!=delivery.value:continue
 		lines.append(line)
 	return lines
 func _commit(before:Dictionary,message:String,extra:Dictionary={})->Dictionary:return account._commit(before,message,extra)
 func _fail(message:String)->Dictionary:return {"ok":false,"message":message}
+func available(id:String)->bool:
+	var list:Array=Data.FIRST_FIVE if id in Data.FIRST_FIVE else Data.IDS
+	var index:int=list.find(id)
+	if index<0:return false
+	if index==0:return true
+	if id=="first-five-02" and bool(state().chapters.get("chapter-01",{}).get("complete",false)):return true
+	return bool(state().chapters.get(list[index-1],{}).get("complete",false))
+
 func select(id:String)->Dictionary:
-	if not Data.IDS.has(id) or Data.chapter(id).is_empty():return _fail("这一章还未装入航海日志")
+	if Data.chapter(id).is_empty():return _fail("这一章还未装入航海日志")
 	if not account.state.get("active_run",{}).is_empty():return _fail("先继续或结束当前行动，再翻开新篇章")
 	var before:Dictionary=account.state.duplicate(true);ensure()
-	var index:int=Data.IDS.find(id)
-	if index>0 and not bool(state().chapters.get(Data.IDS[index-1],{}).get("complete",false)):
+	var waiting:Dictionary=state().pending
+	if not waiting.is_empty() and waiting.get("chapter")!=id:
+		return _fail("当前章节尚有待核对的行动记录，请先回原章结算。")
+	if not available(id):
 		account.state=before;return _fail("先完成上一章")
 	state().selected=id
 	return _commit(before,"航海日志已展开")
@@ -51,6 +67,15 @@ func move(kind:String,value:String="")->Dictionary:
 	var category:String=str(current.get("kind",""))
 	if kind=="complete" and category=="complete":
 		if bool(saved.get("complete",false)):return {"ok":true,"message":"这一章已记入航海日志"}
+		_advance()
+		if state().selected in Data.FIRST_FIVE:
+			PortEconomy.apply_chapter(account,Data.FIRST_FIVE.find(state().selected)+1)
+	elif category=="desk" and kind=="verify":
+		var answers:Array=current.get("answers",[])
+		var selected:Array=answers.filter(func(answer):return answer.id==value)
+		if selected.is_empty():return _fail("请选择单据上的一项。")
+		if not selected[0].get("accept",false):return _fail(str(selected[0].get("feedback","请再核对单据。")))
+		saved.proofs[current.id]={"kind":"document","choice":value,"finding":str(selected[0].label)}
 		_advance()
 	elif category=="dialogue" and kind in ["next","skip","choice"]:
 		var last:int=maxi(0,visible_lines(current).size()-1)
@@ -69,6 +94,37 @@ func move(kind:String,value:String="")->Dictionary:
 	else:return _fail("这一段需要实际行动，跳过对白不能替代完成任务")
 	if str(saved.node)!=str(current.id) or bool(saved.get("complete",false)):_apply_story_custody(current)
 	return _commit(before,"故事进度已保存")
+
+func ship_freight(command:String,key:String)->Dictionary:
+	var current:Dictionary=node()
+	if current.get("kind")!="charter" or not account.state.get("active_run",{}).is_empty():
+		return _fail("请回到当前剧情运输委托。")
+	var before:Dictionary=account.state.duplicate(true)
+	var saved:Dictionary=chapter()
+	var trip:Dictionary=Charter.manifest(current,saved)
+	if command=="return":
+		if not Charter.complete(current,trip) or trip.port!=current.origin:
+			return _fail("请完成所有签收，并将租船送回起运港。")
+		saved.proofs[current.id]=Charter.receipt(current,trip)
+		if current.id=="c2-patients":PortEconomy.apply_milestone(account,"ch2_rescue_ssr")
+		var part_number:int=int({"c2-patients":2,"c3-two-routes":3,"c4-signatures":4,"c5-regional":5}.get(current.id,0))
+		if part_number>0:PortEconomy.apply_chapter_part(account,part_number)
+		_advance()
+		return _commit(before,"已归还船只，签收单已收入航海日志")
+	var reason:String=Charter.update(current,trip,command,key)
+	if not reason.is_empty():return _fail(reason)
+	saved.get_or_add("freight",{})[current.id]=trip
+	return _commit(before,trip.last)
+
+func visit_port_tab(group:String)->void:
+	var saved_story:Dictionary=account.state.get("progression",{}).get(KEY,{})
+	if saved_story.get("selected")!="first-five-02":return
+	var saved:Dictionary=saved_story.get("chapters",{}).get("first-five-02",{})
+	if saved.get("node")!="c2-port-desk" or group not in ["harbor","recruit","research"]:return
+	if group in saved.get("port_tabs",[]):return
+	var before:Dictionary=account.state.duplicate(true)
+	saved.get_or_add("port_tabs",[]).append(group)
+	_commit(before,"港务手册已标记本页")
 func _apply_story_custody(current:Dictionary)->void:
 	# Explicit script events move the SAME object; none create a second protocol.
 	var event:String=str(current.get("protocol_event",current.get("action",{}).get("protocol_event","")))
@@ -119,7 +175,11 @@ func check_action(home=null)->Dictionary:
 	if action.is_empty():return _fail("当前不是操作关卡")
 	if not account.state.get("active_run",{}).is_empty():return _fail("请先完成当前行动并安全返航")
 	var before:Dictionary=account.state.duplicate(true);var proof:Dictionary={}
-	if action=="harbor_tour":
+	if action=="port_orientation":
+		var tabs:Array=chapter().get("port_tabs",[])
+		if tabs.size()!=3:return _fail("请在港务中心分别打开港务工单、招募自选、培养研究三页。")
+		proof={"kind":"port_orientation","tabs":tabs.duplicate()}
+	elif action=="harbor_tour":
 		for route in TOUR:
 			if not state().tour_seen.has(route):return _fail("下一站："+str({"roster":"舰娘","campaign":"战役航图","arena":"竞技航线","ship_detail":"养成档案","shop":"军需处","warehouse":"仓库"}.get(route,route)))
 		proof={"routes":state().tour_seen.duplicate()}
@@ -167,8 +227,16 @@ func check_action(home=null)->Dictionary:
 			state().pending={};_commit(before,"本次未完成目标，可整备后重试")
 			return _fail("本次未完成目标。你的剧情选择仍然保留，可重试这一关")
 		proof.merge({"run_id":str(pending.run_id),"receipt":receipt.duplicate(true),"actual_success":actual_success,"terminal_status":"won" if actual_success else "lost_or_withdrawn"},true)
-		var protocol_search:bool=str(current.get("protocol_identity",""))==PROTOCOL or str(state().selected)=="chapter-01" and str(current.id)=="v2c1-salvage"
+		var protocol_search:bool=str(current.get("protocol_identity",""))==PROTOCOL or str(current.id)=="v2c1-salvage"
 		if action=="salvage_tutorial" and protocol_search and str(state().protocol.custody)=="undiscovered":state().protocol.custody="recovered"
+	if state().selected=="first-five-01":
+		if current.id=="v2c1-breakout":
+			PortEconomy.apply_milestone(account,"tutorial_combat")
+			PortEconomy.apply_chapter_part(account,1)
+		elif action=="salvage_tutorial" and proof.get("actual_success",false):
+			PortEconomy.apply_milestone(account,"tutorial_extract")
+		elif action=="home_garrison":
+			PortEconomy.apply_milestone(account,"tutorial_preparation")
 	chapter().proofs[str(current.id)]=proof;state().pending={};_advance()
 	if action=="island_defense":
 		var branch:String=str(current.get("success_next" if bool(proof.get("actual_success",false)) else "failure_next",""))
@@ -177,7 +245,11 @@ func check_action(home=null)->Dictionary:
 func redeem_protocol(home)->Dictionary:
 	if home==null:return _fail("战术协议终端尚未准备")
 	var s:Dictionary=state()
-	if bool(s.protocol.redeemed):return _fail("同一份协议已经完成同步，不会重复发放")
+	if bool(s.protocol.redeemed):
+		if Data.action(node())!="fixed_recruit":return _fail("同一份协议已经完成同步")
+		var previous:Dictionary=account.state.duplicate(true)
+		chapter().proofs[str(node().id)]={"protocol":PROTOCOL,"unit_id":"MCP-011","already_redeemed":true};_advance()
+		return _commit(previous,"已核对灯鲨本人与原协议")
 	if str(s.protocol.custody)!="returned":return _fail("协议尚未由联盟归还，请先继续故事")
 	var before:Dictionary=account.state.duplicate(true);var duplicate:bool=home.state().units.has("MCP-011")
 	home._own_unit("MCP-011");s.protocol.redeemed=true;s.protocol.custody="bound"

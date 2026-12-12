@@ -2,10 +2,57 @@
 extends RefCounted
 ## The authored 2026-11-14 canon is independent of the frozen v1 story.
 const IDS:Array[String]=["chapter-01","chapter-02","chapter-03"]
+const FIRST_FIVE:Array[String]=["first-five-01","first-five-02","first-five-03","first-five-04","first-five-05"]
 static var cache:Dictionary={}
 static func chapter(id:String)->Dictionary:
-	if not IDS.has(id):return {}
+	if not IDS.has(id) and not FIRST_FIVE.has(id):return {}
 	if not cache.has(id):
+		if FIRST_FIVE.has(id):
+			var book:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/"+id+".json"))
+			if not book is Dictionary:return {}
+			var base:Dictionary=chapter("chapter-01")
+			if id==FIRST_FIVE[0]:
+				# The five-chapter book inherits the three original story landing
+				# lessons. The old book keeps its separately versioned advanced drills.
+				var opening:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-canon-v2/chapter-01.json"))
+				opening.id=id
+				opening.cast.fsm_ai.name="接口助手"
+				opening.cast["neighbor"]={"name":"山上住客"}
+				opening.cast["stranger"]={"name":"陌生女人"}
+				var script_book:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/chapter-one-dialogue.json"))
+				var voices:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/chapter-one-voices.json"))
+				var backgrounds:Dictionary=book.get("scene_backgrounds",{})
+				for index in opening.scenes.size():
+					var scene_id:String=opening.scenes[index].id
+					if book.replacements.has(scene_id):opening.scenes[index]=book.replacements[scene_id]
+					if backgrounds.has(scene_id):
+						opening.scenes[index]["background_asset"]=backgrounds[scene_id]
+					if script_book.script.has(scene_id):opening.scenes[index].lines=script_book.script[scene_id]
+					elif voices.has(scene_id):
+						var spoken:int=0
+						for line in opening.scenes[index].lines:
+							if line.speaker not in ["jintsu","fletcher","perkins","drayton","maury","lamson","shinano","hologram","shadow","missouri"]:continue
+							var translation:Variant=voices[scene_id][spoken]
+							line.source_locale="ja-JP" if line.speaker in ["jintsu","shinano","hologram","shadow"] else "en-US"
+							if translation is Array:
+								line.text=translation[0];line.source_text=translation[1]
+							else:line.source_text=translation
+							spoken+=1
+				opening.scenes.append_array(book.get("extra",[]))
+				cache[id]=opening
+			else:
+				book.cast=base.get("cast",{}).duplicate(true)
+				book.cast.merge(book.get("guests",{}),true)
+				# The guest identity is a chapter role, not a recruitable asset.
+				# Prefer the authored art for that role and the existing Alaska portrait.
+				for guest_id: String in book.get("guests",{}):
+					var portrait := "res://assets/story/first-five-v3/guests/%s.png" % guest_id
+					if ResourceLoader.exists(portrait):
+						book.cast[guest_id]["portrait"] = portrait
+				if book.cast.has("alaska"):
+					book.cast.alaska["ship_id"] = "IBS-U-USN-ERMA-ALASKA"
+				cache[id]=book
+			return cache[id]
 		var path:String="res://data/story-canon-v2/%s.json"%id
 		if not FileAccess.file_exists(path):return {}
 		var value:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))

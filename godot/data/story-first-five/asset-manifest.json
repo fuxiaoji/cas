@@ -1,0 +1,133 @@
+{
+  "version": "first-five-v3",
+  "date": "2026-11-20",
+  "scope": "本地制作与试玩；模型授权和源文件另见 docs/art/first-five-harbor/asset-ledger.json",
+  "assets": [
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c1-private-tea.png",
+      "size": 2621779,
+      "sha256": "1fceedff6198dcbc520bfb9822fdd2beeb46cf9c84405d31141a755a856154ca",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c2-freshwater.png",
+      "size": 3360657,
+      "sha256": "0c27c85e03952e70217a76d6357b09dcebb7c499cdd736b119418998f75d88f9",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c2-wounded-arrival.png",
+      "size": 3237036,
+      "sha256": "7f3e6293c6f3b59c38bcdef6fdbb99cbe21a1a4a84e1013dae35c779d8128963",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c3-return.png",
+      "size": 3018046,
+      "sha256": "2e712834e213ba76844c4d8d95785051d7d8d85a37c88101dfc6d1a38f08d68d",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c3-wreck.png",
+      "size": 3286851,
+      "sha256": "9bc6ae6c5d2d8eefb31b6ef57f622f0cdeaf8228fa14203643070b6d13200f1d",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c4-agreement.png",
+      "size": 2608985,
+      "sha256": "faeb5f758ae7afa512dd0002b06bcfdb6593acf5a7557a5a80fd4787b2bf00fe",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c4-beacon.png",
+      "size": 2919912,
+      "sha256": "22680acbaa4af12bf9cbd041124208a6c3ce3a2f3bd845344198b8604ac095bb",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c5-roster.png",
+      "size": 2569720,
+      "sha256": "17d392a6b0e1a3ec5733940e4cd9cbe816cb1fc000f06fc4e0b2b6e05750fae7",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "cg",
+      "resource": "res://assets/story/first-five-v3/c5-storm.png",
+      "size": 2932680,
+      "sha256": "64379cbdf909f67ce541ed9827b878f268b0e67168164962c69a35f50379bc3d",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "audio",
+      "resource": "res://assets/audio/first-five/calm.ogg",
+      "size": 200504,
+      "sha256": "5911ef21def8387316c20757712ef082c8d1c80de233ded68b8485073e05c547",
+      "origin": "本项目原创程序合成，scripts/compose-first-five-ambience.py"
+    },
+    {
+      "kind": "audio",
+      "resource": "res://assets/audio/first-five/pump.ogg",
+      "size": 200672,
+      "sha256": "ef4a246f395b27e08c797ea1e2c38d8507bebe8988e3de65e0a8f3f6035e0c32",
+      "origin": "本项目原创程序合成，scripts/compose-first-five-ambience.py"
+    },
+    {
+      "kind": "audio",
+      "resource": "res://assets/audio/first-five/receipt.ogg",
+      "size": 10811,
+      "sha256": "27a598b249fa51eb5a36556341ad5cdb024c82ea7a4dc5c9c0415f62b1189a8a",
+      "origin": "本项目原创程序合成，scripts/compose-first-five-ambience.py"
+    },
+    {
+      "kind": "audio",
+      "resource": "res://assets/audio/first-five/storm.ogg",
+      "size": 225339,
+      "sha256": "2d8ca01f96f6e120621a3cb78c921688eee0171d9ddf94384aaf8b8b65a651cb",
+      "origin": "本项目原创程序合成，scripts/compose-first-five-ambience.py"
+    },
+    {
+      "kind": "portrait",
+      "resource": "res://assets/story/first-five-v3/guests/captain.png",
+      "size": 2193884,
+      "sha256": "5ca4ebc08edc7ac8d3655621b028ab114761bebfa633668e4f93b0438b8e3c40",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "portrait",
+      "resource": "res://assets/story/first-five-v3/guests/clerk.png",
+      "size": 2424174,
+      "sha256": "37751226066d5a3e11cffe57d5394050994496a560d2bc4e5e79285bc768e614",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "portrait",
+      "resource": "res://assets/story/first-five-v3/guests/engineer.png",
+      "size": 2461226,
+      "sha256": "c0ce3dd6620b5bdd0d21c5a40c266011630d3d3b67bd391cadca938abeb8e66c",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "portrait",
+      "resource": "res://assets/story/first-five-v3/guests/insurer.png",
+      "size": 2412654,
+      "sha256": "862c04fdc54cc05c120fd53bf5e8daccaa1c177df1b07915ac0cb1d7d90cf02d",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    },
+    {
+      "kind": "portrait",
+      "resource": "res://assets/story/first-five-v3/guests/medic.png",
+      "size": 2277806,
+      "sha256": "3a0e7bb4d372d3e13d78ecd0523aeeb7c4c5d9aedc263ceb17a47fe56cf58834",
+      "origin": "OpenAI内置绘图，本项目本轮制作用"
+    }
+  ]
+}

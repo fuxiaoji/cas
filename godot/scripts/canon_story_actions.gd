@@ -11,6 +11,8 @@ static func launch(app)->Dictionary:
 		if str(service.state().pending.get("run_id",""))==str(app.economy.state.active_run.get("run_id","")):
 			await app.resume_run();app.battle_return_route="canon_story";return {"ok":true}
 		return {"ok":false,"message":"先继续或结束已有行动，故事进度仍会保留"}
+	if action=="port_orientation":
+		app.show_page("first_five_port");return {"ok":true}
 	if action=="harbor_tour":
 		for route in Service.TOUR:
 			if not service.state().tour_seen.has(route):
@@ -86,6 +88,7 @@ static func render_guide(app,route:String)->void:
 	if not is_instance_valid(app.page) or app.page.has_node("CanonActionGuide"):return
 	var service=Service.new(app.economy);var node:Dictionary=service.node()
 	if Data.action(node).is_empty():return
+	if route=="first_five_port" and Data.action(node)=="port_orientation":return
 	var panel:=PanelContainer.new();panel.name="CanonActionGuide"
 	app.place(panel,app.page,29,108,735,100)
 	panel.add_theme_stylebox_override("panel",app.Design.panel_style())

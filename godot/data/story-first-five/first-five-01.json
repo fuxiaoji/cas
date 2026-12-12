@@ -1,0 +1,195 @@
+{
+  "scene_backgrounds": {
+    "v2c1-protocol-found": "res://assets/story/chapter1/archive-room-v1.png",
+    "v2c1-protocol-choice": "res://assets/story/chapter1/archive-room-v1.png",
+    "v2c1-keep-word": "res://assets/story/chapter1/archive-room-v1.png",
+    "v2c1-exchange-word": "res://assets/story/chapter1/archive-room-v1.png"
+  },
+  "replacements": {
+    "v2c1-breakout": {
+      "id": "v2c1-breakout",
+      "kind": "action",
+      "title": "带着人离开这片海",
+      "background": "night",
+      "background_asset": "res://assets/backgrounds/night-sea-v2.png",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "避难船载着四十五人，护送编队全员进撤离区才能返港。",
+          "tone": "calm",
+          "characters_per_second": 34.0,
+          "shot": "wide",
+          "actors": [],
+          "actor_tones": {}
+        }
+      ],
+      "actors": [],
+      "next": "v2c1-after-breakout",
+      "objectives": [
+        "选中舰娘卡，画好航线后确认命令",
+        "查看危险水域预警，为避难船留出通路",
+        "三支编队都到齐后，点击撤离区开始撤离"
+      ],
+      "design_minutes": 5,
+      "action_type": "native_battle",
+      "objective": "选中舰娘卡，画航线并确认命令。第五驱逐舰小队、神通和避难船全部进入归航水域后，点撤离区开始撤离。",
+      "optional": false,
+      "action": {
+        "type": "native_battle",
+        "objectives": [
+          "选中舰娘卡，画好航线后确认命令",
+          "查看危险水域预警，为避难船留出通路",
+          "三支编队都到齐后，点击撤离区开始撤离"
+        ],
+        "native_stage": "c1-breakout",
+        "requires_real_completion": true
+      },
+      "mission_profile": "canon-missions-v3",
+      "teaching_contract": "native-tutorialSteps-v1",
+      "native_stage": "c1-breakout"
+    },
+    "v2c1-turtle-awake": {
+      "id": "v2c1-turtle-awake",
+      "title": "雾中的旧海防灯",
+      "kind": "dialogue",
+      "location": "乌龟山 · 暴雨后半夜",
+      "actors": [
+        "jintsu",
+        "perkins"
+      ],
+      "background": "storm",
+      "next": "v2c1-rent",
+      "cg": true,
+      "background_asset": "res://assets/backgrounds/harbor-night.png"
+    },
+    "v2c1-rent": {
+      "id": "v2c1-rent",
+      "title": "屋檐下的茶钱",
+      "kind": "dialogue",
+      "location": "乌龟山 · 私人小屋",
+      "actors": [
+        "missouri",
+        "fletcher"
+      ],
+      "next": "v3c1-supper",
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c1-private-tea.png"
+    },
+    "v2c1-complete": {
+      "id": "v2c1-complete",
+      "kind": "complete",
+      "title": "本章终",
+      "text": "返航灯岛有了名字。港灯已经亮起，泵房还等着明早的清水。"
+    }
+  },
+  "extra": [
+    {
+      "id": "v3c1-supper",
+      "kind": "dialogue",
+      "title": "晚饭桌上多了一只空碗",
+      "location": "返航灯岛 · 公共食堂",
+      "actors": [
+        "fletcher",
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "ahe",
+          "text": "山上的姐姐也来吃饭了！我以为她不喜欢见人。"
+        },
+        {
+          "speaker": "neighbor",
+          "text": "我是不喜欢人多。晚饭是另外一回事。",
+          "source_text": "I don't like crowds. Dinner is a different matter.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "fletcher",
+          "text": "当然啦。完全不是一回事。",
+          "source_text": "Of course. Entirely different.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "ahe",
+          "text": "我们要给新家取名字吗？总不能一直叫“那座有乌龟山的岛”。"
+        },
+        {
+          "speaker": "mcp011",
+          "text": "我喜欢“返航灯岛”。夜里有人想回来，总要知道哪里还亮着灯。"
+        },
+        {
+          "speaker": "jintsu",
+          "text": "好名字。能回来的地方，也是有人愿意等待的地方。",
+          "source_text": "いい名前ね。帰る場所は、誰かを待つ場所でもあるから。",
+          "source_locale": "ja-JP"
+        },
+        {
+          "speaker": "player",
+          "text": "那先叫返航灯岛吧。以后谁有更好的名字，再讨论。"
+        },
+        {
+          "speaker": "perkins",
+          "text": "先把名字取好。然后再付钱让灯一直亮着。",
+          "source_text": "First we name it. Then we pay to keep the lights on.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "neighbor",
+          "text": "还是先给水泵付钱吧。",
+          "source_text": "Try paying the water pump first.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "",
+          "text": "弗莱彻刚要叫人，低头看见自己碗边的茶渍，只说了句“您吃好”。神通把伤员名单收进抽屉。阿禾去把剩下那只碗洗净，倒扣在木架上。"
+        }
+      ],
+      "next": "v3c1-light"
+    },
+    {
+      "id": "v3c1-light",
+      "kind": "dialogue",
+      "title": "有人替归来的人留灯",
+      "location": "返航灯岛 · 夜港",
+      "background_asset": "res://assets/backgrounds/harbor-night.png",
+      "actors": [
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "夜深以后，我独自走到码头。阿禾已经把被风吹歪的木牌扶正，“返航灯岛”四个字还没干。乌龟山上的灯又熄了，山脊和往常一样黑。"
+        },
+        {
+          "speaker": "fsm_ai",
+          "text": "本章必要行动的真实战报与已验证收支已归档。未知接口、异常目标识别与星门警告均没有可确认的来源。"
+        },
+        {
+          "speaker": "player",
+          "text": "名册上，我那一栏还空着。今天，倒是已经有地方可以填在‘归港’后面了。"
+        },
+        {
+          "speaker": "jintsu",
+          "text": "名字也许有一天会想起来。但别忘了今天，你确实回来了。",
+          "source_text": "名前はいつか思い出せるかもしれない。今日帰ってきたことは忘れないで。",
+          "source_locale": "ja-JP"
+        },
+        {
+          "speaker": "player",
+          "text": "山上那位……她为什么会愿意帮我们？"
+        },
+        {
+          "speaker": "jintsu",
+          "text": "还有许多事情不知道。但不必强迫自己立刻找到所有答案。",
+          "source_text": "分からないことはまだ多いわ。でも、聞けなかったことを無理に答えにしなくていい。",
+          "source_locale": "ja-JP"
+        },
+        {
+          "speaker": "",
+          "text": "仓库里传来桶底碰木板的声音。灯鲨把灯挪到门槛外，弯下腰，又把门闩往回拨了一格。"
+        }
+      ],
+      "next": "v2c1-complete"
+    }
+  ]
+}

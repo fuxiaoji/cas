@@ -11,6 +11,7 @@ const CATALOG: Array[Dictionary] = [
 	{"id":"power","name":"能源与储能站","group":"民生与生产","plot":Vector2(22,23)},
 	{"id":"barracks","name":"驻防营舍","group":"整备与防御","plot":Vector2(25,25)},
 	{"id":"medical","name":"整备医疗站","group":"整备与防御","plot":Vector2(23,24)},
+	{"id":"repair_node","name":"战地整备节点","group":"整备与防御","plot":Vector2(23,24)},
 	{"id":"research","name":"遗迹研究所","group":"整备与防御","plot":Vector2(23,24)},
 	{"id":"coastal_gun","name":"反装甲岸炮","group":"整备与防御","plot":Vector2(20,21)},
 	{"id":"air_defense","name":"防空雷达阵地","group":"整备与防御","plot":Vector2(22,22)},
@@ -51,6 +52,7 @@ func spawn_facility(kind: String, ground: Vector2 = Vector2.ZERO) -> Node3D:
 		"power": _power(b)
 		"barracks": _barracks(b)
 		"medical": _medical(b)
+		"repair_node": _repair_node(b)
 		"research": _research(b)
 		"coastal_gun": _coastal_gun(b)
 		"air_defense": _air_defense(b)
@@ -181,6 +183,31 @@ func _research(b: Dictionary) -> void:
 		_box(b,"sky_glint",Vector3(x,2.9,-7),Vector3(1.8,.4,1.8))
 	_box(b,"sky_glint",Vector3(0,3,-3.63),Vector3(1.3,1.8,.12))
 	for x: float in [-9,9]: _planter(b,Vector3(x,.25,4),1.4)
+
+func _repair_node(b: Dictionary) -> void:
+	# The existing repair facility has its own silhouette instead of a hospital clone.
+	# Salvaged utility kiosk, workshop awning, cabinets and service icon are visual only.
+	_house(b,Vector3(-4,0,2),Vector3(9,4.4,8),"mint",false)
+	_box(b,"iron",Vector3(3.2,.50,-.5),Vector3(10,.70,9.5))
+	_box(b,"paving_light",Vector3(3.2,.89,-.5),Vector3(9.7,.08,9.2))
+	for x:float in [-1.1,7.5]:
+		for z:float in [-4.5,3.8]:
+			_box(b,"iron",Vector3(x,2.65,z),Vector3(.24,3.55,.24))
+			_box(b,"stone",Vector3(x,1.08,z),Vector3(.68,.30,.68))
+	_box(b,"teal",Vector3(3.2,4.47,-.35),Vector3(9.7,.22,9.4),Basis(Vector3.RIGHT,-.07))
+	for i in 12:
+		_box(b,"copper",Vector3(-1.05+i*.78,4.62,-.35),Vector3(.075,.10,9.15),Basis(Vector3.RIGHT,-.07))
+	_box(b,"iron",Vector3(2.7,1.85,2.5),Vector3(4.2,1.70,1.40))
+	for i in 4:
+		_box(b,"teal",Vector3(1.35+i*.9,1.87,1.76),Vector3(.73,1.26,.16))
+		_box(b,"cream",Vector3(1.35+i*.9,2.1,1.65),Vector3(.10,.34,.08))
+	_box(b,"sign",Vector3(-4,4.8,-2.15),Vector3(3.8,1.4,.20))
+	_box(b,"teal",Vector3(-4,4.8,-2.30),Vector3(3.3,1.06,.08))
+	_box(b,"cream",Vector3(-4,4.8,-2.38),Vector3(.32,.78,.06))
+	_box(b,"cream",Vector3(-4,4.8,-2.39),Vector3(.78,.32,.06))
+	for i in 3:
+		_crate(b,Vector3(-5+i*1.6,.15,-6.5),1.4)
+	for i in 4:_box(b,"sign",Vector3(1.1+i*1.5,.96,-4.62),Vector3(.65,.035,.30),Basis(Vector3.UP,-.35))
 
 func _sandbags(b: Dictionary, at: Vector3, length: int, yaw: float = 0.0) -> void:
 	for level: int in range(3):

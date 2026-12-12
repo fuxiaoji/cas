@@ -237,7 +237,7 @@ func _event_proof(kind: String, data: Dictionary) -> Dictionary:
 	return {"source":"interaction", "kind":kind, "event_id":str(data.get("event_id", "")), "unit_id":unit_id, "target_id":data.get("target_id", data.get("target", "")), "op":str(data.get("op", ""))}
 
 func observe_state(public_view: Dictionary) -> void:
-	_view = public_view.duplicate(true)
+	_view = public_view
 	if not active or _finished:
 		return
 	var littoral: Dictionary = _view.get("littoral", {})

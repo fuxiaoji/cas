@@ -13,7 +13,9 @@ static func portrait(source:Texture2D,identity:String)->Texture2D:
 	# windows into the original image, not edited or regenerated picture files.
 	var fraction:=.42
 	var center:=.50
-	if identity.contains("perkins"):fraction=.34;center=.51
+	var harbor_guest := identity in ["captain","clerk","engineer","medic","insurer","tender","resident","north"]
+	if harbor_guest:fraction=.80
+	elif identity.contains("perkins"):fraction=.34;center=.51
 	elif identity.contains("maury"):fraction=.44;center=.56
 	elif identity.contains("lamson"):fraction=.43
 	elif identity.contains("baixi"):fraction=.34;center=.49
@@ -21,7 +23,7 @@ static func portrait(source:Texture2D,identity:String)->Texture2D:
 	var side:=minf(float(source.get_width()),float(source.get_height())*fraction)
 	var left:=clampf(float(source.get_width())*center-side*.5,0.0,float(source.get_width())-side)
 	var view:=AtlasTexture.new();view.atlas=source;view.region=Rect2(left,0,side,side)
-	view.set_meta("story_side_feather",.035 if identity.contains("baixi") else 0.0)
+	view.set_meta("story_side_feather",.035 if identity.contains("baixi") or harbor_guest else 0.0)
 	# Crops must not retain every full-resolution character ever visited.
 	framed[cache_key]=weakref(view)
 	if framed.size()>32:

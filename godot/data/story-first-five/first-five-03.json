@@ -1,0 +1,303 @@
+{
+  "id": "first-five-03",
+  "title": "沉船与归航者",
+  "version": "first-five-v3",
+  "entry": "c3-berth",
+  "recap": "四名船员在灯岛上岸，两格木料送达潮门。租船已归泊，船长保留下一次接单的决定。",
+  "guests": {
+    "captain": {
+      "name": "登陆船长"
+    },
+    "insurer": {
+      "name": "保险代理"
+    },
+    "clerk": {
+      "name": "港务员"
+    },
+    "engineer": {
+      "name": "泵房师傅"
+    },
+    "north": {
+      "name": "守门军官"
+    },
+    "tender": {
+      "name": "航标换班员"
+    },
+    "alaska": {
+      "name": "阿拉斯加"
+    },
+    "carrier": {
+      "name": "联邦协防航母"
+    },
+    "resident": {
+      "name": "等船的居民"
+    },
+    "medic": {
+      "name": "随船护士"
+    }
+  },
+  "scenes": [
+    {
+      "id": "c3-berth",
+      "title": "船长只问两句话",
+      "kind": "dialogue",
+      "location": "潮门渡口 · 退潮",
+      "actors": [
+        "fletcher"
+      ],
+      "lines": [
+        {
+          "speaker": "captain",
+          "text": "潮门和灯岛我都认得。人上哪一块板，谁在那头等他们？这些海图上可没有。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "灯岛的长板桥有护士。木料送潮门浮台，码头领班签收。两个人的名字都在背面，我抄给你。"
+        },
+        {
+          "speaker": "captain",
+          "text": "船有四个座，两格货舱。每趟都得记，用完还回这儿。下回你来，我还认这张收据。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "people",
+          "text": "先把人线画给船长"
+        },
+        {
+          "id": "cargo",
+          "text": "先核对码头的欠料单"
+        }
+      ],
+      "next": "c3-board"
+    },
+    {
+      "id": "c3-board",
+      "title": "两块写错方向的木牌",
+      "kind": "dialogue",
+      "location": "潮门渡口 · 登船处",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "两块木牌被雨浇软了，一块写“人”，一块写“货”。船长把它们对调，阿禾又把它们挪了回来。两个人一起笑出了声。"
+        },
+        {
+          "speaker": "captain",
+          "text": "站在岸上看，我从左边靠。站到我船上，你们就在右边。谁也没摆错，可人真会走错。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "写目的地吧。蓝绳给去灯岛的人，货签先留在舱口，到灯岛装木料时才用得上。"
+        },
+        {
+          "speaker": "player",
+          "text": "岸上要有人喊出目的地。有些人刚从水里捞起来，看不清木牌。"
+        },
+        {
+          "speaker": "captain",
+          "text": "你先在图上圈了接人那头。蓝绳放在我脚边，下一位来领船的人也能看见。",
+          "if_choice": {
+            "node": "c3-berth",
+            "value": "people"
+          }
+        },
+        {
+          "speaker": "ahe",
+          "text": "潮门等的是修桥的长料。你先问过欠料单，我已经把旧货签上写错的规格划掉了。",
+          "if_choice": {
+            "node": "c3-berth",
+            "value": "cargo"
+          }
+        }
+      ],
+      "next": "c3-contract"
+    },
+    {
+      "id": "c3-contract",
+      "kind": "desk",
+      "title": "把一份临时合同写对",
+      "location": "潮门渡口 · 船长的舱桌",
+      "clue": "船归船长，乘员到返航灯岛，木料交潮门领班。协防航母只承担本次接应。哪份合同能让所有人按约收工？",
+      "answers": [
+        {
+          "id": "fleet",
+          "label": "把协防航母列入战帮的长期编成",
+          "feedback": "协防授权只到本次接应，军舰未登记为战帮资产。"
+        },
+        {
+          "id": "lease",
+          "label": "按航次租用登陆船，写清两端签收人与归还泊位",
+          "accept": true
+        },
+        {
+          "id": "cargo",
+          "label": "将座位全部折成货格，优先拖木料",
+          "feedback": "伤员需要座位，木箱需要货格，这两种容量不能互换。"
+        }
+      ],
+      "next": "c3-radio"
+    },
+    {
+      "id": "c3-radio",
+      "title": "别把一次同行写成入队",
+      "kind": "dialogue",
+      "location": "沉船浮标 · 频道接通",
+      "actors": [
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "carrier",
+          "text": "我的观察机只陪你们走这一趟。先给灯岛的医疗班报一声，让他们知道要等谁。"
+        },
+        {
+          "speaker": "captain",
+          "text": "我答应跑这一趟，因为你们给了人接手的岸。明天我还得把自己的船员送回家。"
+        },
+        {
+          "speaker": "jintsu",
+          "text": "收到了。各船回到各自的泊位以后再结账。",
+          "source_text": "了解しました。各船がそれぞれの泊地に戻ってから精算しましょう。",
+          "source_locale": "ja-JP"
+        }
+      ],
+      "next": "c3-wreck"
+    },
+    {
+      "id": "c3-wreck",
+      "title": "沉船窗格里的一面白布",
+      "kind": "dialogue",
+      "location": "沉船浮标 · 双方第一次协作",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "水从半淹街区的二层窗口往外漫。屋檐上铺开的白布，被风抬起来，又粘回瓦片。拖船回了一声短笛，岸上的人把白布系牢。"
+        },
+        {
+          "speaker": "carrier",
+          "text": "我能看清屋檐，但看不到桥下。请船长把已转移的人数报给护士。"
+        },
+        {
+          "speaker": "captain",
+          "text": "记好了。等他们上船，再写一遍。头一遍记看见的人，第二遍才是我真正接走的人。"
+        },
+        {
+          "speaker": "mcp011",
+          "text": "舷边留给湿衣服的人。我把空箱绳头收到后面，别让他们绊倒。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c3-wreck.png",
+      "next": "c3-two-routes"
+    },
+    {
+      "id": "c3-two-routes",
+      "title": "一张海图，两条运单",
+      "objective": "把沉船浮标的四名船员送到返航灯岛，把灯岛的两格木料送到潮门渡口。次序自选，两单都签好后回潮门还船。",
+      "kind": "charter",
+      "origin": "潮门渡口",
+      "ports": [
+        "潮门渡口",
+        "沉船浮标",
+        "返航灯岛"
+      ],
+      "capacity": {
+        "人": 4,
+        "格": 2
+      },
+      "jobs": [
+        {
+          "id": "survivors",
+          "label": "湿衣船员",
+          "count": 4,
+          "unit": "人",
+          "pickup": "沉船浮标",
+          "drop": "返航灯岛",
+          "receiver": "值班护士"
+        },
+        {
+          "id": "timber",
+          "label": "修桥木料",
+          "count": 2,
+          "unit": "格",
+          "pickup": "返航灯岛",
+          "drop": "潮门渡口",
+          "receiver": "码头领班"
+        }
+      ],
+      "next": "c3-reunion",
+      "background": "harbor"
+    },
+    {
+      "id": "c3-reunion",
+      "title": "鞋底踩上木板的声音",
+      "kind": "dialogue",
+      "location": "潮门渡口 · 回看灯岛签收",
+      "actors": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "回潮门还船以后，船长翻开两地的签收。灯岛那页还潮着。护士记下第四个人上岸的时刻，桥边的孩子刚好数到第四双湿脚印。"
+        },
+        {
+          "speaker": "captain",
+          "text": "我先在潮门把木料交了。最后到灯岛时，护士已经把四条干毯子铺在桥头等人。",
+          "if_last_delivery": {
+            "node": "c3-two-routes",
+            "value": "survivors"
+          }
+        },
+        {
+          "speaker": "captain",
+          "text": "人先在灯岛下船。往潮门送木料时，我回头一看，那几个还裹着毯子，坐在桥上数舱里的板子。",
+          "if_last_delivery": {
+            "node": "c3-two-routes",
+            "value": "timber"
+          }
+        },
+        {
+          "speaker": "captain",
+          "text": "两张签收都归你。租约一人一份。船钥匙我带走，明早还得来开船。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "下一回再有船进来，这一截桥就不会只剩一半了。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c3-return.png",
+      "next": "c3-supper"
+    },
+    {
+      "id": "c3-supper",
+      "title": "谁给船长留了饭",
+      "kind": "dialogue",
+      "location": "渡口边的小灶 · 夜",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "算租金时，船长把一笔空载返程的费用划掉。阿禾又把它添回去，另外放了一包用旧报纸裹好的米饭。"
+        },
+        {
+          "speaker": "captain",
+          "text": "我空船回来的，怎么还算一趟？"
+        },
+        {
+          "speaker": "ahe",
+          "text": "你要回到这里，明早才有人能租到一条船。饭是我们留的，租金是合同上写的。"
+        },
+        {
+          "speaker": "captain",
+          "text": "下次还来找我。我不一定有空，但我知道该把你们介绍给谁。"
+        }
+      ],
+      "next": "c3-end"
+    },
+    {
+      "id": "c3-end",
+      "kind": "complete",
+      "title": "本章终",
+      "text": "船员在灯岛、木料在潮门，维修改欠单已经签清。船长回到自己的泊位，留下一份可以续约的合同。"
+    }
+  ]
+}

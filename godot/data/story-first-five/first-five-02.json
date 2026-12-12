@@ -1,0 +1,382 @@
+{
+  "id": "first-five-02",
+  "title": "最后一船淡水",
+  "version": "first-five-v3",
+  "entry": "c2-pump",
+  "recap": "接驳船带回七名伤病居民，换上的轴套让灯岛恢复供水。潮门还在等修码头的木料。",
+  "guests": {
+    "captain": {
+      "name": "登陆船长"
+    },
+    "insurer": {
+      "name": "保险代理"
+    },
+    "clerk": {
+      "name": "港务员"
+    },
+    "engineer": {
+      "name": "泵房师傅"
+    },
+    "north": {
+      "name": "守门军官"
+    },
+    "tender": {
+      "name": "航标换班员"
+    },
+    "alaska": {
+      "name": "阿拉斯加"
+    },
+    "carrier": {
+      "name": "联邦协防航母"
+    },
+    "resident": {
+      "name": "等船的居民"
+    },
+    "medic": {
+      "name": "随船护士"
+    }
+  },
+  "scenes": [
+    {
+      "id": "c2-pump",
+      "title": "干转的泵",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 天刚亮",
+      "actors": [
+        "jintsu"
+      ],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "阿禾刚把第二只空杯推到管口，泵房师傅就关了开关。杯底只有几片红锈。"
+        },
+        {
+          "speaker": "engineer",
+          "text": "再开就要连轴一起换了。外海船上七个人等着上岸，我得先把卸载台铺平，还是留在这儿拆泵？"
+        },
+        {
+          "speaker": "ahe",
+          "text": "木牌给我。后边还排着人，我告诉他们为什么要等。"
+        },
+        {
+          "speaker": "player",
+          "text": "先接人。通知港口，这张单我签。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "families",
+          "text": "先去码头通知家属"
+        },
+        {
+          "id": "water",
+          "text": "先在泵房张贴配水单"
+        }
+      ],
+      "next": "c2-shift"
+    },
+    {
+      "id": "c2-shift",
+      "title": "谁的桶排在这里",
+      "kind": "dialogue",
+      "location": "工坊后门 · 分水队列",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "阿禾用粉笔一道一道地在桶上画线。轮到一只歪歪扭扭的铁杯，她特意蹲下去，在杯耳上也画了一道。"
+        },
+        {
+          "speaker": "resident",
+          "text": "这杯不是给我们家的。送灯油的老葛去了浮台，明早才回来。没人替他排，轮到他时水就没了。"
+        },
+        {
+          "speaker": "player",
+          "text": "我替他把杯子放到阴凉地方。你回去告诉他，名字已经记过了。"
+        },
+        {
+          "speaker": "medic",
+          "text": "接驳船靠岸后，把名单交给我。杯子可以等人回来，名单上的人可不能漏下。"
+        },
+        {
+          "speaker": "mcp011",
+          "text": "我的连队按到岸人数领水。晚回来的人先记着；别叫他们再排一夜。"
+        },
+        {
+          "speaker": "",
+          "text": "阿禾添上老葛的名字。出门时，她把“明晨修码头”的木牌翻到背面，改成“卸载台留给担架”。"
+        }
+      ],
+      "actors": [
+        "mcp011"
+      ],
+      "next": "c2-surety"
+    },
+    {
+      "id": "c2-surety",
+      "title": "空白处谁签字",
+      "kind": "dialogue",
+      "location": "港务间 · 临时担保",
+      "actors": [
+        "mcp011"
+      ],
+      "lines": [
+        {
+          "speaker": "insurer",
+          "text": "去年冬天也有人来借船。我手里只有这张赔付单，家属挨个来问，我连船上是谁都说不出。"
+        },
+        {
+          "speaker": "clerk",
+          "text": "卸载台今晚能用。伤员归护士接手，我把自己的名字写在这里。你们给我带回逐趟的名单。"
+        },
+        {
+          "speaker": "mcp011",
+          "text": "接驳船一趟只能接四个人。剩下三位还要等下一趟，先请补给船的人陪着他们。"
+        },
+        {
+          "speaker": "",
+          "text": "玻璃下面压着旧保单。主角按约取得一条临时接驳船。船由港方担保，到岸后归还。"
+        }
+      ],
+      "next": "c2-patients"
+    },
+    {
+      "id": "c2-patients",
+      "title": "把最后一副担架送上岸",
+      "objective": "在外海补给船接人，分两趟送到临时卸载台。护士签收七人后，回返航灯岛归还接驳船。",
+      "kind": "charter",
+      "origin": "返航灯岛",
+      "ports": [
+        "返航灯岛",
+        "外海补给船",
+        "临时卸载台"
+      ],
+      "capacity": {
+        "人": 4,
+        "格": 0
+      },
+      "jobs": [
+        {
+          "id": "patients",
+          "label": "伤病居民",
+          "count": 7,
+          "unit": "人",
+          "pickup": "外海补给船",
+          "drop": "临时卸载台",
+          "receiver": "随船护士"
+        }
+      ],
+      "next": "c2-gangway",
+      "background": "harbor"
+    },
+    {
+      "id": "c2-gangway",
+      "title": "卸载台上的红线",
+      "kind": "dialogue",
+      "location": "临时卸载台 · 外海船已到",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "雨水顺着斜板往下淌。船刚系稳，护士就弯腰抵住第一副担架。家属在绳子外伸手，叫的却是第二副担架上的名字。"
+        },
+        {
+          "speaker": "medic",
+          "text": "别忙认衣服。谁给他袖口系过红线？"
+        },
+        {
+          "speaker": "resident",
+          "text": "我系的。那衣服是借来的，线是他自己选的。他一贯认不得自己借来的衣服。"
+        },
+        {
+          "speaker": "",
+          "text": "护士拨开湿透的袖口，露出半截红线。她念了一遍姓名，担架上的人自己答了声“在”。阿禾这才在名册上画勾。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c2-wounded-arrival.png",
+      "next": "c2-cup"
+    },
+    {
+      "id": "c2-cup",
+      "title": "杯底还剩一口",
+      "kind": "dialogue",
+      "location": "临时卸载台 · 傍晚",
+      "actors": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "一个孩子喝了半杯，把剩下的搪瓷杯举给阿禾，问还能不能给他哥哥留着。她把刚伸出去的空杯收了回来。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "你早上去叫过的那一家就在门外。我带他们到护士桌边认人。",
+          "if_choice": {
+            "node": "c2-pump",
+            "value": "families"
+          }
+        },
+        {
+          "speaker": "ahe",
+          "text": "他和哥哥在配水单上各有一份。我去把那一杯也拿来。",
+          "if_choice": {
+            "node": "c2-pump",
+            "value": "water"
+          }
+        },
+        {
+          "speaker": "medic",
+          "text": "七个人都签收了。认人的那根红线我放在名单下面，明天去还给家属。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "担架和名字我来核。你去找泵房师傅，他等了一天，还没舍得扔那只磨坏的轴套。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c2-freshwater.png",
+      "next": "c2-spare"
+    },
+    {
+      "id": "c2-spare",
+      "title": "带着坏件出发",
+      "kind": "dialogue",
+      "location": "旧船坞 · 修造台",
+      "actors": [
+        "perkins"
+      ],
+      "lines": [
+        {
+          "speaker": "engineer",
+          "text": "你摸这个缺口。轴套的槽只有这一边能装进水泵。旧工坊里有一箱看着相同的，别给我一股脑儿扛回来。"
+        },
+        {
+          "speaker": "perkins",
+          "text": "把磨坏的旧件带上。我们到那儿核对凹槽。",
+          "source_text": "Take the worn one with us. We'll match the groove.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "ahe",
+          "text": "送回来先试水。管里还有昨晚留的锈，第一杯得倒掉。"
+        }
+      ],
+      "next": "c2-bushing"
+    },
+    {
+      "id": "c2-bushing",
+      "kind": "desk",
+      "title": "替泵房选一件备件",
+      "location": "旧工坊 · 零件筐",
+      "clue": "师傅递来的旧轴套只有一道偏心槽，配合面不漏光。库房给三只箱子留了不同的检验标签。",
+      "answers": [
+        {
+          "id": "paint",
+          "label": "领外壳刚喷过漆的那箱",
+          "feedback": "新漆没记槽型。请对照旧轴套的槽。"
+        },
+        {
+          "id": "match",
+          "label": "领单偏心槽且配合面完好的那箱",
+          "accept": true
+        },
+        {
+          "id": "flat",
+          "label": "领无槽、分量最大的那箱",
+          "feedback": "无槽轴套装不进这台泵，重量无法判断能否配合。"
+        }
+      ],
+      "next": "c2-repair"
+    },
+    {
+      "id": "c2-repair",
+      "title": "恢复第一条补给线",
+      "objective": "到旧工坊装运已验过槽型的轴套，占两格货舱。回返航灯岛交给泵房师傅，再归还接驳船。",
+      "kind": "charter",
+      "origin": "返航灯岛",
+      "ports": [
+        "返航灯岛",
+        "旧工坊"
+      ],
+      "capacity": {
+        "人": 0,
+        "格": 2
+      },
+      "jobs": [
+        {
+          "id": "sleeve",
+          "label": "匹配泵轴套",
+          "count": 2,
+          "unit": "格",
+          "pickup": "旧工坊",
+          "drop": "返航灯岛",
+          "receiver": "泵房师傅"
+        }
+      ],
+      "next": "c2-tap",
+      "background": "harbor"
+    },
+    {
+      "id": "c2-tap",
+      "title": "听见水了",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 泵房",
+      "actors": [
+        "mcp011"
+      ],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "泵转过第一圈，管子里先吐了一口锈水。阿禾把桶推开。再打开阀门时，她俯身看了一会儿，这才招呼外面排队的人进来。"
+        },
+        {
+          "speaker": "clerk",
+          "text": "供水恢复，借船也回了原位。欠着的码头木料还得再跑一船。"
+        },
+        {
+          "speaker": "mcp011",
+          "text": "今天带回来的人认得这里了。下次靠岸，会有人在灯下接他们。"
+        }
+      ],
+      "next": "c2-morning"
+    },
+    {
+      "id": "c2-morning",
+      "title": "还给老葛的一杯",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 第一个取水早班",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "铁杯还在阴凉处。阿禾把第一桶浑水倒了，用清水把杯沿慢慢涮了一遍。"
+        },
+        {
+          "speaker": "resident",
+          "text": "他回来了，嫌我往杯子里塞他喝不完的水。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "他要是肯到泵房坐一会儿，就告诉他，从今天起不用当晚排明早的队了。"
+        },
+        {
+          "speaker": "",
+          "text": "仓管把旧账本合上。最后一页只剩一项欠工：潮门的木料。主角把它抄在下一张出港单上。"
+        }
+      ],
+      "next": "c2-port-desk"
+    },
+    {
+      "id": "c2-port-desk",
+      "title": "交接下一班的港务手册",
+      "kind": "action",
+      "action_type": "port_orientation",
+      "objective": "打开港务中心。在港务工单查看运力与材料报价，在招募 / 自选查看已经获得的券，在培养 / 研究查看整备条件。均可只看。按「继续剧情」回到本章，点「已完成」交接手册。",
+      "background": "harbor",
+      "next": "c2-end"
+    },
+    {
+      "id": "c2-end",
+      "kind": "complete",
+      "title": "本章终",
+      "text": "短程补给线已恢复。救援与维修回执收入日志，章末战术娘UR自选券可在港务中心保留或使用。"
+    }
+  ]
+}

@@ -299,7 +299,8 @@ static func _chart(app, region: String) -> Control:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	app.place(frame, app.page, 45, 193, 1009, 547)
 	var image_key := "war-chart:" + region
-	if not app.texture_cache.has(image_key) and not chart.is_empty():
+	var chart_textures:Dictionary=app.get_meta("campaign_chart_textures",{})
+	if not chart_textures.has(image_key) and not chart.is_empty():
 		var grid := ""
 		for x in range(0, 961, 96):
 			grid += '<path d="M%d 0V540"/>' % x
@@ -308,9 +309,10 @@ static func _chart(app, region: String) -> Control:
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="567" viewBox="0 0 960 540"><rect width="960" height="540" fill="#96d7d9"/><g stroke="#b4e6e3" stroke-width="0.65" fill="none">%s</g><path d="%s" fill="#739e7c" fill-rule="evenodd" stroke="#edf0d0" stroke-width="1"/></svg>' % [grid, str(chart.get("coast", ""))]
 		var image := Image.new()
 		if image.load_svg_from_string(svg) == OK:
-			app.texture_cache[image_key] = ImageTexture.create_from_image(image)
+			chart_textures[image_key] = ImageTexture.create_from_image(image)
+			app.set_meta("campaign_chart_textures",chart_textures)
 	var picture := TextureRect.new()
-	picture.texture = app.texture_cache.get(image_key)
+	picture.texture = chart_textures.get(image_key)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_SCALE
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE

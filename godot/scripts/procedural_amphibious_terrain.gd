@@ -228,6 +228,30 @@ static func paint_coast_motion(target:CanvasItem,raw:Variant,projector:Callable,
 				curve.append(a.lerp(b,blend)+outward*(width+sin(blend*PI)*1.4))
 			target.draw_polyline(curve,Color(.87,1,.94,sin(phase*PI)*.30),1.0,true)
 
+static func paint_batched_coast_motion(target:CanvasItem,raw:Variant,projector:Callable,tick:float)->void:
+	# Display-only shoreline foam. Continuous strokes instead of two antialiased
+	# draw calls for each of hundreds of native outline vertices. Static terrain
+	# and its full-resolution shoreline still come from the original polygon.
+	var polygon:PackedVector2Array=points(raw)
+	if polygon.size()<3:return
+	var screen:=PackedVector2Array()
+	var center:=Vector2.ZERO
+	for point:Vector2 in polygon:
+		var projected:Vector2=projector.call(point)
+		screen.append(projected);center+=projected
+	center/=float(screen.size())
+	var step_size:int=maxi(1,ceili(float(screen.size())/120.0))
+	for wave:int in 2:
+		var phase:float=fposmod(tick*.21+wave*.49,1.0)
+		var curve:=PackedVector2Array()
+		for i:int in range(0,screen.size(),step_size):
+			var p:Vector2=screen[i]
+			var shift:Vector2=(p-center).normalized()*(2.0+6.0*(1.0-phase))
+			curve.append(p+shift)
+		if curve.size()<3:continue
+		curve.append(curve[0])
+		target.draw_polyline(curve,Color(.87,1,.94,sin(phase*PI)*.25),1.0,true)
+
 static func _elevation(target:CanvasItem,terrain:Dictionary,projector:Callable,flat_projector:Callable,detail:int,data:Dictionary)->void:
 	if rock_face_texture==null:
 		var image:=Image.create(128,64,false,Image.FORMAT_RGBA8)

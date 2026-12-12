@@ -552,6 +552,7 @@ func draw_ellipse_shadow(at:Vector2,width:float)->void:
 func _observe_world3d()->void:
 	if not is_instance_valid(world3d):
 		world3d=load("res://scripts/world3d/world3d_view.gd").new()
+		world3d.home_presentation=true
 		world3d.name="SharedHomeWorld3D";world3d.show_behind_parent=true
 		add_child(world3d);move_child(world3d,0)
 		world3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

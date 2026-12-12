@@ -26,6 +26,8 @@ var terrain_canvas:Control
 var terrain_source_key:int=0
 var terrain_frame_key:int=0
 var terrain_cache_ready:bool=false
+var _mini_redraw_elapsed:float=0.0
+var _coastal_mini_active:bool=false
 const TERRAIN_MARGIN:int=48
 
 func _ready()->void:
@@ -71,6 +73,11 @@ func unproject(point:Vector2)->Vector2:
 
 func observe(value:Dictionary)->void:
 	view=value;weather_paused=not playing;projectile_rate=playback_rate if playing else 0
+	if miniature and _new_coastal_map():
+		if is_instance_valid(world3d):world3d.hide()
+		queue_redraw()
+		return
+	if is_instance_valid(world3d):world3d.show()
 	if sea_material!=null:sea_material.set_shader_parameter("island_style",1.0)
 	vehicle_motion.observe(_observed_transports(value),float(value.get("tick",0)))
 	var ground:Dictionary=value.get("littoral",{}).get("land",{})
@@ -79,7 +86,7 @@ func observe(value:Dictionary)->void:
 			world3d=load("res://scripts/world3d/world3d_view.gd").new();world3d.name="SharedSeaWorld3D";world3d.show_behind_parent=true
 			add_child(world3d);move_child(world3d,0);world3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var geometry:Dictionary=ground.duplicate();geometry["transports"]=_observed_transports(value)
-		world3d.observe(geometry,playing);world3d.set_miniature(miniature);_sync_world3d_camera()
+		world3d.set_view_mode("sea");world3d.observe(geometry,playing);world3d.set_miniature(miniature);_sync_world3d_camera()
 	elif is_instance_valid(world3d):
 		remove_child(world3d);world3d.queue_free();world3d=null
 	terrain_source_key=hash([value.get("islands",[]),ground.get("town",{}),ground.get("terrain",{}),ground.get("buildings",[]).map(func(row):return [row.id,row.x,row.y]),ground.get("ruins",[]).map(func(row):return [row.id,row.x,row.y]),value.get("seed",0)])
@@ -122,6 +129,26 @@ func _handle_ship_drag(event:InputEvent,pointer:int)->void:
 		surface.clear();ship_drag.clear();drag_requested.emit(payload,get_global_transform()*event.position,pointer);accept_event();return
 	super._gui_input(event)
 func _process(delta:float)->void:
+	var compact_mini:bool=miniature and _new_coastal_map()
+	if compact_mini!=_coastal_mini_active:
+		_coastal_mini_active=compact_mini
+		if is_instance_valid(environment_layer):
+			environment_layer.set_process(not compact_mini)
+			environment_layer.visible=not compact_mini
+		if is_instance_valid(sea_background):sea_background.visible=not compact_mini
+		queue_redraw()
+	if compact_mini:
+		# Read-only miniature chart: the same public shoreline and icons, but
+		# no duplicate terrain rendering, animated coast edges, or full cloud deck.
+		# The main sea chart is untouched when the player switches back.
+		if playing:
+			_mini_redraw_elapsed+=delta
+			if _mini_redraw_elapsed>=.20:
+				vehicle_motion.advance(_mini_redraw_elapsed,playback_rate,playing)
+				visual_seconds+=_mini_redraw_elapsed*minf(playback_rate,2)
+				_mini_redraw_elapsed=0.0
+				queue_redraw()
+		return
 	super._process(delta)
 	vehicle_motion.advance(delta,playback_rate,playing)
 	_refresh_terrain_cache()
@@ -136,7 +163,10 @@ func _draw_additional_terrain()->void:
 	if is_instance_valid(world3d):_sync_world3d_camera();return
 	if terrain_cache_ready and is_instance_valid(terrain_viewport):
 		draw_texture_rect(terrain_viewport.get_texture(),Rect2(Vector2(-TERRAIN_MARGIN,-TERRAIN_MARGIN)+combat_offset,Vector2(terrain_viewport.size)),false)
-		for island in view.get("islands",[]):Terrain.paint_coast_motion(self,island.get("polygon",[]) if island is Dictionary else island,project,visual_seconds)
+		for island in view.get("islands",[]):
+			var shoreline:Variant=island.get("polygon",[]) if island is Dictionary else island
+			if _new_coastal_map():Terrain.paint_batched_coast_motion(self,shoreline,project,visual_seconds)
+			else:Terrain.paint_coast_motion(self,shoreline,project,visual_seconds)
 		return
 	_paint_terrain(self,project,true)
 func _refresh_terrain_cache()->void:
@@ -159,7 +189,9 @@ func _paint_terrain(canvas:CanvasItem,projector:Callable,animated:bool)->void:
 func _draw()->void:
 	var saved_cinematic:bool=cinematic
 	if miniature:cinematic=true
-	super._draw();cinematic=saved_cinematic
+	if miniature and _new_coastal_map():_draw_compact_miniature()
+	else:super._draw()
+	cinematic=saved_cinematic
 	if view.is_empty():return
 	var data:Dictionary=view.get("littoral",{})
 	var equipment:Array=_observed_transports(view)
@@ -190,6 +222,7 @@ func _draw()->void:
 			var points:=PackedVector2Array()
 			for p in [Vector2(0,-11),Vector2(-9,6),Vector2(0,2),Vector2(9,6)]:points.append(at+p.rotated(heading))
 			draw_colored_polygon(points,color)
+		if view.get("island_balance","")=="compact-balance-v2":preload("res://scripts/world3d/public_actor_status_markers.gd").team_pin(self,at+Vector2(6,6),not friendly,3.5)
 		if not miniature:draw_string(font,at+Vector2(12,-10),str(row.get("squadron_id","航空")),HORIZONTAL_ALIGNMENT_LEFT,-1,14,color)
 	var exit:Dictionary=data.get("exit",{})
 	if not exit.is_empty():
@@ -202,6 +235,30 @@ func _draw()->void:
 		var points:=PackedVector2Array()
 		for p in drag_preview.get("path",drag_path):points.append(project(pos(p)))
 		if points.size()>1:draw_polyline(points,color,2,true)
+
+func _draw_ship(ship:Dictionary,enemy:bool)->void:
+	super._draw_ship(ship,enemy)
+	if view.get("island_balance","")=="compact-balance-v2":
+		var offset:=Vector2(6,6) if miniature else Vector2(12,11)
+		preload("res://scripts/world3d/public_actor_status_markers.gd").team_pin(self,project(pos(ship))+offset,enemy,3. if miniature else 4.5)
+
+func _draw_compact_miniature()->void:
+	if is_instance_valid(environment_layer):environment_layer.hide()
+	if is_instance_valid(sea_background):sea_background.hide()
+	if not is_instance_valid(world3d):
+		draw_rect(Rect2(Vector2.ZERO,size),Color("123c50"))
+		for island:Variant in view.get("islands",[]):
+			var coastline:Variant=island.get("polygon",[]) if island is Dictionary else island
+			var outline:=PackedVector2Array()
+			for point:Variant in coastline:
+				if point is Dictionary:outline.append(project(pos(point)))
+			if outline.size()<3:continue
+			# The actual public polygon remains the silhouette. No modification
+			# to projection, hit testing, or simulation.
+			draw_colored_polygon(outline,Color("779e6d"))
+			outline.append(outline[0]);draw_polyline(outline,Color("bad7b0"),1.0,true)
+	for ship:Dictionary in view.get("ships",[]):_draw_ship(ship,false)
+	for contact:Dictionary in view.get("contacts",[]):_draw_ship(contact,true)
 func _observed_transports(source:Dictionary)->Array:
 	var result:Array=source.get("littoral",{}).get("transports",[]).duplicate()
 	for raw in source.get("island_war",{}).get("landing_transports",[]):

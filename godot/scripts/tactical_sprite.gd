@@ -48,6 +48,8 @@ var token_script
 var observation_tick:float=-1
 var playback_rate:float=1
 var animation_time:float=0
+var walk_time:float=0
+var walk_weight:float=0
 var anchor_data:Dictionary={}
 static var texture_cache:Dictionary={}
 static var anchor_catalogue:Dictionary={}
@@ -68,6 +70,7 @@ var travel_heading:float=0
 var target_heading:float=0
 var motion_projector:Callable
 var compact_mode:bool=false
+var has_own_walk:bool=false
 
 func _ready()->void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -88,6 +91,8 @@ func _load_sheet()->void:
 func configure(row:Dictionary,path:String,height:float,portrait:Texture2D=null,unit_role:String="infantry")->void:
 	identity=str(row.get("unit_id",""));entity_id=int(row.get("id",0));friendly=str(row.get("side","axis"))=="allies"
 	kind=str(row.get("kind","rifle"));sheet_path=path;display_height=height;phase=fposmod(entity_id*.731,TAU);fallback_portrait=portrait;role=unit_role
+	var art:Dictionary=ArtV2.entry(identity)
+	has_own_walk=friendly and not path.is_empty() and art.get("sprite_sheet","")==path and ArtV2.available(identity) and not art.get("animations",{}).get("walk",[]).is_empty()
 	# A newly registered identity may be absent from an older voyage's catalogue.
 	# During a missing SD import show her own face rather than an unidentified box.
 	if path.is_empty() and fallback_portrait==null and not ArtV2.available(identity):
@@ -160,7 +165,10 @@ func defeat(tick:float)->void:
 func advance(delta:float,simulation_clock:float,playing:bool)->void:
 	if not playing:return
 	clock=simulation_clock
-	animation_time+=delta*minf(playback_rate,2.0)
+	var art_delta:float=delta*clampf(playback_rate,.1,2.0)
+	animation_time+=art_delta
+	if moving and defeated_at<0:walk_time+=art_delta
+	walk_weight=move_toward(walk_weight,1.0 if moving and defeated_at<0 else 0.0,art_delta*12.0)
 	travel_heading=lerp_angle(travel_heading,target_heading,1-exp(-delta*14*minf(playback_rate,2)))
 	interpolation=minf(1,interpolation+delta/interpolation_seconds)
 	position=source_position.lerp(target_position,interpolation)
@@ -176,7 +184,7 @@ func _refresh()->void:
 	elif clock<fire_until:state_name="fire";frame_index=6 if fire_until-clock>fire_duration*(.23/.34) else 7
 	elif identity=="MCP-306" and clock<heal_until:state_name="heal";frame_index=14
 	elif identity=="MCP-306" and fire_started>=0 and clock<fire_started+.8:state_name="bolt";frame_index=12
-	elif moving:state_name="walk";frame_index=2+int(floor((animation_time+phase)*9))%4
+	elif moving:state_name="walk";frame_index=2+ArtV2.walk_slot(4,walk_time+phase)
 	elif searching:state_name="search";frame_index=9
 	else:state_name="idle";frame_index=1 if fposmod(animation_time+phase,3.7)>3.52 else 0
 	if art_v2 and defeated_at<0 and str(public_row.get("phase",""))=="parachuting":state_name="parachuting"
@@ -238,17 +246,23 @@ func _draw()->void:
 		draw_texture_rect_region(equipment_texture,dest,source,Color(1,1,1,alpha))
 	var height:float=display_height*(.52 if vehicle and defeated_at<0 else 1)
 	var offset:Vector2=Vector2(display_height*.26,-display_height*.28) if vehicle and defeated_at<0 else Vector2.ZERO
-	var rise:float=sin((animation_time+phase)*TAU*4.5)*1.2 if state_name=="walk" else 0
 	var settle:float=sin(clampf((age-.46)/.18,0,1)*PI)*1.2 if defeated_at>=0 else 0
-	if texture!=null:
+	var step_time:float=walk_time+phase
+	var local_motion:bool=not preview and not vehicle and state_name in ["walk","idle"]
+	var own_pose:Vector2=ArtV2.walk_scale(identity,step_time,walk_weight) if local_motion and has_own_walk else Vector2.ONE
+	var painted_walk:bool=local_motion and has_own_walk and state_name=="walk" and ArtV2.paint(self,identity,"walk",step_time,entity_id,height,offset,facing_left,Color(1,1,1,alpha),own_pose)
+	if painted_walk:pass
+	elif texture!=null:
 		var cell:Vector2=texture.get_size()/Vector2(4,3)
 		var source:Rect2=Rect2(Vector2(index%4,index/4)*cell,cell)
-		var dest:Rect2=Rect2(offset+Vector2(-height*.5,-height+rise+settle),Vector2(height,height))
+		var pose:Vector2=ArtV2.walk_scale(identity,step_time,walk_weight,true) if local_motion and not has_own_walk else own_pose
+		var image_size:Vector2=Vector2(height,height)*pose
+		var dest:Rect2=Rect2(offset-Vector2(image_size.x*.5,image_size.y)+Vector2(0,settle),image_size)
 		if not anchor_data.is_empty() and index<anchor_data.get("frames",[]).size():
 			var frame:Dictionary=anchor_data.frames[index];var bounds:Array=frame.bounds;var pivot:Array=frame.pivot
-			var factor:float=height/maxf(1,float(anchor_data.reference_height))
+			var factor:Vector2=pose*(height/maxf(1,float(anchor_data.reference_height)))
 			source=Rect2(Vector2(index%4,index/4)*cell+Vector2(float(bounds[0]),float(bounds[1])),Vector2(float(bounds[2]),float(bounds[3])))
-			dest=Rect2(offset+(Vector2(float(bounds[0]),float(bounds[1]))-Vector2(float(pivot[0]),float(pivot[1])))*factor+Vector2(0,rise+settle),source.size*factor)
+			dest=Rect2(offset+(Vector2(float(bounds[0]),float(bounds[1]))-Vector2(float(pivot[0]),float(pivot[1])))*factor+Vector2(0,settle),source.size*factor)
 		if facing_left:dest.position.x=2.0*offset.x-dest.end.x;dest.size.x=-dest.size.x
 		draw_texture_rect_region(texture,dest,source,Color(1,1,1,alpha))
 	elif fallback_portrait!=null:
@@ -294,8 +308,10 @@ func _draw_v2(alpha:float,age:float)->bool:
 		TransportArt.paint(self,row,Vector2(0,-lift),display_height*1.9,travel_heading,animation_time,moving,selected,role,clock<fire_until)
 		ArtV2.paint(self,identity,body_state,animation_time+phase,entity_id,display_height*.45,Vector2(display_height*.16,-display_height*.15-lift),facing_left,Color(1,1,1,alpha))
 	else:
-		var pose_time:float=age if defeated_at>=0 else clock-fire_started if body_state=="fire" else animation_time+phase
-		ArtV2.paint(self,identity,body_state,pose_time,int(public_row.get("pose_seed",entity_id)),display_height,Vector2(0,-lift),facing_left,Color(1,1,1,alpha))
+		var step_time:float=walk_time+phase
+		var pose_time:float=age if defeated_at>=0 else clock-fire_started if body_state=="fire" else step_time if body_state=="walk" else animation_time+phase
+		var pose:Vector2=ArtV2.walk_scale(identity,step_time,walk_weight) if body_state in ["walk","idle"] else Vector2.ONE
+		ArtV2.paint(self,identity,body_state,pose_time,int(public_row.get("pose_seed",entity_id)),display_height,Vector2(0,-lift),facing_left,Color(1,1,1,alpha),pose)
 		if state_name=="parachuting":_draw_parachute(lift)
 	if defeated_at<0:
 		var width:float=clampf(display_height*.68,10,30);var at:=Vector2(-width*.5,4-lift)

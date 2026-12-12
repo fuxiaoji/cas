@@ -1,0 +1,77 @@
+{
+  "v2c1-first-order": [
+    "It was coming straight at us. Now it won't even touch the float.",
+    "A coincidence can save a life. Let's not give it a name yet. Commander, the way out is blocked.",
+    "信標の回収ロックが開かない。捨てたら、後ろの避難船は曳き綱を掛ける場所を失うわ。",
+    "海図なら貸せる。でも、人の命を預けるとなれば、話を聞かせて。",
+    "Forgot your own name but remember which side the torpedoes come from?",
+    "分かった。航路はあなたが示して。退く時は私が決める。乗ったばかりで、みんなの責任まで背負わなくていいわ。",
+    "Select my card, draw a course over the bright water, then confirm it. Jintsu and the refugee boat have their own groups. We're only clear once everyone reaches the transfer zone."
+  ],
+  "v2c1-training-records": [
+    "Training lends you the forces in the record. You don't need to recruit an entire fleet first.",
+    "Want to compare your own formation with someone else's? Go to the training network. Ranked matches have a budget. Three on three means waiting for your teammates.",
+    "Your call. You've come out of the sea and sat through a hearing today. If you want lunch first, both my hands are up.",
+    "At least your assistant can speak plainly when it counts. I'll go with you. Or we can leave it. The button under Sortie isn't going anywhere."
+  ],
+  "v2c1-protocol-choice": [
+    "そうね。連邦と交渉していくつかの部隊を借り、みんなが暮らせる島を先に確保する手もあるわ。",
+    "One bet is how long we can hide her. The other is whether they'll keep their word. Neither sounds cheap.",
+    "Then let's decide what we want first. Someone naming a price doesn't mean we've agreed."
+  ],
+  "v2c1-keep-word": [
+    "All right. I'll remember. When we have a workshop, the first bed... no, she'll need a lot of beds. The first room is hers.",
+    "その願いは正しいわ。引き渡しを求められたら、調書にも書いてもらいましょう。この協定が左右するのは、遺産の持ち主だけでなく、一人の人格の行く先だと。",
+    "I'll keep an eye on the case. Don't get comfortable. I'm just making sure Fletcher doesn't steal my cushion."
+  ],
+  "v2c1-exchange-word": [
+    "まず書面にしましょう。借りる期間、損耗の負担、島民を守るのは誰か、協定を最後に返す先。口約束では足りないわ。",
+    "I still hate handing her over. But if this could give us a home, I'll write that clause so big they can't stamp the page and claim they missed it.",
+    "Good. We've spent long enough chasing other people for berths. This time they can bring us the contract."
+  ],
+  "v2c1-sea-school": [
+    [
+      "等回港报告来，再开下一班船。这片海能走通了，我们就把消息带给岸上。",
+      "報告を待ちましょう。この海を安全に渡れると分かれば、岸で待つ人にも伝えられるわ。"
+    ],
+    [
+      "先把光标停在集合点上。看，等我们回去的人就住在这一小点灯光边上。",
+      "Hold the cursor over the meeting point. See that tiny light? That's where the people waiting for us live."
+    ],
+    "Hear that? Neither of them is willing to get carried away for us. Good. We need friends like that."
+  ],
+  "v2c1-landing-school": [
+    [
+      "把军牌拖上甲板前看一眼剩余舱位。我们还得把出发的人接回来。",
+      "Check the remaining space before you drag the company card aboard. We need room to bring our people home, too."
+    ],
+    [
+      "先找个能安顿下来的地方，再接下一连。",
+      "まず一つ、落ち着ける場所を決めましょう。次の中隊を迎えるのはそれからよ。"
+    ]
+  ],
+  "v2c1-combined-school": [
+    [
+      "地图上一颗小点就是我们自己的人。看见回港名单，我才放得下心。",
+      "Every little dot on our map is one of ours. Show me the return list and I'll stop worrying."
+    ],
+    [
+      "收到。我们只能按这一次的授权协助。其余的决定由你们做。",
+      "了解しました。今回の許可の範囲で協力します。ここからの判断はあなた方にお任せします。"
+    ],
+    [
+      "她肯来帮忙，我们也要自己把最后一班人接上岸。",
+      "手を貸してくれるのはありがたいわ。最後の一組を岸で迎えるのは、私たちの役目よ。"
+    ]
+  ],
+  "v2c1-defense-held": [
+    "It's quiet on the east side! The route is still open. We held them off.",
+    "了解。みんなが避難所に入れたのは、あなたたちが時間を稼いでくれたから。追わずに、今のうちに態勢を整えて。",
+    "They've brought out everything they had in reserve. We didn't come through all that just to burn ourselves out proving it was worth it."
+  ],
+  "v2c1-defense-retreat": [
+    "防衛線は下がったわ。歩ける人から迎えましょう。西の空き倉庫は放棄して。私の命令のために、そこへ残る必要はないわ。",
+    "You're still getting people out. This isn't over. Everyone who came back with us is waiting to hear what's next.",
+    "I'll record the losses. First let's record who came home. Once everyone's accounted for, I'll sit up all night with you, whatever you have to say about yourself."
+  ]
+}

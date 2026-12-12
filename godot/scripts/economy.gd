@@ -515,11 +515,17 @@ func preview_sortie(seed: int, basic: bool = false, mission: Dictionary = {}) ->
 		prepared["expedition_v2"]=service.expedition_config(fleet)
 		var army:Dictionary=load("res://scripts/amphibious_expedition_service.gd").new(self).prepare(fleet)
 		if not army.get("ok",false):return army
-		if not army.companies.is_empty():prepared["gameplay_profile"]="cas-adventure-v3";prepared["amphibious_expedition"]={"companies":army.companies}
+		if not army.companies.is_empty():
+			prepared["gameplay_profile"]="cas-adventure-v3"
+			prepared["amphibious_expedition"]={"companies":army.companies,"compact_islands":preload("res://scripts/compact_expedition_settings.gd").selection(seed)}
 		if army.has("company_layout") and not army.companies.is_empty():prepared.amphibious_expedition["company_layout"]=army.company_layout
 		for hull in fleet:
 			if hull.has("special_mode_scope") and str(prepared.gameplay_profile)!="cas-adventure-v3":return _fail("新增航空与运输舰需携带陆军，参加海陆搜打撤")
 		prepared["cargo_v4"]=service.start_config(str(task.id))
+		var sample_target: String=str(state.get("first_five_port_v1",{}).get("research",{}).get("study_target",""))
+		if not sample_target.is_empty():
+			prepared["research_target"]=sample_target
+			prepared["research_bonus"]=bool(state.first_five_port_v1.research.get("bonus",true))
 		var cargo:Dictionary=service.budget(fleet)
 		prepared["capacity"]=int(cargo.cols)*int(cargo.rows)
 		prepared["search_seconds"]=int({"calm":8,"standard":12,"hazard":16}.get(str(task.id),8))
@@ -538,9 +544,14 @@ func preview_sortie(seed: int, basic: bool = false, mission: Dictionary = {}) ->
 	if basic:prepared["intel_profile"]="open-intel-v1"
 	return prepared
 
-func begin_sortie(seed: int, basic: bool = false, mission: Dictionary = {}) -> Dictionary:
+func begin_sortie(seed: int, basic: bool = false, mission: Dictionary = {}, opening_snapshot: String = "", opening_start: Dictionary = {}) -> Dictionary:
 	var prepared:=preview_sortie(seed,basic,mission)
 	if not prepared.get("ok",false): return prepared
+	if not opening_start.is_empty() or not opening_snapshot.is_empty():
+		var opened: Variant = JSON.parse_string(opening_snapshot)
+		if not opened is Dictionary or int(opened.get("seed",-1))!=seed or not opened.get("salvage") is Dictionary or opening_start != native_start(prepared):
+			return _fail("出航整备已变更，请重新确认。")
+		prepared["snapshot"] = opening_snapshot
 	var previous:=state.duplicate(true)
 	state.run_sequence=int(state.run_sequence)+1
 	var run_id:="%s-%d-%d"%["basic" if basic else "salvage",int(state.run_sequence),seed]
@@ -561,8 +572,24 @@ func resume_sortie() -> Dictionary:
 	var active: Dictionary = state.get("active_run", {})
 	if active.is_empty():
 		return _fail("没有待恢复的海上行动")
+	var restored_departure := false
+	# Older launches paid for the voyage before writing their first native save.
+	# A missing checkpoint can only be restored to the original departure.
+	if active.get("snapshot",{}).is_empty() and str(active.get("mode","")) in ["salvage","basic"] and str(active.get("content","")) in ["salvage-v2","salvage-v3","salvage-v4"]:
+		var bridge = preload("res://scripts/core_bridge.gd").new()
+		var opened: Dictionary = bridge.request({"op":"new_salvage","seed":active.seed,"start":native_start(active)})
+		var recovered: Dictionary = bridge.request({"op":"save","serialized":true}) if opened.get("ok",false) else {}
+		bridge.close()
+		if not recovered.get("ok",false) or str(recovered.get("serialized","")).is_empty():
+			return _fail("未能从原出航记录恢复起点。该航次和已装船物资仍已保存。")
+		var written := save_sortie(str(recovered.serialized))
+		if not written.get("ok",false): return written
+		restored_departure = true
 	var result := active.duplicate(true)
-	result.merge({"ok": true, "message": "继续同一海上行动，沿用原地图、损伤、弹药及容器状态"})
+	result.merge({"ok": true, "message": "继续同一海上行动，沿用原地图、损伤、弹药及容器状态"},true)
+	if restored_departure:
+		result["restored_departure"] = true
+		result["message"] = "已用原编队和船货恢复到出航起点，沿用此前已付的补给。"
 	return result
 
 
@@ -699,13 +726,18 @@ func settle_sortie(receipt: Dictionary) -> Dictionary:
 		if success:
 			_add_xp(state.owned[id], experience)
 	var meta_rewards: Dictionary=Meta.new(self).settle(active,success,reported,newly_recovered)
+	var sample_receipt: Dictionary={}
+	var loaded_items: Array = receipt.get("cargo_items",[]).filter(func(item):return item.get("placement")!=null) if str(active.get("content",""))=="salvage-v4" else []
+	var warehouse_returns: Array = []
 	if success:
 		if str(active.get("mode", "salvage")) == "basic":
 			normalized_loot = {"scrap": mini(4, int(normalized_loot.get("scrap", 0)) + int(normalized_loot.get("alloy", 0))), "alloy": 0, "equipment": 0, "command": 0}
 			coins = 0
 		state.wallet.credits = int(state.wallet.credits) + coins
 		if str(active.get("content",""))=="salvage-v4":
-			CargoService.new(self).receive(receipt.get("cargo_items",[]),active)
+			warehouse_returns = loaded_items.duplicate(true)
+			sample_receipt=preload("res://scripts/first_five_research.gd").settle_samples(self,active,warehouse_returns)
+			CargoService.new(self).receive(warehouse_returns,active)
 		for key in normalized_loot:
 			if str(active.get("content",""))=="salvage-v4":continue
 			state.inventory[key] = int(state.inventory.get(key, 0)) + int(normalized_loot[key])
@@ -724,11 +756,15 @@ func settle_sortie(receipt: Dictionary) -> Dictionary:
 			state.home_v1.units[id].condition=float(row.condition_percent);state.home_v1.units[id].at=now
 			if float(row.condition_percent)<=0:state.home_v1.units[id].losses=int(state.home_v1.units[id].get("losses",0))+1
 	var summary := {"run_id": run_id, "success": success, "coins": coins if success else 0, "loot": normalized_loot, "lost_loot": lost_loot, "xp": experience if success else 0, "ships": ships, "deployment_ammo": deployment_ammo, "returned_ammo": returned_ammo, "borrowed_deployment_ammo": borrowed_ammo, "mode": "basic" if borrowed else "salvage", "score": int(active.get("score", 0))}
-	if str(active.get("content",""))=="salvage-v4":summary["content"]="salvage-v4"
+	if str(active.get("content",""))=="salvage-v4":
+		summary["content"]="salvage-v4"
+		summary["cargo_items"]=warehouse_returns
+		if not success: summary["lost_cargo_items"]=loaded_items.duplicate(true)
 	if active.has("cargo_transfer_v1"):summary["cargo_transfer_v1"]={"version":"fleet-cargo-v1","carried":active.cargo_transfer_v1.items.size()}
 	if not fuel_return.is_empty():summary["fuel_receipt"]=fuel_return.duplicate(true)
 	if not army_outcome.is_empty():summary["amphibious"]=army_outcome.duplicate(true)
 	summary["rewards"]=meta_rewards
+	if not sample_receipt.is_empty():summary["research_sample"]=sample_receipt
 	summary["mission"]=active.get("mission",{}).duplicate(true)
 	state.settled[run_id] = summary
 	state["last_receipt_id"] = run_id

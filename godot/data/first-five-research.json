@@ -1,0 +1,13 @@
+{
+  "lines":{
+    "ur":{"name":"UR 同调","item":"校准成果","quota":120,"setup_material":120,"setup_silver":600,"setup_hours":4,"opportunity":36,"modes":{"normal":[24,54,270],"intensive":[18,72,360]}},
+    "sr":{"name":"SR 研修","item":"研修资料","quota":112,"setup_material":60,"setup_silver":300,"setup_hours":2,"opportunity":18,"modes":{"normal":[6,18,90],"intensive":[4,24,120]}}
+  },
+  "install":{"MCP-034":12,"MCP-011":12,"MCP-018":8,"MCP-009":12,"MCP-063":16,"MCP-145":16,"MCP-052":12,"MCP-116":16,"MCP-167":12,"MCP-303":12,"MCP-076":12},
+  "certificates":{"MCP-034":"礁岸巡路员","MCP-011":"灯塔联络员","MCP-018":"岸站档案员","MCP-009":"泊区接驳员","MCP-063":"堤岸巡检员","MCP-145":"航空邮务员","MCP-052":"水道观察员","MCP-116":"补给编目员","MCP-167":"苇港引导员","MCP-303":"复健陪护员","MCP-076":"寒区调度员"},
+  "terms":[{"level":20,"records":12,"silver":50,"building_material":0,"seals":0},{"level":40,"records":28,"silver":250,"building_material":20,"seals":2},{"level":60,"records":50,"silver":600,"building_material":70,"seals":4}],
+  "lessons":[{"level":10,"pages":1,"silver":25},{"level":15,"pages":2,"silver":50},{"level":25,"pages":4,"silver":100},{"level":35,"pages":7,"silver":175},{"level":45,"pages":10,"silver":250}],
+  "sets":{"shore":"破滩","survey":"观测","return":"归航","hold":"坚守"},
+  "slots":{"mobility":"机动","power":"火力","supply":"保障","command":"指挥"},
+  "stats":{"mobility":["集合工时","受压恢复"],"power":["稳态准备工时","标记保留"],"supply":["装载工时","存活体受照护"],"command":["任务作业效率","队形恢复"]}
+}

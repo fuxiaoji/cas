@@ -175,7 +175,11 @@ func development(read_only:bool=false):return Development.new(self,read_only)
 func island_profile()->Dictionary:return development().island_profile()
 func storage_profile()->Dictionary:return development().storage_profile()
 func buildable(cell:Vector2i)->bool:return development().buildable(cell)
-func tactical_profile(id:String)->Dictionary:return development().unit_profile(id)
+func tactical_profile(id:String)->Dictionary:
+	var result:Dictionary=development().unit_profile(id)
+	var fellow:Dictionary=state().units.get(id,{}).get("civilian_fellowship",{})
+	if not fellow.is_empty():result["civilian_fellowship"]=fellow.duplicate(true)
+	return result
 func replay_record(run_id:String)->Dictionary:return development().replay_record(run_id)
 func conflict_records()->Array:return development().records()
 func npc_islands()->Array:return IslandWar.new(self).catalogue()
@@ -189,8 +193,7 @@ func island_v4():
 func prepare_island_v4(mode:String,npc_id:String,units:Array=[],ships:Array=[],preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return IslandWarV4.new(self).prepare(mode,npc_id,units,ships,preset,company_transports,seed)
 func prepare_exercise_v4(units:Array,ships:Array,preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return IslandWarV4.new(self).prepare("exercise","",units,ships,preset,company_transports,seed)
 func latest_version()->String:
-	if preload("res://scripts/coastal_map_settings.gd").enabled():return preload("res://scripts/coastal_map_settings.gd").VERSION
-	return ISLAND_V4_VERSION if not v4_cards.is_empty() else ISLAND_V3_VERSION
+	return preload("res://scripts/coastal_map_settings.gd").VERSION if not v4_cards.is_empty() else ISLAND_V3_VERSION
 func latest_cards()->Dictionary:return v4_cards if not v4_cards.is_empty() else v3_cards
 func latest_weapons()->Dictionary:return v4_weapons if not v4_cards.is_empty() else v3_weapons
 func latest_units()->Array:return v4_units() if not v4_cards.is_empty() else v3_units()
@@ -203,7 +206,16 @@ func latest_vehicle_profiles(id:String)->Array:return v4_vehicle_profiles(id) if
 func latest_vehicle_condition(ids:Array)->Array:return v4_vehicle_condition(ids) if not v4_cards.is_empty() else v3_vehicle_condition(ids)
 func latest_transport_label(kind:String)->String:return v4_transport_label(kind)
 func latest_combat_label(id:String)->String:return v4_combat_label(id) if not v4_cards.is_empty() else v3_combat_label(id)
-func latest_island():return island_v4() if not v4_cards.is_empty() else island_v3()
+func latest_island():
+	if v4_cards.is_empty():return island_v3()
+	if preload("res://scripts/coastal_map_settings.gd").enabled():return island_v4()
+	return load("res://scripts/home_island_war_coastal_v1.gd").new(self,true)
+func latest_home_defense():
+	# A placed line of defenses is bound to the coastline the player chose.
+	var saved:Dictionary=state().get("defense_v2",{})
+	if not v4_cards.is_empty() and not preload("res://scripts/coastal_map_settings.gd").enabled() and not saved.get("deployables",[]).is_empty() and saved.get("geography_id","")!="compact-shoal-watch-v1":
+		return IslandWarV4.new(self)
+	return latest_island()
 func geometry_v4()->Dictionary:
 	if v4_cards.is_empty():return {}
 	if geometry_adapter==null:
@@ -214,8 +226,10 @@ func geometry_candidate_v4(kind:String,cell:Vector2i)->Dictionary:
 	if geometry_adapter==null:geometry_v4()
 	return geometry_adapter.candidate(kind,cell) if geometry_adapter!=null else _fail("岛屿地形准备中")
 func set_latest_garrison(ids:Array)->Dictionary:return set_tactical_garrison_v4(ids) if not v4_cards.is_empty() else set_tactical_garrison_v3(ids)
-func prepare_latest_island(mode:String,npc_id:String,units:Array=[],ships:Array=[],preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return latest_island().prepare(mode,npc_id,units,ships,preset,company_transports,seed)
-func prepare_latest_exercise(units:Array,ships:Array,preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return latest_island().prepare("exercise","",units,ships,preset,company_transports,seed)
+func prepare_latest_island(mode:String,npc_id:String,units:Array=[],ships:Array=[],preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:
+	var island=latest_island() if mode=="raid" else latest_home_defense()
+	return island.prepare(mode,npc_id,units,ships,preset,company_transports,seed)
+func prepare_latest_exercise(units:Array,ships:Array,preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return latest_home_defense().prepare("exercise","",units,ships,preset,company_transports,seed)
 func prepare_island_v3(mode:String,npc_id:String,units:Array=[],ships:Array=[],preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return IslandWarV3.new(self).prepare(mode,npc_id,units,ships,preset,company_transports,seed)
 func prepare_exercise_v3(units:Array,ships:Array,preset:String="balanced",company_transports:Array=[],seed:int=-1)->Dictionary:return IslandWarV3.new(self).prepare("exercise","",units,ships,preset,company_transports,seed)
 func v3_training(lesson:String)->Dictionary:
@@ -241,8 +255,15 @@ func v4_training(lesson:String)->Dictionary:
 	return {"ok":true,"request":request.duplicate(true)}
 func latest_training(lesson:String)->Dictionary:
 	var prepared:Dictionary=v4_training(lesson) if not v4_cards.is_empty() else v3_training(lesson)
-	if prepared.get("ok",false) and preload("res://scripts/coastal_map_settings.gd").enabled():
-		prepared=preload("res://scripts/coastal_battle_plan_v1.gd").adapt(prepared.request)
+	if not prepared.get("ok",false) or v4_cards.is_empty():return prepared
+	var settings=preload("res://scripts/coastal_map_settings.gd")
+	# Newly launched lessons use the same continuous geography as ordinary islands.
+	# The explicit earlier lesson method remains available to original recordings.
+	if not settings.enabled():
+		var geography:Dictionary=settings.compact_geography("shoal_watch")
+		if geography.is_empty():return _fail("指挥训练的海岸地图尚未就绪。")
+		prepared.request["geography"]=geography
+	prepared=preload("res://scripts/coastal_battle_plan_v1.gd").adapt(prepared.request)
 	return prepared
 func latest_training_lessons()->Array:
 	if v4_cards.is_empty():return v3_training_lessons()
@@ -451,6 +472,8 @@ func overview(at:int=-1)->Dictionary:
 	for id in home.units:home.units[id]["condition"]=condition(str(id),now)
 	home["pending"]=pending;home["hourly"]=rates;home["offline_seconds"]=elapsed;home["catalogue"]=catalogue.duplicate(true)
 	home["released"]=released().size();home["total"]=catalogue.size();home["resource_names"]=RESOURCE_NAMES.duplicate()
+	if account.state.has("first_five_port_v1"):
+		home.resource_names.merge({"building_material":"通用建材","food":"粮食"})
 	home["development"]=island_profile()
 	if not v4_cards.is_empty():home["geometry_v4"]=geometry_v4()
 	return home
@@ -893,7 +916,7 @@ func _configuration_matches(saved:Dictionary,request:Dictionary)->bool:
 	return _same(saved.get("config",{}),expected)
 
 func begin(request:Dictionary,serialized:String)->Dictionary:
-	if str(request.get("version",""))==preload("res://scripts/coastal_map_settings.gd").VERSION:return load("res://scripts/home_island_war_coastal_v1.gd").new(self).begin(request,serialized)
+	if str(request.get("version",""))==preload("res://scripts/coastal_map_settings.gd").VERSION:return load("res://scripts/home_island_war_coastal_v1.gd").new(self,Core._is_compact(str(request.version),request)).begin(request,serialized)
 	if str(request.get("version",""))==ISLAND_V4_VERSION:return IslandWarV4.new(self).begin(request,serialized)
 	if str(request.get("version",""))==ISLAND_V3_VERSION:return IslandWarV3.new(self).begin(request,serialized)
 	if str(request.get("version",""))==ISLAND_V2_VERSION:return IslandWarV2.new(self).begin(request,serialized)
@@ -931,11 +954,16 @@ func begin(request:Dictionary,serialized:String)->Dictionary:
 	account.state.active_run=active.duplicate(true)
 	return _commit(before,"海陆编队出航 · 装载与运输取舍已冻结",active)
 
-func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
+func settle(view:Dictionary,serialized:String,abandon:bool=false,expected_run:String="")->Dictionary:
 	var active:Dictionary=account.state.get("active_run",{})
 	var coastal_version:String=preload("res://scripts/coastal_map_settings.gd").VERSION
-	if str(active.get("ruleset",""))==coastal_version or (active.is_empty() and str(account.latest_receipt().get("ruleset",""))==coastal_version):return load("res://scripts/home_island_war_coastal_v1.gd").new(self).settle(view,serialized,abandon)
-	if str(active.get("ruleset",""))==ISLAND_V4_VERSION or (active.is_empty() and str(account.latest_receipt().get("ruleset",""))==ISLAND_V4_VERSION):return IslandWarV4.new(self).settle(view,serialized,abandon)
+	var intended:String=str(active.get("ruleset",""))
+	if active.is_empty() or (not expected_run.is_empty() and expected_run!=active.get("run_id","")):
+		var island_view:Variant=view.get("island_war",{})
+		intended=str(island_view.get("version","")) if island_view is Dictionary else ""
+		if intended.is_empty():intended=str(account.state.get("settled",{}).get(expected_run,account.latest_receipt()).get("ruleset",""))
+	if intended==coastal_version:return load("res://scripts/home_island_war_coastal_v1.gd").new(self).settle(view,serialized,abandon,expected_run)
+	if intended==ISLAND_V4_VERSION:return IslandWarV4.new(self).settle(view,serialized,abandon,expected_run)
 	if str(active.get("ruleset",""))==ISLAND_V3_VERSION or (active.is_empty() and str(account.latest_receipt().get("ruleset",""))==ISLAND_V3_VERSION):return IslandWarV3.new(self).settle(view,serialized,abandon)
 	if str(active.get("ruleset",""))==ISLAND_V2_VERSION or (active.is_empty() and str(account.latest_receipt().get("ruleset",""))==ISLAND_V2_VERSION):return IslandWarV2.new(self).settle(view,serialized,abandon)
 	if str(active.get("ruleset",""))==ISLAND_VERSION or (active.is_empty() and str(account.latest_receipt().get("ruleset",""))==ISLAND_VERSION):return IslandWar.new(self).settle(view,serialized,abandon)

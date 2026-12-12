@@ -42,6 +42,11 @@ func _gui_input(event:InputEvent)->void:
 		accept_event()
 	elif event is InputEventMouseMotion and dragging:marker=normalized(unproject(event.position));queue_redraw();accept_event()
 func _symbol(p:Vector2,kind:String,color:Color)->void:
+	if kind in ["trench","house","wall","wire"]:
+		var names:Dictionary={"trench":"壕","house":"居","wall":"墙","wire":"网"}
+		draw_rect(Rect2(p-Vector2(11,11),Vector2(22,22)),Color("274450"))
+		draw_string(ThemeDB.fallback_font,p+Vector2(-9,6),str(names[kind]),HORIZONTAL_ALIGNMENT_LEFT,-1,17,color)
+		return
 	if kind=="beach_position":draw_rect(Rect2(p-Vector2(10,6),Vector2(20,12)),color,false,3);draw_line(p+Vector2(-14,8),p+Vector2(14,8),color,3)
 	else:
 		draw_circle(p,7,color);draw_arc(p,12,0,TAU,14,color,2)

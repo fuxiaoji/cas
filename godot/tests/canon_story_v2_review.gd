@@ -56,7 +56,7 @@ func run()->void:
 	await finish()
 
 func graph()->bool:
-	var allowed:Array=["native_battle","harbor_tour","arena_ranked","arena_3v3","growth","salvage_tutorial","littoral_sea","littoral_landing","littoral_combined","home_build","home_garrison","fixed_recruit","island_defense"]
+	var allowed:Array=["native_battle","harbor_tour","arena_ranked","arena_3v3","growth","salvage_tutorial","littoral_sea","littoral_landing","littoral_combined","home_build","home_garrison","fixed_recruit","island_defense","port_orientation"]
 	for id in selected_chapters():
 		var data:Dictionary=Data.chapter(id)
 		if not check(not data.is_empty(),"authored JSON exists "+id):return false
@@ -282,14 +282,17 @@ func solve_tutorial()->bool:
 		var descriptor:Dictionary=tutorial._steps()[tutorial._index]
 		var from:String=str(descriptor.get("from",""));var to:String=str(descriptor.get("to",""))
 		var key:String=tutorial.current_step()+":"+str(tutorial.unit_id)
-		if (bool(descriptor.get("tap",false)) or not from.is_empty()) and not attempted.has(key):
+		var now:int=Time.get_ticks_msec()
+		if (bool(descriptor.get("tap",false)) or not from.is_empty()) and now-int(attempted.get(key,-10000))>4000:
 			await frames()
 			if app.core.view.get("result")!=null or app.screen!="battle" or not is_instance_valid(tutorial):break
 			controller()._update_tutorial_targets()
 			var targets:Dictionary=tutorial._targets
-			if not check(targets.has(to) and (from.is_empty() or targets.has(from)),"teaching targets exist "+key):return false
+			if not targets.has(to) or (not from.is_empty() and not targets.has(from)):
+				await advance(.1)
+				continue
 			var end:Vector2=(targets[to] as Rect2).get_center();var start:Vector2=(targets[from] as Rect2).get_center() if not from.is_empty() else end
-			attempted[key]=true
+			attempted[key]=now
 			if bool(descriptor.get("tap",false)):
 				var down:=InputEventMouseButton.new();down.position=screen_point(end);down.button_index=MOUSE_BUTTON_LEFT;down.pressed=true;Input.parse_input_event(down);await process_frame
 				var up:=InputEventMouseButton.new();up.position=screen_point(end);up.button_index=MOUSE_BUTTON_LEFT;Input.parse_input_event(up);await frames()

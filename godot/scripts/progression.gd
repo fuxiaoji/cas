@@ -186,6 +186,13 @@ func record_command(command: Dictionary, view: Dictionary) -> void:
 		"lead": record_signal("lead")
 		"route":
 			record_signal("syncAccepted" if str(command.get("mode","follow")) == "sync" else "followAccepted")
+			var active:Dictionary=account.state.get("active_run",{})
+			var story:Dictionary=account.state.get("progression",{}).get("story_canon_v2",{})
+			if story.get("selected")=="first-five-01" and active.get("stage_id")=="v2c1-breakout" and not active.get("evidence",{}).has("first_voyage_navigation"):
+				var previous:Dictionary=account.state.duplicate(true)
+				record_signal("first_voyage_navigation")
+				preload("res://scripts/first_five_port_economy.gd").apply_milestone(account,"tutorial_navigation")
+				account._commit(previous,"已记录首次有效航行指令")
 			if account.state.active_run.get("evidence", {}).get("aiMoveDelegated", false): record_signal("override")
 		"fire":
 			var weapon:=str(command.get("weapon","gun"))

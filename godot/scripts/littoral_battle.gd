@@ -6,6 +6,7 @@ const VehicleControls=preload("res://scripts/tactical_vehicle_controls_v3.gd")
 const TacticalFrames=preload("res://scripts/tactical_art_v2.gd")
 var ui:Control
 var selected_unit:String=""
+var selected_body_id:int=0
 var selected_vehicle_id:int=0
 var support_mode:String=""
 var selected_beach:int=1
@@ -19,6 +20,7 @@ var last_pending_tick:float=-1
 
 signal interaction_event(kind:String,data:Dictionary)
 const DragCard=preload("res://scripts/littoral_drag_card.gd")
+const CommandFeedback=preload("res://scripts/littoral_command_feedback.gd")
 const DRAG_VERSIONS:Array[String]=["cas-littoral-v2","cas-littoral-v3","cas-littoral-v4","cas-littoral-coastal-v1"]
 var naval_controller
 var naval_nodes:Array[CanvasItem]=[]
@@ -38,9 +40,12 @@ var restoring_ui:bool=false
 var ui_save_pending:bool=false
 var context_action:String=""
 var error_hint_until:int=0
+var order_feedback:Dictionary={}
 var autonomy_button:Button
 var coastal_commands:PanelContainer
 var coastal_pending:Dictionary={}
+var facility_button:Button
+var facility_gallery:AcceptDialog
 const CarrierDesk=preload("res://scripts/carrier_air_desk.gd")
 
 func build()->void:
@@ -72,6 +77,36 @@ func build()->void:
 		app.sea=ui.get_node("SeaWindow/Map");app.sea.point_selected.connect(move);app.sea.object_selected.connect(select)
 	app.sea.cards=app.cards;app.sea.chibis=app.ship_mode;app.sea.drag_requested.connect(_arm)
 	ui.get_node("LandWindow/Map").point_selected.connect(_land_click)
+	var field_map=ui.get_node("LandWindow/Map")
+	for key:String in ["sea","land"]:
+		var map:Control=app.sea if key=="sea" else field_map
+		var receipt:=CommandFeedback.new()
+		receipt.name="CommandReceipt"
+		receipt.projector=Callable(map,"project")
+		map.add_child(receipt)
+		receipt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		order_feedback[key]=receipt
+	field_map.box_selected.connect(func(ids:Array):coastal_pending.clear();_hint("已框选 %d 个单位 · 点击地面移动"%ids.size()))
+	var box:=Button.new();box.name="BoxSelect";box.text="框选";box.toggle_mode=true
+	box.tooltip_text="空地左拖或 Shift 拖动框选，右键拖动平移。触屏可点此键后拖动。"
+	box.toggled.connect(func(on:bool):field_map.box_mode=on)
+	ui.add_child(box)
+	box.anchor_left=.835;box.anchor_right=.915;box.anchor_top=.69;box.anchor_bottom=.76
+	box.z_index=23
+	Design.apply_button(box)
+	if _coastal_controls():
+		facility_button=Button.new()
+		facility_button.name="FacilityGallery"
+		facility_button.text="设施"
+		facility_button.tooltip_text="打开所见建筑的室内美术预览"
+		facility_button.anchor_left=.745
+		facility_button.anchor_right=.825
+		facility_button.anchor_top=.69
+		facility_button.anchor_bottom=.76
+		facility_button.z_index=23
+		ui.add_child(facility_button)
+		Design.apply_button(facility_button)
+		facility_button.pressed.connect(_open_facility_gallery)
 	ui.get_node("LandWindow/Map").actor_drag_requested.connect(_arm_map_actor)
 	ui.get_node("LandWindow/Map").actor_drag_cancelled.connect(func():drag_layer.cancel())
 	ui.get_node("LandWindow/Map").camera_changed.connect(_refresh_focus_label)
@@ -105,7 +140,16 @@ func _world_naval()->bool:return str(app.core.view.get("littoral",{}).get("versi
 func _coastal_controls()->bool:return str(app.core.view.get("island_war",{}).get("version",""))=="cas-island-war-coastal-v1"
 func _coastal_ability()->Dictionary:
 	var definition:Dictionary=_tactical_card(_identity(selected_unit)).get("ability",{}).duplicate(true)
-	definition.merge(_group().get("ability",{}),true);return definition
+	definition.merge(_group().get("ability",{}),true)
+	if definition.get("id","")=="air_rockets" and app.core.view.get("island_controls","")=="island-rts-v1":
+		var rotor:Dictionary=VehicleControls.own(self,selected_unit)
+		var pod:Dictionary=rotor.get("secondary_weapon",{})
+		definition.name="机载火箭"
+		definition.description="消耗 1 次技能和 1 枚机载火箭。当前余量 %d 枚。"%int(rotor.get("rocket_ammo",0))
+		definition.range=float(pod.get("range_m",0.))
+		definition.radius=3.
+		definition.available=bool(definition.get("available",false)) and int(rotor.get("rocket_ammo",0))>0
+	return definition
 func _coastal_self_skill()->bool:return str(_coastal_ability().get("id","")) in ["hull_down","rapid_march","supply_network","triage","rescue","air_coordination"] or float(_coastal_ability().get("range",0))<=0
 
 func _hint(text:String)->void:
@@ -114,13 +158,55 @@ func set_battle_speed(multiplier:int)->void:
 	if multiplier not in [1,2,4,8]:return
 	app.speed=multiplier;update();_emit("speed_changed",{"accepted":true,"speed":multiplier});_save_ui_deferred()
 func _error_hint(text:String)->void:
-	error_hint_until=Time.get_ticks_msec()+2200;_hint(text)
-	ui.get_tree().create_timer(2.25).timeout.connect(_restore_idle_hint)
+	_timed_hint(text,2200)
+func _timed_hint(text:String,duration_msec:int)->void:
+	if not is_instance_valid(ui):return
+	error_hint_until=Time.get_ticks_msec()+duration_msec
+	_hint(("无损演习 · " if app.core.view.get("island_war",{}).get("exercise",false) else "")+text)
+	ui.get_tree().create_timer(float(duration_msec+50)/1000.0,true,false,true).timeout.connect(_restore_idle_hint)
+func _command_marker(point:Vector2,accepted:bool)->void:
+	if not point.is_finite():return
+	var receipt=order_feedback.get(primary_map)
+	if is_instance_valid(receipt):
+		receipt.show_receipt(point,accepted,not bool(app.get_meta("reduced_motion",false)))
+func _receive_command(text:String,point:Vector2=Vector2.INF)->void:
+	_timed_hint(text,1250)
+	_command_marker(point,true)
+	if is_instance_valid(app.audio):app.audio.ui("confirm")
+func _reject_command(text:String,point:Vector2=Vector2.INF,preview:bool=false)->void:
+	_error_hint("未下令 · "+text)
+	_command_marker(point,false)
+	# Main.issue already plays the error cue for a rejected native request.
+	if preview and is_instance_valid(app.audio):app.audio.ui("error")
+func _order_receipt(command:Dictionary,event:String)->String:
+	var result:String=str({
+		"deploy_queued":"登陆指令已接收 · 等待投送",
+		"naval_aimed":"炮向已指定",
+		"naval_support_queued":"炮援已排定 · 等待转向和装填",
+		"ship_moved":"航向已接收",
+		"squadron_ordered":"航空任务已接收",
+		"carrier_flight_ordered":"航空任务已接收",
+		"air_support_fired":"航空支援指令已接收",
+		"withdraw_ordered":"撤收指令已接收",
+		"ability_ordered":"专长指令已接收",
+		"extract_ordered":"撤离指令已接收",
+	}.get(event,""))
+	if not result.is_empty():return result
+	if command.get("op","")=="littoral_selection_order":return "移动指令已接收"
+	return str({
+		"move":"移动指令已接收", "attack":"攻击指令已接收", "face":"转向指令已接收",
+		"fire":"发射指令已接收", "fire_at":"发射指令已接收", "search":"搜索指令已接收", "repair":"维修指令已接收",
+		"defend":"防守指令已接收", "hold":"待命指令已接收", "retreat":"撤收指令已接收",
+		"embark":"乘车指令已接收", "disembark":"下车指令已接收",
+	}.get(command.get("action",""),"指令已接收"))
 func _restore_idle_hint()->void:
 	if not is_instance_valid(ui) or (drag_layer!=null and drag_layer.dragging) or Time.get_ticks_msec()<error_hint_until:return
 	var autonomy:Dictionary=app.core.view.get("littoral",{}).get("autonomy",{})
 	if bool(autonomy.get("enabled",false)):
 		_hint(str(autonomy.get("status","协同行动中"))+" · 拖动单位即可接管");return
+	if _coastal_controls() and not coastal_pending.is_empty():
+		_hint("舰炮支援 · 点击落点" if coastal_pending.get("kind","")=="naval" else "已选择"+str(coastal_pending.get("name","连队"))+" · 点击目标下令")
+		return
 	if tutorial!=null and tutorial.active:_hint("")
 	elif _coastal_controls() and primary_map=="land":
 		_hint("点击地图确认 · 可取消" if not coastal_pending.is_empty() else "拖动移动 · 拖向敌人攻击 · 点按切换步兵 / 载具")
@@ -162,6 +248,7 @@ func _layout_maps()->void:
 		if primary_map=="sea":naval_controller.hud.set_drawer(not naval_controller.collapsed)
 	app.sea.miniature=primary_map!="sea";app.sea.queue_redraw()
 	ui.get_node("LandWindow/Map").set_miniature(primary_map!="land")
+	for key:String in order_feedback:order_feedback[key].visible=key==primary_map
 	ui.get_node("MiniMap").z_index=8;ui.get_node("MiniCaption").z_index=9
 	ui.get_node("MiniCaption").text="陆地 · 点击切换" if primary_map=="sea" else "海域 · 点击切换"
 	_refresh_focus_label()
@@ -189,7 +276,7 @@ func _refresh_focus_label()->void:
 	if not is_instance_valid(ui):return
 	var land=ui.get_node("LandWindow/Map");var label:String="概览" if land.zoom>1 else "街区"
 	ui.get_node("FocusMap").text=label if primary_map=="land" and _world_naval() else "⊕"
-	ui.get_node("FocusMap").tooltip_text="聚焦所选部队到约700米街区；再次点击返回全岛概览" if primary_map=="land" and _world_naval() else "调整地图视野"
+	ui.get_node("FocusMap").tooltip_text="聚焦所选部队或附近街区，再次点击返回全岛概览" if primary_map=="land" and _world_naval() else "调整地图视野"
 func serialize_ui_state()->Dictionary:
 	var progress:Dictionary=tutorial.snapshot_progress() if tutorial!=null else tutorial_progress.duplicate(true)
 	progress["dismissed"]=tutorial_dismissed;progress["completed"]=str(progress.get("step_id",""))=="complete"
@@ -228,7 +315,7 @@ func _save_ui()->void:
 func tutorial_targets()->Dictionary:
 	return {"main_map":ui.get_node("SeaWindow/Map" if primary_map=="sea" else "LandWindow/Map"),"mini_map":ui.get_node("LandWindow/Map" if primary_map=="sea" else "SeaWindow/Map"),"tray":ui.get_node("Tray"),"swap":ui.get_node("MiniMap"),"pause":ui.get_node("Top/Pause"),"menu":ui.get_node("Top/Menu")}
 func _update_tutorial_targets()->void:
-	if tutorial==null:return
+	if tutorial==null or (app.has_meta("isolated_display_preferences") and not tutorial.active):return
 	var targets:Dictionary={};var nodes:Dictionary=tutorial_targets()
 	for key in nodes:targets[key]=nodes[key].get_global_rect()
 	var sea:Control=ui.get_node("SeaWindow/Map");var land:Control=ui.get_node("LandWindow/Map")
@@ -378,6 +465,8 @@ func _follow_tutorial_unit()->void:
 
 func update()->void:
 	if not is_instance_valid(ui):return
+	if is_instance_valid(facility_button):
+		facility_button.visible=primary_map=="land"
 	var view:Dictionary=app.core.view;var data:Dictionary=view.get("littoral",{})
 	if is_instance_valid(autonomy_button):
 		var autonomy:Dictionary=data.get("autonomy",{})
@@ -385,7 +474,10 @@ func update()->void:
 		autonomy_button.disabled=replay_mode or view.get("result")!=null
 		autonomy_button.tooltip_text=str(autonomy.get("status","指挥各连投送、搜索、战斗与撤收，并调度舰载机和有限舰炮；拖动单位随时接管"))
 	if naval_controller!=null:
-		naval_controller.replay_mode=replay_mode;naval_controller.update();ship_id=naval_controller.ship_id;fleet_id=naval_controller.fleet_id
+		naval_controller.replay_mode=replay_mode
+		if primary_map=="sea" or not app.has_meta("isolated_display_preferences"):
+			naval_controller.update()
+			ship_id=naval_controller.ship_id;fleet_id=naval_controller.fleet_id
 		if primary_map=="land":
 			for node in naval_nodes:
 				if is_instance_valid(node):node.visible=false
@@ -394,14 +486,19 @@ func update()->void:
 	var land_view:Dictionary=data.get("land",{}).duplicate();land_view["shells"]=view.get("shells",[]);land_view["impacts"]=data.get("impacts",[]);land_view["tick"]=view.get("tick",0);land_view["groups"]=data.get("groups",[]);land_view["shots"]=data.get("shots",[]);land_view["transports"]=data.get("transports",[])
 	if _world_naval():land_view["corpses"]=data.get("corpses",[]);land_view["persistent_corpses"]=true;land_view["seed"]=data.get("seed",view.get("seed",0))
 	land_view["projectiles"]=data.get("projectiles",[])
+	# Authored surface palettes for the three fictional NPC destinations.
+	if str(data.get("mode",""))=="raid":
+		var island_id:=str(view.get("island_war",{}).get("npc_id",""))
+		land_view["landscape"]=str({"rust_quay":"arid","cloudbreak":"winter"}.get(island_id,"temperate"))
+	land_view["scene_light"]=str(view.get("environment",{}).get("light","day"))
+	land_view["environment"]=view.get("environment",{}).duplicate(true) if view.get("environment",{}) is Dictionary else {}
+	land_view["weather"]=view.get("weather",{}).duplicate(true) if view.get("weather",{}) is Dictionary else {}
 	if str(view.get("island_war",{}).get("version","")) in ["cas-island-war-v2","cas-island-war-v3","cas-island-war-v4","cas-island-war-coastal-v1"]:
 		land_view["art_version"]="tactical-art-v2";land_view["deployables"]=view.get("island_war",{}).get("deployables",[])
-		land_view["weather"]=view.get("weather",{}) if view.get("weather",{}) is Dictionary else {}
-		land_view.weather=land_view.weather.duplicate(true)
 		if not land_view.weather.has("night_amount"):land_view.weather["night_amount"]=.88 if str(view.get("environment",{}).get("light","day"))=="night" else 0.0
 		if str(view.island_war.version) in ["cas-island-war-v3","cas-island-war-v4","cas-island-war-coastal-v1"]:land_view["equipment_version"]="tactical-vehicles-v4" if str(view.island_war.version) in ["cas-island-war-v4","cas-island-war-coastal-v1"] else "tactical-vehicles-v3"
 	land_view["transports"]=data.get("transports",[])
-	var land=ui.get_node("LandWindow/Map");land.actor_commands_enabled=not replay_mode;land.selected_unit=selected_unit;land.playback_rate=float(app.speed);land.motion_strength=app.battle_motion_strength;land.observe(land_view,app.running)
+	var land=ui.get_node("LandWindow/Map");land.field_selection=view.get("island_field_controls",false) and not replay_mode;ui.get_node("BoxSelect").visible=land.field_selection and primary_map=="land";land.actor_commands_enabled=not replay_mode;land.selected_unit=selected_unit;land.selected_equipment=selected_vehicle_id;land.selected_body=selected_body_id;land.playback_rate=float(app.speed);land.motion_strength=app.battle_motion_strength;land.observe(land_view,app.running)
 	ui.get_node("Top/Clock").text="%02d:%02d"%[int(view.get("tick",0))/60,int(view.get("tick",0))%60]
 	ui.get_node("Top/Status").text=("已暂停" if not app.running else str({"embarked":"运输编队待命","landing":"部队正在投送","ground":"岸上行动","extracting":"撤收与返航","finished":"行动结束"}.get(str(data.get("phase","")),"海陆协同")))+" · %d×"%app.speed
 	ui.get_node("Top/Pause").text="暂停" if app.running else "继续"
@@ -418,6 +515,10 @@ func update()->void:
 	for objective in data.get("objectives",[]):
 		if not bool(objective.get("complete",false)):objectives.append(str(objective.get("name",{"capture_hq":"占领敌方指挥部","hold_hq":"守住联络中枢","search_ruin":"搜索遗迹"}.get(str(objective.get("kind","")),"完成当前目标"))))
 	ui.get_node("Objective").text=" / ".join(objectives.slice(0,1)) if not objectives.is_empty() else "部队回舰后驶入返航水域"
+	if _coastal_controls() and primary_map=="land" and str(data.get("mode","")) in ["exercise","raid"]:
+		var stores:Array=view.island_war.get("warehouses",[])
+		var owned:=stores.filter(func(w):return w.get("captured",false)).size()
+		ui.get_node("Top/Status").text+=" · 仓库 %d/%d · 指挥部占领 %d%%"%[owned,stores.size(),roundi(float(view.island_war.get("hq_capture",0.))*100)]
 	var group:Dictionary=_group();ui.get_node("Selected").text=str(group.get("name",selected_unit))
 	var support:Dictionary=_naval_support(_selected_naval_id());ui.get_node("Actions/Naval").text="取消炮援" if support.get("pending_target")!=null else "近岸炮援"
 	_update_tutorial_targets()
@@ -438,7 +539,13 @@ func _portrait(id:String,card:Dictionary)->Texture2D:
 	if not sheet.is_empty() and ResourceLoader.exists(sheet):
 		var texture:Texture2D=load(sheet);var atlas:=AtlasTexture.new();atlas.atlas=texture;atlas.region=Rect2(0,0,texture.get_width()/4,texture.get_height()/3);atlas.filter_clip=true;return atlas
 	return load("res://scripts/story_actor_layout.gd").portrait(Art.texture(str(card.get("portrait",""))),id)
+var tactical_definitions:Dictionary={}
+var reusable_company_cards:Dictionary={}
 func _tactical_card(id:String)->Dictionary:
+	if not tactical_definitions.has(id):tactical_definitions[id]=_read_tactical_card(id)
+	return tactical_definitions[id]
+
+func _read_tactical_card(id:String)->Dictionary:
 	if app.get("home")==null:return {}
 	if str(app.core.view.get("island_war",{}).get("version","")) in ["cas-island-war-v4","cas-island-war-coastal-v1"] and app.home.has_method("v4_unit"):return app.home.v4_unit(id)
 	if str(app.core.view.get("island_war",{}).get("version",""))=="cas-island-war-v3" and app.home.has_method("v3_unit"):return app.home.v3_unit(id)
@@ -446,7 +553,19 @@ func _tactical_card(id:String)->Dictionary:
 	return app.home.unit(id)
 func _roster(data:Dictionary)->void:
 	var row:HBoxContainer=ui.get_node("Tray/Scroll/Cards")
-	for node in row.get_children():row.remove_child(node);node.queue_free()
+	for node in row.get_children():
+		if node.payload.kind=="unit":
+			reusable_company_cards[_payload_company(node.payload)]=node
+		else:
+			row.remove_child(node)
+			node.queue_free()
+	if _coastal_controls():
+		for ship:Dictionary in app.core.view.get("ships",[]):
+			var support:=_naval_support(int(ship.id))
+			if not _has_naval_gun(ship) or not support.get("alive",false):continue
+			if primary_map=="land" and support.get("aim_target")==null:continue
+			var identity:=str(ship.get("characterId",""))
+			_add_card({"kind":"ship" if primary_map=="sea" else "naval","gun_only":true,"ship":int(ship.id),"name":("炮向 · " if primary_map=="sea" else "舰炮支援 · ")+str(ship.name),"texture":_portrait(identity,app.cards.get(identity,{}))},row)
 	for group in data.get("groups",[]):
 		var id:String=str(group.id)
 		if selected_unit.is_empty():selected_unit=id
@@ -470,7 +589,7 @@ func _roster(data:Dictionary)->void:
 		var identity:String=_identity(selected_unit);var card:Dictionary=_tactical_card(identity);_add_card({"kind":"return","unit_id":selected_unit,"name":"全队返航","texture":_portrait(identity,card)},row)
 	if primary_map=="land":
 		for ship in app.core.view.get("ships",[]):
-			if int(ship.id)!=_selected_naval_id() or not _has_naval_gun(ship):continue
+			if _coastal_controls() or int(ship.id)!=_selected_naval_id() or not _has_naval_gun(ship):continue
 			if str(data.get("version","")) in DRAG_VERSIONS and _naval_support(int(ship.id)).get("aim_target")==null:continue
 			var card:Dictionary=app.cards.get(str(ship.get("characterId","")),{})
 			_add_card({"kind":"naval","ship":int(ship.id),"name":"舰炮 · "+str(ship.get("name","支援")),"texture":_portrait(str(ship.get("characterId","")),card)},row)
@@ -486,14 +605,32 @@ func _roster(data:Dictionary)->void:
 			else:context["kind"]="withdraw";context["name"]="撤收 · "+str(card.get("codename",identity))
 			_add_card(context,row)
 	VehicleControls.cards(self,row)
+	for obsolete in reusable_company_cards.values():
+		row.remove_child(obsolete)
+		obsolete.queue_free()
+	reusable_company_cards.clear()
 func _legacy_helicopters(data:Dictionary)->Array:
 	var value:Variant=data.get("support",{}).get("helicopter",[])
 	return value if value is Array else []
 func _add_card(payload:Dictionary,row:HBoxContainer)->void:
-	var card=PanelContainer.new();card.set_script(DragCard);card.name=("Unit_"+_payload_company(payload)) if payload.kind=="unit" else ("Naval_%d"%int(payload.ship)) if payload.kind=="naval" else str(payload.kind).capitalize()+"_"+_payload_company(payload)
-	card.custom_minimum_size=Vector2(188 if payload.kind in ["unit","vehicle"] and not str(payload.get("designation","")).is_empty() else 132,140);row.add_child(card);card.configure(payload,"待命");card.armed.connect(_arm)
+	var company:=_payload_company(payload)
+	var card=reusable_company_cards.get(company) if payload.kind=="unit" else null
+	if card!=null:
+		reusable_company_cards.erase(company)
+		row.move_child(card,-1)
+	else:
+		card=DragCard.new()
+		card.name=("Unit_"+company) if payload.kind=="unit" else ("Naval_%d"%int(payload.ship)) if payload.kind=="naval" else str(payload.kind).capitalize()+"_"+company
+		row.add_child(card)
+		card.armed.connect(_arm)
+	card.custom_minimum_size=Vector2(188 if payload.kind in ["unit","vehicle"] and not str(payload.get("designation","")).is_empty() else 170 if payload.kind=="naval" else 132,140)
+	card.configure(payload,"待命")
+var observed_salvos:Dictionary={}
 func _refresh_cards(data:Dictionary)->void:
-	var reload_states:Dictionary=load("res://scripts/tactical_weapon_badge_v3.gd").reload_status(data)
+	for shot:Dictionary in data.get("shots",[]):
+		if shot.get("kind","")=="naval" and shot.has("caliber_mm") and str(shot.get("source","")).begins_with("ship:"):
+			observed_salvos[str(shot.source).get_slice(":",1).to_int()]=[float(shot.caliber_mm),float(shot.get("blast_radius_m",0.))]
+	var reload_states:Dictionary=preload("res://scripts/tactical_weapon_badge_v3.gd").reload_status(data)
 	for card in ui.get_node("Tray/Scroll/Cards").get_children():
 		var p:Dictionary=card.payload;var status:String="待命";var allowed:bool=true
 		if str(p.kind)=="unit":
@@ -503,13 +640,28 @@ func _refresh_cards(data:Dictionary)->void:
 			var stage:String=str(group.get("stage",""));status=str({"embarked":"拖向岛屿登陆","transit":"实际运输中","ground":"拖动下达指令","returning":"返回载舰","recovered":"已安全归队","lost":"身体已失去战力"}.get(stage,"待命"));allowed=stage in ["embarked","ground"]
 			if p.has("company_id"):status=str({"embarked":"待登陆","transit":"投送中","ground":"岸上待命","returning":"撤回中","recovered":"已归队","lost":"失去战力"}.get(stage,"待命"))
 			if group.get("pending_deploy") is Dictionary:status="载舰正在接近";allowed=true
+			elif stage=="transit" and app.core.view.get("island_field_controls",false) and str(group.get("transport_kind","")) in ["attack_helicopter","transport_helicopter"]:
+				status="在空 · 拖动改航点";allowed=true
 			elif stage=="ground" and reload_states.has(_payload_company(p)):status=str(reload_states[_payload_company(p)])
 			if stage=="ground":
 				var seated:String=VehicleControls.unit_status(self,_payload_company(p))
 				if not seated.is_empty():status=seated
+		elif str(p.kind)=="ship" and p.get("gun_only",false):
+			status="拖到岛上指定炮向"
 		elif str(p.kind)=="naval":
 			var support:Dictionary=_naval_support(int(p.ship));status=str({"turning":"实际调整炮位","ready":"炮位已就绪","out_of_range":"超出真实炮程","no_ammo":"炮弹已用尽"}.get(str(support.get("aim_state","")),"拖向落点炮援"));allowed=bool(support.get("alive",false)) and float(support.get("ammo",0))>0
-			if float(support.get("ready_in",0))>0:status="装填 %.0f秒"%ceil(float(support.ready_in))
+			if support.get("reload_cycle_s")!=null:
+				var cycle:=int(support.reload_cycle_s)
+				if support.get("reload_remaining_s")==null:status="转向 · 装填周期 %d秒"%cycle
+				elif int(support.reload_remaining_s)>0:status="装填 %d/%d秒"%[int(support.reload_remaining_s),cycle]
+				else:status=("炮位就绪" if support.get("ready_for_target",false) else "已装填")+" · %d秒/轮"%cycle
+			elif float(support.get("ready_in",0))>0:status="装填 %.0f秒"%ceil(float(support.ready_in))
+			if p.get("gun_only",false):
+				status+=" · %d弹"%int(support.get("ammo",0))
+				if observed_salvos.has(int(p.ship)):
+					var volley:Array=observed_salvos[int(p.ship)]
+					p.reason="实射 %.0f mm · 游戏爆风半径 %.2f m · 炮程 %.1f km"%[volley[0],volley[1],float(support.get("range",0.))*.001]
+				else:p.reason="炮程 %.1f km · 指定落点后按本舰炮位、装填和剩余弹药开火"%(float(support.get("range",0.))*.001)
 		elif str(p.kind)=="air":status="拖向落点支援"
 		elif str(p.kind)=="squadron":
 			for squadron in data.get("aviation",{}).get("squadrons",[]):
@@ -539,6 +691,7 @@ func _arm(payload:Dictionary,point:Vector2,pointer:int=-1)->void:
 	drag_layer.arm(payload,point,pointer)
 func _arm_map_actor(body:Dictionary,point:Vector2,pointer:int)->void:
 	if replay_mode:return
+	if coastal_pending.get("quick_company",false):coastal_pending.clear()
 	if _coastal_controls() and not coastal_pending.is_empty():
 		var confirmation:Dictionary=coastal_pending.duplicate();confirmation["confirm_point"]=point
 		drag_layer.arm(confirmation,point,pointer);return
@@ -548,11 +701,37 @@ func _arm_map_actor(body:Dictionary,point:Vector2,pointer:int)->void:
 	payload["name"]=str(card.get("codename",card.get("name",identity)))
 	payload["texture"]=VehicleControls.icon(body) if payload.kind=="vehicle" else _portrait(identity,card)
 	payload["map_origin"]=true
+	if app.core.view.get("island_field_controls",false):
+		for group:Dictionary in app.core.view.littoral.groups:
+			if group.id==company and group.stage=="transit" and group.transport_kind in ["attack_helicopter","transport_helicopter"]:
+				payload["kind"]="unit";payload["air_waypoint"]=true;break
+	payload["body_id"]=int(body.id) if payload.kind=="unit" else 0
+	var land_map=ui.get_node("LandWindow/Map")
+	if land_map.field_selection and int(body.id) in land_map.boxed_ids:
+		payload["drag_ids"]=land_map.boxed_ids.duplicate()
+	elif land_map.field_selection:
+		land_map.boxed_ids.clear()
 	if payload.kind=="vehicle":payload["vehicle_id"]=int(body.id)
 	drag_layer.arm(payload,point,pointer)
 func _card_clicked(payload:Dictionary)->void:
-	if _coastal_controls() and payload.get("confirm_point") is Vector2:_drag_drop(payload,payload.confirm_point);update();return
+	ui.get_node("LandWindow/Map").boxed_ids.clear()
+	if _coastal_controls() and payload.get("confirm_point") is Vector2:
+		_drag_drop(payload,payload.confirm_point);update();return
+	if _coastal_controls() and payload.get("gun_only",false):
+		if primary_map=="land":
+			coastal_pending=payload.duplicate()
+			_hint("舰炮支援 · 点击落点，或将兵牌拖向目标")
+		else:_hint("把这艘舰的炮向兵牌拖到海图的岛上")
+		return
 	if _coastal_controls() and payload.has("context"):_coastal_context_click(payload);return
+	if payload.get("kind","") in ["vehicle","unit","vehicle_unload"]:
+		selected_body_id=int(payload.get("body_id",0))
+		var map:Control=ui.get_node("LandWindow/Map")
+		map.intel_selected="";map.queue_redraw()
+	if bool(payload.get("map_origin",false)) and payload.get("air_waypoint",false):
+		selected_unit=_payload_company(payload);selected_vehicle_id=0;selected_body_id=0
+		coastal_pending=payload.duplicate();coastal_pending["quick_company"]=true
+		_hint("点海面改变航点，点可通行陆地卸载");return
 	if bool(payload.get("map_origin",false)):
 		selected_unit=_payload_company(payload);selected_vehicle_id=int(payload.get("vehicle_id",0));context_action="";coastal_pending.clear();roster_signature="";update();_save_ui_deferred();return
 	if CarrierDesk.clicked(self,payload):return
@@ -561,33 +740,42 @@ func _card_clicked(payload:Dictionary)->void:
 		selected_vehicle_id=int(payload.get("vehicle_id",0))
 		var vehicle:Dictionary=VehicleControls.find(self,int(payload.get("vehicle_id",-1)))
 		roster_signature="";update();_save_ui_deferred()
-		_hint("载具独立存活，可继续拖动移动或攻击。" if not VehicleControls.orphan(self,selected_unit).is_empty() else "坦克与步枪手分别拖动，可以协同移动或攻击。" if int(vehicle.get("capacity",0))<=0 else "拖动载具卡独立移动或攻击；拖动身体卡到本连载具可以登载。");return
+		_hint("载具独立存活，可继续拖动移动或攻击。" if not VehicleControls.orphan(self,selected_unit).is_empty() else "兵牌指挥全连同行。直接拖动车辆会接管该车。" if int(vehicle.get("capacity",0))<=0 else "拖动载具卡独立移动或攻击；拖动身体卡到本连载具可以登载。");return
 	if str(payload.get("kind",""))=="unit":
 		selected_vehicle_id=0
 		var id:String=_payload_company(payload)
-		if _coastal_controls():selected_unit=id;coastal_pending.clear();context_action="";roster_signature="";update();_save_ui_deferred()
+		if _coastal_controls():
+			selected_unit=id;coastal_pending.clear();context_action="";roster_signature="";update();_save_ui_deferred()
+			if primary_map=="land" and str(_group().get("stage","")) in ["embarked","ground","transit"]:
+				coastal_pending=payload.duplicate()
+				coastal_pending["quick_company"]=true
+				_hint("点岸边登陆" if _group().stage=="embarked" else "点地面移动 · 点敌方目标攻击")
 		elif selected_unit==id:open_unit_menu(id)
 		else:selected_unit=id;context_action="";update();_hint("拖动这张部队卡下达指令 · 再点一次查看情境操作");_save_ui_deferred()
 	elif str(payload.get("kind",""))=="naval":open_naval_menu()
 	elif str(payload.get("kind",""))=="squadron":open_squadron_menu(str(payload.squadron_id))
 	elif payload.has("ship"):ship_id=int(payload.ship);app.sea.selected_ship=ship_id;update()
 func _drag_started(payload:Dictionary,point:Vector2)->void:
+	ui.get_node("LandWindow/Map").boxed_ids.clear()
+	selected_body_id=int(payload.get("body_id",0))
 	coastal_pending.clear()
-	selected_vehicle_id=int(payload.get("vehicle_id",0))
+	selected_vehicle_id=int(payload.get("vehicle_id",0)) if payload.get("kind","") in ["vehicle","vehicle_unload"] else 0
 	if payload.has("unit_id") and str(payload.get("kind","")) not in ["squadron","flight","wing","aviation_support"]:selected_unit=_payload_company(payload)
 	if naval_controller!=null and payload.has("ship"):
 		for ship in app.core.view.get("ships",[]):
 			if int(ship.id)==int(payload.ship):naval_controller.select("ship",ship);break
 	last_hover_msec=0;_drag_hover(payload,point)
 func _coastal_cancel_command(announce:bool=true)->void:
+	ui.get_node("LandWindow/Map").boxed_ids.clear()
 	coastal_pending.clear()
 	if drag_layer!=null and not drag_layer.payload.is_empty():drag_layer.cancel()
 	if is_instance_valid(coastal_commands):coastal_commands.refresh()
-	if announce:_hint("已取消 · 没有发出指令");_emit("command_cancelled",{"accepted":true})
+	if announce:_timed_hint("已取消指令",900);_emit("command_cancelled",{"accepted":true})
 func _coastal_context_click(payload:Dictionary)->void:
 	var context:String=str(payload.get("context",""));var vehicle:Dictionary=VehicleControls.find(self,int(payload.get("vehicle_id",0)))
 	coastal_pending.clear()
 	if context in ["select_body","select_vehicle"]:
+		selected_body_id=0
 		selected_vehicle_id=int(payload.get("vehicle_id",0)) if context=="select_vehicle" else 0
 		roster_signature="";update();_save_ui_deferred();return
 	if context=="more":
@@ -603,15 +791,17 @@ func _coastal_context_click(payload:Dictionary)->void:
 	coastal_pending=payload.duplicate();update();_hint(str(payload.get("name","操作"))+" · 点击地图确认，或拖动按钮到落点；可随时取消")
 func _coastal_immediate(payload:Dictionary,point:Vector2)->void:
 	var preview:Dictionary=_preview(payload,{"valid":true,"world":point,"hit":{}})
-	if not bool(preview.get("valid",false)):_error_hint(str(preview.get("reason","当前无法使用")));return
+	if not bool(preview.get("valid",false)):
+		_reject_command(str(preview.get("reason","当前无法使用")),Vector2.INF,true);return
 	var plan:Dictionary=VehicleControls.plan(self,payload,{"world":point,"hit":{}})
 	var command:Dictionary=plan.get("command",{})
 	if str(payload.get("kind",""))=="ability":command=_scope_command({"op":"littoral_ability","x":point.x,"y":point.y},_payload_company(payload))
 	if command.is_empty():return
 	var response:Dictionary=app.issue(command)
+	var event:String=str(plan.get("event","ability_ordered"))
 	if bool(response.get("ok",false)):
-		app.running=true;_hint(str(preview.get("reason","指令已接收")));_emit(str(plan.get("event","ability_ordered")),{"accepted":true,"command":command,"response":response})
-	else:_error_hint(str(response.get("error","指令未被接受")))
+		app.running=true;_receive_command(_order_receipt(command,event),point);_emit(event,{"accepted":true,"command":command,"response":response})
+	else:_reject_command(str(response.get("error","指令未被接受")))
 	update();_save_ui_deferred()
 func _coastal_hold()->void:
 	var vehicle:Dictionary=VehicleControls.find(self,selected_vehicle_id)
@@ -621,8 +811,8 @@ func _coastal_hold()->void:
 	else:_unit_order("hold");update()
 func _coastal_withdraw()->void:
 	var response:Dictionary=app.issue(_scope_command({"op":"littoral_order","action":"retreat"},selected_unit))
-	if bool(response.get("ok",false)):app.running=true;_hint("连队与独立载具开始真实撤收");_emit("withdraw_ordered",{"accepted":true,"company_id":selected_unit})
-	else:_error_hint(str(response.get("error","当前无法撤收")))
+	if bool(response.get("ok",false)):app.running=true;_receive_command("撤收指令已接收");_emit("withdraw_ordered",{"accepted":true,"company_id":selected_unit})
+	else:_reject_command(str(response.get("error","当前无法撤收")))
 	update();_save_ui_deferred()
 func _begin_map_pinch(first_pointer:int,first_point:Vector2,second_pointer:int,second_point:Vector2)->void:
 	var map=ui.get_node("LandWindow/Map")
@@ -643,8 +833,18 @@ func _drop_location(point:Vector2)->Dictionary:
 	# A hit on a public target always orders its actual observed position.
 	var observed:Dictionary=hit.get("row",{})
 	if observed.has("x") and observed.has("y"):world=Vector2(float(observed.x),float(observed.y))
+	elif primary_map=="land":
+		for row:Dictionary in map.land.get("town",{}).get("buildings",[]):
+			if not map.land.get("town",{}).get("enterable_residences",false):break
+			if Geometry2D.is_point_in_polygon(world,map._terrain_points(row.footprint)):
+				world=Vector2(row.x,row.y)
+				break
 	return {"valid":true,"world":world,"hit":hit,"map":map}
 func _island_contains(world:Vector2)->bool:
+	if primary_map=="land" and app.core.view.get("island_field_controls",false):
+		var map=ui.get_node("LandWindow/Map")
+		var coast:PackedVector2Array=map._terrain_points(map.land.get("polygon",[]))
+		if coast.size()>2:return Geometry2D.is_point_in_polygon(world,coast)
 	for island in app.core.view.get("islands",[]):
 		var raw:Variant=island.get("polygon",[]) if island is Dictionary else island
 		var polygon:PackedVector2Array=[]
@@ -660,10 +860,20 @@ func _ground_blocked(world:Vector2)->bool:
 			if point is Dictionary:polygon.append(Vector2(float(point.get("x",0)),float(point.get("y",0))))
 		if polygon.size()>2 and Geometry2D.is_point_in_polygon(world,polygon):return true
 	return false
+func _direct_move(payload:Dictionary,location:Dictionary)->bool:
+	if primary_map!="land" or not app.core.view.get("island_field_controls",false):return false
+	if payload.has("drag_ids"):return true
+	if payload.get("kind","")!="unit" or int(payload.get("body_id",0))==0 or payload.get("air_waypoint",false):return false
+	var hit:Dictionary=location.get("hit",{})
+	var target:Dictionary=hit.get("row",{})
+	return hit.is_empty() or (hit.get("kind","")=="entities" and target.get("side","")=="allies" and not target.has("vehicle_kind"))
+
 func _preview(payload:Dictionary,location:Dictionary)->Dictionary:
 	if not bool(location.get("valid",false)):return {"valid":false,"reason":str(location.reason)}
 	if _coastal_controls() and str(payload.get("context",""))=="more":return {"valid":false,"reason":"点按更多，选择待命或撤收"}
 	var world:Vector2=location.world;var kind:String=str(payload.get("kind",""))
+	if _direct_move(payload,location):
+		return {"valid":_island_contains(world),"reason":"松手移动选中成员" if _island_contains(world) else "请选择岛上落点"}
 	var vehicle_preview:Dictionary=VehicleControls.preview(self,payload,location)
 	if not vehicle_preview.is_empty():return vehicle_preview
 	if kind=="aviation_support":
@@ -687,8 +897,9 @@ func _preview(payload:Dictionary,location:Dictionary)->Dictionary:
 		for row in app.core.view.littoral.get("groups",[]):
 			if str(row.id)==_payload_company(payload):group=row;break
 		var stage:String=str(group.get("stage",""))
-		if stage=="embarked":
-			if not _island_contains(world):return {"valid":false,"reason":"将部队拖到岛上；载舰会驶近合法滩头"}
+		var flying:bool=app.core.view.get("island_field_controls",false) and str(group.get("transport_kind","")) in ["attack_helicopter","transport_helicopter"]
+		if stage=="embarked" or (stage=="transit" and flying):
+			if not flying and not _island_contains(world):return {"valid":false,"reason":"将部队拖到岛上；载舰会驶近合法滩头"}
 			if str(app.core.view.get("littoral",{}).get("version","")) in DRAG_VERSIONS:
 				var response:Dictionary=app.core.request(_scope_command({"op":"littoral_preview","kind":"deploy","x":world.x,"y":world.y,"insertion":"landing"},_payload_company(payload)))
 				var value:Dictionary=response.get("data",{});return value if response.get("ok",false) else {"valid":false,"reason":str(response.get("error","无法选择滩头"))}
@@ -700,6 +911,7 @@ func _preview(payload:Dictionary,location:Dictionary)->Dictionary:
 		return {"valid":true,"reason":"松手攻击这个位置的敌人" if str(payload.get("unit_action",""))=="attack" else "松手移动到这里" if str(payload.get("unit_action",""))=="move" else _order_description(location.get("hit",{}))}
 	if kind in ["ship","naval"]:
 		if not _island_contains(world):
+			if payload.get("gun_only",false):return {"valid":false,"reason":"把炮向或支援兵牌拖到岛上"}
 			if kind=="ship" and str(app.core.view.get("littoral",{}).get("version","")) in ["cas-littoral-v3","cas-littoral-v4","cas-littoral-coastal-v1"]:
 				var movement:Dictionary=app.core.request({"op":"littoral_preview","kind":"ship_move","ship":int(payload.ship),"x":world.x,"y":world.y})
 				var route:Dictionary=movement.get("data",{})
@@ -707,6 +919,16 @@ func _preview(payload:Dictionary,location:Dictionary)->Dictionary:
 				if bool(route.get("valid",false)):route["reason"]="松手沿实际水路驶近 · 进入交战距离"
 				return route
 			return {"valid":false,"reason":"将舰艇或舰炮卡拖到岛上落点"}
+		if _coastal_controls():
+			var ship_id_for_aim:=int(payload.ship)
+			var station:=_naval_support(ship_id_for_aim)
+			if not station.get("alive",false) or int(station.get("ammo",0))<=0:return {"valid":false,"reason":"此舰已失去炮援能力或弹药用尽"}
+			for hull:Dictionary in app.core.view.ships:
+				if int(hull.id)!=ship_id_for_aim:continue
+				if not _has_naval_gun(hull):return {"valid":false,"reason":"没有可用炮位"}
+				if Vector2(hull.x,hull.y).distance_to(world)>float(station.range):return {"valid":false,"reason":"超出这艘舰的炮程，请在海图驶近"}
+				return {"valid":true,"reason":"指定炮向，切至陆图选择打击点" if kind=="ship" else "排定此舰齐射"}
+			return {"valid":false,"reason":"舰船已离场"}
 		if str(app.core.view.get("littoral",{}).get("version","")) in DRAG_VERSIONS:
 			var response:Dictionary=app.core.request({"op":"littoral_preview","kind":"aim_land","ship":int(payload.ship),"x":world.x,"y":world.y})
 			if not response.get("ok",false):return {"valid":false,"reason":str(response.get("error","当前无法支援"))}
@@ -757,33 +979,53 @@ func _drag_hover(payload:Dictionary,point:Vector2)->void:
 	if bool(payload.get("map_origin",false)) and primary_map=="land" and drag_layer.pointer>=0:
 		var map=ui.get_node("LandWindow/Map")
 		if map.actor_pointer_armed:map.camera_touch_points[drag_layer.pointer]=map.get_global_transform().affine_inverse()*point
+	# Hide a stale reticle immediately when leaving the active map. Native
+	# target previews remain throttled while the pointer is inside the map.
+	var map:Control=ui.get_node("SeaWindow/Map" if primary_map=="sea" else "LandWindow/Map")
+	var in_mini:bool=ui.get_node("MiniMap").get_global_rect().has_point(point)
+	if in_mini or not map.get_global_rect().has_point(point):
+		_hide_drag_target()
+		last_hover_msec=0
+		hover_preview=_drop_location(point)
+		_hint(str(hover_preview.reason))
+		return
 	var now:int=Time.get_ticks_msec()
 	if now-last_hover_msec<90:return
 	last_hover_msec=now;var location:Dictionary=_drop_location(point);hover_preview=_preview(payload,location)
 	_hint(str(hover_preview.get("reason","松手确认")))
-	if not bool(location.get("valid",false)):return
 	var world:Vector2=location.world;app.sea.show_drag_target=primary_map=="sea";app.sea.drag_point=world;app.sea.drag_preview=hover_preview;app.sea.queue_redraw()
 	var land=ui.get_node("LandWindow/Map");land.show_drag_target=primary_map=="land";land.drag_point=world;land.drag_valid=bool(hover_preview.get("valid",false));land.queue_redraw()
+func _hide_drag_target()->void:
+	if app.sea.show_drag_target:
+		app.sea.show_drag_target=false;app.sea.queue_redraw()
+	var map=ui.get_node("LandWindow/Map")
+	if map.show_drag_target:
+		map.show_drag_target=false;map.queue_redraw()
 func _clear_drag()->void:
-	app.sea.show_drag_target=false;app.sea.queue_redraw()
 	if is_instance_valid(ui):
+		_hide_drag_target()
 		var map=ui.get_node("LandWindow/Map")
 		if map.actor_pointer_armed:map.camera_touch_points.clear()
-		map.show_drag_target=false;map.actor_pointer_armed=false;map.camera_pointer_down=false;map.queue_redraw()
+		map.actor_pointer_armed=false;map.camera_pointer_down=false
 	if is_instance_valid(coastal_commands):coastal_commands.refresh()
 	_restore_idle_hint()
 func _drag_drop(payload:Dictionary,point:Vector2)->void:
 	var location:Dictionary=_drop_location(point);var preview:Dictionary=_preview(payload,location)
 	if not bool(preview.get("valid",false)):
-		_error_hint(str(preview.get("reason","无法在这里下达指令")));_emit("drag_rejected",{"accepted":false,"reason":str(preview.get("reason",""))});return
+		var reason:String=str(preview.get("reason","无法在这里下达指令"))
+		_reject_command(reason,location.get("world",Vector2.INF),true);_emit("drag_rejected",{"accepted":false,"reason":reason});return
 	var world:Vector2=location.world;var kind:String=str(payload.get("kind",""));var command:Dictionary={};var event:String=""
-	var vehicle_plan:Dictionary=VehicleControls.plan(self,payload,location)
-	if not vehicle_plan.is_empty():command=vehicle_plan.command;event=str(vehicle_plan.event)
+	var direct:=_direct_move(payload,location)
+	var vehicle_plan:Dictionary={} if direct else VehicleControls.plan(self,payload,location)
+	if direct:
+		command={"op":"littoral_selection_order","ids":payload.get("drag_ids",[payload.get("body_id",0)]),"x":world.x,"y":world.y}
+		event="unit_ordered"
+	elif not vehicle_plan.is_empty():command=vehicle_plan.command;event=str(vehicle_plan.event)
 	elif kind=="squadron":command=_air_order(payload,location,false);event="squadron_ordered"
 	elif kind in ["flight","wing","aviation_support"]:command=CarrierDesk.request(self,payload,location,false);event="carrier_flight_ordered"
 	elif kind=="unit":
 		selected_unit=_payload_company(payload);var group:Dictionary=_group()
-		if str(group.get("stage",""))=="embarked":command={"op":"littoral_deploy","unit_id":selected_unit,"x":world.x,"y":world.y,"insertion":"landing","queue":true};event="deploy_queued"
+		if str(group.get("stage","")) in ["embarked","transit"]:command={"op":"littoral_deploy","unit_id":selected_unit,"x":world.x,"y":world.y,"insertion":"landing","queue":true};event="deploy_queued"
 		else:
 			var hit:Dictionary=location.get("hit",{});var action:String=str(payload.get("unit_action",""))
 			if action.is_empty():
@@ -805,7 +1047,7 @@ func _drag_drop(payload:Dictionary,point:Vector2)->void:
 		ship_id=int(payload.ship);app.sea.selected_ship=ship_id
 		if naval_controller!=null:naval_controller.ship_id=ship_id
 		var aimed:Dictionary=app.issue({"op":"littoral_ship_order","ship":ship_id,"action":"aim_land","x":world.x,"y":world.y})
-		if not aimed.get("ok",false):_hint(str(aimed.get("error","无法调整炮向")));return
+		if not aimed.get("ok",false):_reject_command(str(aimed.get("error","无法调整炮向")),world);return
 		command={"op":"littoral_support","kind":"naval","ship":ship_id,"x":world.x,"y":world.y,"queue":true};event="naval_support_queued"
 	elif kind=="air":command={"op":"littoral_support","kind":"helicopter","unit_id":str(payload.unit_id),"x":world.x,"y":world.y};event="air_support_fired"
 	elif kind=="withdraw":command={"op":"littoral_order","unit_id":str(payload.unit_id),"action":"retreat"};event="withdraw_ordered"
@@ -821,18 +1063,26 @@ func _drag_drop(payload:Dictionary,point:Vector2)->void:
 				if float(ship.get("hp",0))<=0:continue
 				var at:Vector2=target+Vector2((index%3-1)*180,(index/3)*180);index+=1
 				var response:Dictionary=app.issue({"op":"littoral_ship_order","ship":int(ship.id),"action":"move","x":at.x,"y":at.y,"speed":25})
-				if not response.get("ok",false):_hint(str(response.get("error","这艘载舰暂时无法返航")));return
+				if not response.get("ok",false):_error_hint(str(response.get("error","这艘载舰暂时无法返航")));return
 				ordered.append(int(ship.id))
-			app.running=true;_hint("全队正在真实驶往返航圈 · 抵达后拖卡撤离");_emit("return_ordered",{"accepted":true,"ships":ordered,"world":{"x":target.x,"y":target.y},"unit_id":selected_unit});_save_ui_deferred();return
+			app.running=true;_receive_command("全队正在驶往返航圈 · 抵达后拖卡撤离",target);_emit("return_ordered",{"accepted":true,"ships":ordered,"world":{"x":target.x,"y":target.y},"unit_id":selected_unit});_save_ui_deferred();return
 	if command.is_empty():return
-	if kind in ["unit","air","withdraw","ability"]:command=_scope_command(command,_payload_company(payload))
+	if not direct and kind in ["unit","air","withdraw","ability"]:command=_scope_command(command,_payload_company(payload))
 	var response:Dictionary=app.issue(command)
 	if response.get("ok",false):
 		if _coastal_controls():coastal_pending.clear()
-		app.running=true;_hint(str(preview.get("reason","指令已接收")));_emit(event,{"accepted":true,"op":command.op,"action":str(command.get("action","")),"unit_id":str(payload.get("unit_id","")),"company_id":str(payload.get("company_id","")),"ship":int(command.get("ship",0)),"target_id":command.get("target",0),"world":{"x":world.x,"y":world.y},"response":response,"command":command})
+		app.running=true
+		var receipt_text:String=_order_receipt(command,event)
+		var focus_land:bool=_coastal_controls() and event=="naval_aimed"
+		if focus_land:
+			receipt_text+=" · 点下方对应战舰的舰炮支援卡，再点落点"
+		_receive_command(receipt_text,world)
+		_emit(event,{"accepted":true,"op":command.op,"action":str(command.get("action","")),"unit_id":str(payload.get("unit_id","")),"company_id":str(payload.get("company_id","")),"ship":int(command.get("ship",0)),"target_id":command.get("target",0),"world":{"x":world.x,"y":world.y},"response":response,"command":command})
+		if focus_land:
+			set_primary_map("land");_command_marker(world,true)
 		if has_meta("carrier_training"):get_meta("carrier_training").accepted(command)
 		if app.core.view.get("result")!=null:app.finish_battle()
-	else:_error_hint(str(response.get("error","指令未被接受")));_emit("drag_rejected",{"accepted":false,"reason":str(response.get("error",""))})
+	else:_reject_command(str(response.get("error","指令未被接受")),world);_emit("drag_rejected",{"accepted":false,"reason":str(response.get("error",""))})
 func _air_order(payload:Dictionary,location:Dictionary,preview:bool)->Dictionary:
 	var world:Vector2=location.get("world",Vector2.ZERO);var hit:Dictionary=location.get("hit",{})
 	if CarrierDesk.active(self) and str(hit.get("kind",""))=="aircraft" and str(hit.get("row",{}).get("side",""))=="allies":hit={}
@@ -944,7 +1194,8 @@ func move(point:Vector2)->void:
 	if replay_mode:return
 	_cancel_naval_support()
 	var response:Dictionary=app.issue({"op":"route","fleet":1,"mode":"follow","speed":25,"points":[{"x":point.x,"y":point.y}]})
-	if response.get("ok",false):app.running=true
+	if response.get("ok",false):app.running=true;_receive_command("航向已接收",point)
+	else:_reject_command(str(response.get("error","无法驶往此处")),point)
 
 func select(kind:String,object:Dictionary)->void:
 	if naval_controller!=null:
@@ -977,26 +1228,48 @@ func _toggle_autonomy()->void:
 
 func _unit_order(action:String,point:Vector2=Vector2.ZERO,target:Variant=0)->void:
 	if selected_unit.is_empty() or replay_mode:return
+	var marker:Vector2=point if action in ["move","attack","defend","search","repair"] else Vector2.INF
 	var vehicle:Dictionary=VehicleControls.find(self,selected_vehicle_id) if selected_vehicle_id>0 else VehicleControls.orphan(self,selected_unit)
 	if not vehicle.is_empty() and float(vehicle.get("hp",0))<=0:vehicle={};selected_vehicle_id=0
 	if not vehicle.is_empty() and action in ["move","attack","hold","retreat"]:
 		var vehicle_command:Dictionary={"op":"littoral_vehicle_order","vehicle_id":int(vehicle.id),"action":action,"x":point.x,"y":point.y}
 		var vehicle_response:Dictionary=app.issue(vehicle_command)
-		if vehicle_response.get("ok",false):app.running=true
+		if vehicle_response.get("ok",false):app.running=true;_receive_command(_order_receipt(vehicle_command,""),marker)
+		else:_reject_command(str(vehicle_response.get("error","指令未被接受")),marker)
 		return
 	var command:Dictionary={"op":"littoral_order","unit_id":selected_unit,"action":action}
 	if action in ["move","attack","defend"]:command["x"]=point.x;command["y"]=point.y
 	if target!=0:command["target"]=target
 	var response:Dictionary=app.issue(_scope_command(command,selected_unit))
-	if response.get("ok",false):app.running=true
+	if response.get("ok",false):app.running=true;_receive_command(_order_receipt(command,""),marker)
+	else:_reject_command(str(response.get("error","指令未被接受")),marker)
+
+func _open_facility_gallery()->void:
+	if primary_map!="land" or not _coastal_controls():return
+	if not is_instance_valid(facility_gallery):
+		facility_gallery=preload("res://scripts/island_facility_gallery.gd").new()
+		ui.add_child(facility_gallery)
+	facility_gallery.show_island(app.core.view.get("littoral",{}).get("land",{}))
 
 func _land_click(point:Vector2,target:Variant,kind:String)->void:
 	if replay_mode:return
+	var selection_map=ui.get_node("LandWindow/Map")
+	if selection_map.field_selection and not selection_map.boxed_ids.is_empty():
+		var reply:Dictionary=app.issue({"op":"littoral_selection_order","ids":selection_map.boxed_ids,"x":point.x,"y":point.y})
+		if reply.get("ok",false):
+			app.running=true;_receive_command("框选队伍已接收移动指令",point)
+		else:_reject_command(str(reply.get("error","无法抵达此处")),point)
+		return
 	if _coastal_controls() and not coastal_pending.is_empty():
 		var map=ui.get_node("LandWindow/Map");_drag_drop(coastal_pending.duplicate(),map.get_global_transform()*map.project(point));update();return
+	var intel_map:Control=ui.get_node("LandWindow/Map")
+	if intel_map.inspect_garrison and support_mode.is_empty():
+		var inspected:String=preload("res://scripts/island_defense_intel.gd").pick(intel_map,intel_map.project(point))
+		intel_map.intel_selected=inspected;intel_map.queue_redraw()
+		if not inspected.is_empty():_hint("显示所选驻防目标射程 · 发出攻击请先点我方兵牌");return
 	if kind=="entities" and str(app.core.view.get("littoral",{}).get("version","")) in ["cas-littoral-v3","cas-littoral-v4","cas-littoral-coastal-v1"]:
 		for body in app.core.view.littoral.land.get("entities",[]):
-			if int(body.id)==int(target) and str(body.get("side","axis"))=="allies":selected_unit=_row_company(body);selected_vehicle_id=int(body.id) if body.has("vehicle_kind") else 0;roster_signature="";context_action="";update();_save_ui_deferred();return
+			if int(body.id)==int(target) and str(body.get("side","axis"))=="allies":selected_unit=_row_company(body);selected_vehicle_id=int(body.id) if body.has("vehicle_kind") else 0;selected_body_id=0 if selected_vehicle_id else int(body.id);roster_signature="";context_action="";update();_save_ui_deferred();return
 	if not support_mode.is_empty():
 		if support_mode=="naval":_queue_naval(point);return
 		var command:Dictionary={"op":"littoral_support","kind":support_mode,"x":point.x,"y":point.y}
@@ -1004,7 +1277,8 @@ func _land_click(point:Vector2,target:Variant,kind:String)->void:
 			var ships:Array=app.core.view.get("ships",[]);command["ship"]=app.sea.selected_ship if app.sea.selected_ship!=0 else int(ships[0].id) if not ships.is_empty() else 0
 		else:command=_scope_command(command,selected_unit)
 		var response:Dictionary=app.issue(command)
-		if response.get("ok",false):app.running=true;support_mode="";_hint("支援已接令 · 弹药与射程按真实战况核验")
+		if response.get("ok",false):app.running=true;support_mode="";_receive_command("支援指令已接收",point)
+		else:_reject_command(str(response.get("error","支援指令未被接受")),point)
 		return
 	var action:String=order_action
 	if kind=="ruins" and target!=0:action="search"
@@ -1047,7 +1321,8 @@ func _queue_naval(point:Vector2)->void:
 	var aligned:Dictionary=app.issue({"op":"littoral_ship_order","ship":id,"action":"face","heading":target_heading})
 	if not aligned.get("ok",false):return
 	var queued:Dictionary=app.issue({"op":"littoral_support","kind":"naval","ship":id,"x":point.x,"y":point.y,"queue":true})
-	if queued.get("ok",false):support_mode="";app.running=true;_hint("炮援已排定 · 正在真实转向与装填，可取消")
+	if queued.get("ok",false):support_mode="";app.running=true;_receive_command("炮援已排定 · 等待转向和装填，可取消",point)
+	else:_reject_command(str(queued.get("error","无法安排炮援")),point)
 
 func cancel_draft(_announce:bool=true)->void:
 	if naval_controller!=null:naval_controller.cancel_draft();return

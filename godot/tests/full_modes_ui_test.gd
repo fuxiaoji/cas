@@ -46,7 +46,7 @@ func _run() -> void:
 	app.economy.config.gacha.weights={"ur":100,"elite":0,"rare":0,"common":0}
 	app.economy.config.gacha.featured_ur_share=1.0
 	var tickets:=int(app.economy.wallet().up_tickets)
-	await click("征募十次　◇ 10")
+	await click("征募十次  ×10")
 	check(int(app.economy.wallet().up_tickets)==tickets-10 and app.economy.state.pending_recruit.draws.size()==10,"UP UI commits ten before animation")
 	await shot("recruit-signal")
 	await click("跳过演出")
@@ -57,7 +57,7 @@ func _run() -> void:
 	check(app.economy.state.pending_recruit.is_empty(),"confirm marks animation viewed")
 	var sequence:=int(app.economy.state.draw_sequence)
 	app.show_page("recruit")
-	await click("上次到港")
+	await click("回看")
 	await create_timer(0.3).timeout
 	await shot("recruit-missouri-face")
 	check(int(app.economy.state.draw_sequence)==sequence and int(app.economy.wallet().up_tickets)==tickets-10,"face replay neither rerolls nor charges")
@@ -74,8 +74,8 @@ func _run() -> void:
 	check(app.screen=="battle" and str(app.run.get("mode",""))=="exercise","exercise entry starts real borrowed mode")
 	check(int(app.economy.wallet().ammo_stock)==ammo,"exercise UI does not consume personal ammo")
 	app.save_leave()
-	await process_frame
-	check(app.screen=="harbor" and not app.economy.state.active_run.is_empty(),"save leave preserves borrowed mode")
+	await app.wait_for_page("academy")
+	check(app.screen=="academy" and not app.economy.state.active_run.is_empty(),"save leave preserves borrowed mode")
 	app.resume_run()
 	await process_frame
 	check(app.screen=="battle" and str(app.run.mode)=="exercise","borrowed mode resumes exact active snapshot")

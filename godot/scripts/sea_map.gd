@@ -29,6 +29,7 @@ var sea_background: ColorRect
 var sea_material: ShaderMaterial
 var stylized_environment := true
 var cinematic := false
+var show_minimap := true
 var weather_paused := false
 var grid_visible := false
 var environment_layer: Control
@@ -297,7 +298,7 @@ func _draw() -> void:
 			draw_circle(project(p), 5, Color("f1d38c"))
 		if route.size() > 1:
 			draw_polyline(route, Color("f1d38c"), 2, true)
-	if not cinematic:
+	if not cinematic and show_minimap:
 		_draw_minimap()
 
 func _draw_additional_terrain()->void:

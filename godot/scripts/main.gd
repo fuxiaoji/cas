@@ -74,6 +74,8 @@ var fleets
 var arena
 var home
 var page_motion:=true
+var scene_quality:String=preload("res://scripts/world3d/scene_visual_profile.gd").requested()
+var home_lighting:String=preload("res://scripts/world3d/scene_visual_profile.gd").requested_lighting()
 var battle_motion_strength:float=.75
 var page_transition
 var navigation=NavigationHistory.new()
@@ -214,9 +216,20 @@ func _fluid_battle()->bool:
 	return str(core.view.get("tide",{}).get("version",""))=="cas-event-tide-v2" or str(core.view.get("littoral",{}).get("version","")) in ["cas-littoral-v1","cas-littoral-v2","cas-littoral-v3","cas-littoral-v4","cas-littoral-coastal-v1"]
 
 func _process(delta: float) -> void:
-	if screen != "battle" or not running:
-		return
+	if screen!="battle":return
+	if core.step_thread!=null and not core.step_thread.is_alive():
+		var completed:Dictionary=core.collect_exercise_step()
+		if not completed.get("ok",false):
+			running=false
+			notify(completed)
+			return
+		update_battle()
+		if core.view.get("result")!=null:
+			finish_battle()
+			return
+	if not running:return
 	elapsed += delta * speed
+	if core.step_thread!=null:return
 	var fluid_tide:bool=_fluid_battle()
 	var interval:float=0.1 if fluid_tide else 1.0
 	if elapsed < interval:
@@ -243,6 +256,8 @@ func _process(delta: float) -> void:
 		return
 	var step_command:Dictionary={"op":"step","seconds":ticks}
 	if fluid_tide:step_command["seconds"]=snappedf(ticks*interval,0.1)
+	if has_meta("isolated_display_preferences") and core.rts_runtime and core.begin_exercise_step(float(step_command.seconds)):
+		return
 	var response: Dictionary = core.request(step_command)
 	if not response.get("ok", false):
 		running = false
@@ -446,7 +461,9 @@ func _render_page(next: String,managed:bool=false) -> void:
 		DisplayServer.window_set_mode(previous_story_window_mode)
 		fullscreen_story = false
 	screen = next
-	if audio!=null and audio.has_method("set_dialogue_active"):audio.set_dialogue_active(false)
+	if audio!=null and audio.has_method("set_dialogue_active"):
+		audio.set_dialogue_active(false)
+		audio.set_port_ambience("")
 	first_button = null
 	toast_label = null
 	if is_instance_valid(page):
@@ -469,6 +486,19 @@ func _render_page(next: String,managed:bool=false) -> void:
 		return
 	if next=="canon_catalog":
 		load("res://scripts/canon_story_catalog.gd").render(self)
+		return
+	if next == "capital_frontline":
+		var trial = load("res://scenes/demos/capital_frontline_trial.tscn").instantiate()
+		trial.closed.connect(go_back)
+		page.add_child(trial)
+		return
+	if next=="first_five_port":
+		var port=load("res://scripts/first_five_port_view.gd").new()
+		port.name="FirstFivePort"
+		page.add_child(port);port.bind(self)
+		if audio!=null:
+			audio.set_paused(false)
+			audio.set_scene("home")
 		return
 	if next in ["story","chapter","tide_story","home_story","canon_story"]:
 		if audio != null:
@@ -594,6 +624,10 @@ func _render_page(next: String,managed:bool=false) -> void:
 
 func harbor() -> void:
 	PortPresentation.render_harbor(self)
+	var port_entry:=button(page,"港务中心",665,25,156,54,func():show_page("first_five_port"))
+	port_entry.name="FirstFivePortEntry"
+	port_entry.tooltip_text="安排返航灯岛生产、工程、维修与运输"
+	port_entry.z_index=4
 
 func _compact_amount(value:int)->String:
 	if value>=100000000:return "%.2f亿"%(value/100000000.0)
@@ -850,20 +884,18 @@ func launch(basic: bool, mission: Dictionary={}) -> void:
 	var prepared:Dictionary=economy.preview_sortie(seed_value,basic,mission)
 	if not prepared.get("ok",false): notify(prepared);return
 	# The native generator validates the exact frozen loadout before any currency is spent.
-	var generated:Dictionary=core.request({"op":"new_salvage","seed":seed_value,"start":economy.native_start(prepared)})
+	var initial_start:Dictionary=economy.native_start(prepared)
+	var generated:Dictionary=core.request({"op":"new_salvage","seed":seed_value,"start":initial_start})
 	if not generated.get("ok",false): notify(generated);return
-	var previous:Dictionary=economy.state.duplicate(true)
-	var response:Dictionary=economy.begin_sortie(seed_value,basic,mission)
-	if not response.get("ok",false): notify(response);return
-	var committed:Dictionary=core.request({"op":"new_salvage","seed":seed_value,"start":economy.native_start(response)})
-	if not committed.get("ok",false):
-		economy.state=previous;economy._sync_formation();economy.save_state();notify(committed);return
-	run=response
-	campaign_mode=false
 	if not core.view.get("salvage",{}).get("expedition",{}).is_empty():
 		var pilot:Dictionary=core.request(ExtractionPilot.command(true))
 		if not pilot.get("ok",false):notify(pilot)
-	checkpoint()
+	var opening:Dictionary=core.request({"op":"save","serialized":true})
+	if not opening.get("ok",false): notify(opening);return
+	var response:Dictionary=economy.begin_sortie(seed_value,basic,mission,str(opening.get("serialized","")),initial_start)
+	if not response.get("ok",false): notify(response);return
+	run=response
+	campaign_mode=false
 	await enter_battle()
 	if screen!="battle":return
 	if bool(core.view.get("salvage",{}).get("expedition",{}).get("autopilot",{}).get("enabled",false)):
@@ -912,6 +944,7 @@ func resume_run() -> void:
 	await enter_battle()
 	if screen!="battle":return
 	if not pilot_resume.get("ok",false):notify(pilot_resume)
+	elif response.get("restored_departure",false):notify(response)
 	elif pilot_resume.get("changed",false):
 		checkpoint()
 		notify(pilot_resume)
@@ -1154,7 +1187,7 @@ func finish_battle() -> void:
 	elif mode=="littoral":
 		var snapshot:Dictionary=core.request({"op":"save","serialized":true})
 		if not snapshot.get("ok",false):notify(snapshot);return
-		var settled:Dictionary=home.settle(core.view,str(snapshot.serialized))
+		var settled:Dictionary=home.settle(core.view,str(snapshot.serialized),false,str(run.get("run_id","")))
 		if not settled.get("ok",false):notify(settled);checkpoint();return
 		last_receipt=settled.receipt.duplicate(true);run={}
 	elif mode=="tide_event":
@@ -1184,6 +1217,7 @@ func finish_battle() -> void:
 	elif campaign_mode:
 		last_receipt = {"success": core.view.get("result", {}).get("winner", "") == "allies", "campaign": true, "loot": {}}
 	else:
+		if run.is_empty() or core.view.get("result")==null: return
 		var salvage: Dictionary = core.view.get("salvage", {})
 		var receipt := {"run_id": str(run.get("run_id", "")), "success": bool(salvage.get("extracted", false)), "loot": salvage.get("loot", {}), "ships": salvage.get("ships", [])}
 		if str(run.get("content",""))=="salvage-v4":
@@ -1195,7 +1229,6 @@ func finish_battle() -> void:
 			checkpoint()
 			return
 		last_receipt = response.get("receipt", receipt).duplicate(true)
-		if receipt.has("cargo_items"):last_receipt["cargo_items"]=receipt.cargo_items.duplicate(true)
 		run = {}
 	show_page("result")
 	if audio != null:
@@ -1284,11 +1317,19 @@ func settings_screen() -> void:
 			slider.value_changed.connect(func(value: float):
 				values[index] = value
 				audio.configure(values[0], values[1], values[2], true, true))
-	label(page, "联合作战筹备中", 1100, 485, 390, 55, 24, MUTED)
+	var visual_profile=preload("res://scripts/world3d/scene_visual_profile.gd")
+	var quality_button:=button(page,"3D画质："+str(visual_profile.LABELS.get(scene_quality,"自动")),1100,485,390,55,func():
+		scene_quality=visual_profile.next_mode(scene_quality);persist_settings();show_page("settings"))
+	quality_button.name="SceneQuality"
+	quality_button.tooltip_text="自动适配设备；省电降低3D内部画面分辨率，保留UI清晰度。进入新场景后生效。"
+	var lighting_button:=button(page,"家园光照："+str(visual_profile.LIGHTING_LABELS.get(home_lighting,"随时段")),1100,550,390,55,func():
+		home_lighting=visual_profile.next_lighting(home_lighting);persist_settings();show_page("settings"))
+	lighting_button.name="HomeLighting"
+	lighting_button.tooltip_text="原创家园的氛围选择，下一次进入家园生效。"
 	button(page,"转场动效：开" if page_motion else "转场动效：关",1100,405,390,53,func():page_motion=not page_motion;set_meta("reduced_motion",not page_motion);persist_settings();show_page("settings"))
 	label(page,"战斗震动",100,405,250,50,25)
 	add_combat_motion_slider(page,375,420,650)
-	button(page, "返回上一层", 1120, 592, 350, 65, func(): go_back())
+	button(page, "返回上一层", 1120, 630, 350, 65, func(): go_back())
 
 func add_combat_motion_slider(parent:Control,x:float,y:float,width:float)->HSlider:
 	var slider:=HSlider.new();slider.name="CombatMotionStrength"
@@ -1301,10 +1342,13 @@ func add_combat_motion_slider(parent:Control,x:float,y:float,width:float)->HSlid
 	return slider
 
 func persist_settings() -> void:
+	if bool(get_meta("isolated_display_preferences",false)):return
 	var config := ConfigFile.new()
 	config.set_value("display", "chibis", ship_mode)
 	config.set_value("display","page_motion",page_motion)
 	config.set_value("display","battle_motion_strength",battle_motion_strength)
+	config.set_value("display","scene_quality",scene_quality)
+	config.set_value("display","home_lighting",home_lighting)
 	config.save("user://settings.cfg")
 
 func open_modal(title: String, back_action:Callable=Callable()) -> Control:

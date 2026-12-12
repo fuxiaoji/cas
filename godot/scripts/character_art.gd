@@ -41,10 +41,10 @@ static func resolve(cards:Dictionary, ship:Dictionary, allow_representative:=tru
 	return {"card":{},"identity":"","representative":false,"mapping":"unmapped"}
 
 static func projection(card:Dictionary) -> Dictionary:
-	for field in ["chibi_generated","chibi","chibi_reference","portrait"]:
+	for field in ["chibi_generated","chibi","portrait"]:
 		var path:=str(card.get(field,""))
-		if not path.is_empty() and ResourceLoader.exists(path):
-			return {"path":path,"kind":"portrait_miniature" if field=="portrait" else "reference_sd" if field=="chibi_reference" or path.contains("/chibis/") else "generated_chibi"}
+		if not path.is_empty() and not path.begins_with("res://assets/characters/chibis/") and ResourceLoader.exists(path):
+			return {"path":path,"kind":"portrait_miniature" if field=="portrait" else "generated_chibi"}
 	return {"path":"","kind":"none"}
 
 static func texture(path:String) -> Texture2D:

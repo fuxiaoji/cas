@@ -32,12 +32,14 @@ func refresh()->void:
 	var selected:bool=usable and controller.selected_vehicle_id==int(vehicle.id)
 	var ability:Dictionary=controller._coastal_ability() if group.get("ability") is Dictionary and not orphan else {}
 	var mode:String=str(controller.coastal_pending.get("name",""))
-	var actor_name:String=str(Vehicles.NAMES.get(str(vehicle.get("vehicle_kind","")),"载具")) if selected else "步兵"
+	var actor_name:String=str(Vehicles.NAMES.get(str(vehicle.get("vehicle_kind","")),"载具")) if selected else "全连协同" if usable and controller.app.core.view.get("island_controls","")=="island-rts-v1" else "步兵"
 	var equipment:String=""
 	if selected:
 		var ready:float=float(vehicle.get("reloading_in",0))
 		equipment=" · 换弹 %.1f秒"%ready if ready>0 else " · 待发 %.1f秒"%float(vehicle.get("ready_in",0)) if float(vehicle.get("ready_in",0))>0 else " · 弹药 %d"%int(vehicle.get("ammo",0))
 		equipment+=" · 射程 %.0f米"%float(vehicle.get("range",0))
+		if vehicle.has("secondary_ammo"):equipment+=" · 重机枪 %d"%int(vehicle.secondary_ammo)
+		if vehicle.has("rocket_ammo"):equipment+=" · 火箭 %d"%int(vehicle.rocket_ammo)
 		var state:String=str(vehicle.get("fire_status",""))
 		if state in ["not_deployed","no_ammo","no_target_or_los"]:equipment+=" · "+str({"not_deployed":"尚在投送","no_ammo":"弹药耗尽","no_target_or_los":"自动警戒"}[state])
 	heading.text=str(group.get("company_name",group.get("name","所选连队")))+" · "+actor_name+equipment+(" · "+mode+"：点击地图 / 拖动" if not mode.is_empty() else "")
@@ -48,7 +50,7 @@ func refresh()->void:
 		body_texture=controller._portrait(controller._identity(controller.selected_unit),controller._tactical_card(controller._identity(controller.selected_unit)))
 		vehicle_texture=Vehicles.icon(vehicle) if usable else null
 		for child in chips.get_children():chips.remove_child(child);child.queue_free()
-		if usable and not orphan:_chip("body","步兵","点选 / 拖动",{"context":"select_body","kind":"unit"})
+		if usable and not orphan:_chip("body","全连" if controller.app.core.view.get("island_controls","")=="island-rts-v1" else "步兵","点选 / 拖动",{"context":"select_body","kind":"unit"})
 		if usable:_chip("vehicle",actor_name if selected else str(Vehicles.NAMES.get(str(vehicle.get("vehicle_kind","")),"载具")),"点选 / 拖动",{"context":"select_vehicle","kind":"vehicle"})
 		if str(group.get("stage",""))=="ground" or usable:
 			_chip("move","移动","拖向目的地",{"context":"target","vehicle_action":"move","unit_action":"move"})

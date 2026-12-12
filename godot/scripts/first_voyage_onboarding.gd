@@ -6,7 +6,7 @@ const KEY:String="first_voyage_canon"
 const Story=preload("res://scripts/canon_story_service.gd")
 
 static func mark_new_profile(state:Dictionary)->void:
-	state.get_or_add("progression",{})[KEY]={"version":VERSION,"active":true,"started":false}
+	state.get_or_add("progression",{})[KEY]={"version":VERSION,"active":true,"started":false,"chapter":"first-five-01"}
 
 static func pending(account)->bool:
 	var marker:Dictionary=account.state.get("progression",{}).get(KEY,{})
@@ -21,7 +21,10 @@ static func prepare_route(account,fallback:String="title")->Dictionary:
 	var service=Story.new(account)
 	service.ensure()
 	var marker:Dictionary=account.state.progression[KEY]
-	var first:Dictionary=service.state().chapters.get("chapter-01",{})
+	var opening:String=str(marker.get("chapter","chapter-01"))
+	if not bool(marker.started) and opening=="first-five-01" and str(service.state().selected)=="chapter-01" and service.chapter().seen.is_empty():
+		service.state().selected=opening
+	var first:Dictionary=service.state().chapters.get(opening,{})
 	if bool(first.get("complete",false)):
 		marker.active=false
 		var finished:Dictionary=account._commit(previous,"初次航程已完成")
@@ -29,7 +32,7 @@ static func prepare_route(account,fallback:String="title")->Dictionary:
 		return finished
 	# Never select another chapter or replace its saved node. The marker is only
 	# written by new_profile; this guard also makes an imported profile harmless.
-	if str(service.state().selected)!="chapter-01":
+	if str(service.state().selected)!=opening:
 		marker.active=false
 		var imported:Dictionary=account._commit(previous,"保留已有章节位置")
 		imported.merge({"route":fallback,"redirected":false})

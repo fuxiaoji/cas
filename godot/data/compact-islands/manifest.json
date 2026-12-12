@@ -1,0 +1,261 @@
+{
+  "version": "cas-compact-island-catalogue-v1",
+  "generator": "res://scripts/compact_island_export.gd",
+  "demo_shore_enclosed_area_m2": 162406.0747,
+  "demo_shore_envelope_m": [
+    551.68,
+    376.66
+  ],
+  "maximum_shore_enclosed_area_m2": 487218,
+  "native_sha256": "9074eadd10696d94d4cc41d89c77cb8eaf32f143cf5eb89f97520d0aa76ef845",
+  "wasm_sha256": "5b08689c53ecea2df98bcc015268e408aad13ead26628cf01824b638f051b743",
+  "method": "Native and WASM byte-identical independent home preview and unstepped new ordinary island opening, for each map. Area inside outer shoreline includes inland waters.",
+  "maps": [
+    {
+      "npc_id": "shoal_watch",
+      "path": "res://data/compact-islands/shoal_watch.json",
+      "id": "compact-shoal-watch-v1",
+      "seed": 18031,
+      "file_sha256": "0c9c5cae612c3119751d8490377522e65a4031054e4a6c4630090d38218eec7d",
+      "native_geometry_hash": "fnv1a64:e6a83d389e14a5e9",
+      "sampling_window_m": [
+        688.0,
+        688.0
+      ],
+      "grid_points": [
+        173,
+        173
+      ],
+      "cell_m": 4,
+      "shore_vertices": 743,
+      "shore_envelope_m": [
+        556.17,
+        367.92
+      ],
+      "shore_enclosed_area_m2": 162961.5593,
+      "ratio_to_demo": 1.00342,
+      "biome_vertices": {
+        "forest": 2284,
+        "grassland": 3777,
+        "mountain": 1789,
+        "river": 157,
+        "sand": 122,
+        "sea": 19804,
+        "sea_cliff": 1501,
+        "swamp": 495
+      },
+      "native_roads": 21,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 6,
+      "original_facilities_admitted": 5,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "0aa3b5b0843d13537b767f5ec94e3b37cf53360152b527f30cd73583078084cf",
+      "native_wasm_opening_sha256": "6f681a758c691fd2ce349349ca7bbd4f1e56ee9cc87b02dd215254c43028798e"
+    },
+    {
+      "npc_id": "rust_quay",
+      "path": "res://data/compact-islands/rust_quay.json",
+      "id": "compact-rust-quay-v1",
+      "seed": 28471,
+      "file_sha256": "62f020ef9f11092d86df868c3a44956b4a768c26fbdfa52e5208ab1e25233dfd",
+      "native_geometry_hash": "fnv1a64:0516d7110967b7fa",
+      "sampling_window_m": [
+        832.0,
+        864.0
+      ],
+      "grid_points": [
+        209,
+        217
+      ],
+      "cell_m": 4,
+      "shore_vertices": 976,
+      "shore_envelope_m": [
+        707.76,
+        495.91
+      ],
+      "shore_enclosed_area_m2": 259612.3349,
+      "ratio_to_demo": 1.59854,
+      "biome_vertices": {
+        "forest": 3917,
+        "grassland": 6107,
+        "mountain": 3328,
+        "river": 180,
+        "sand": 119,
+        "sea": 29222,
+        "sea_cliff": 1973,
+        "swamp": 507
+      },
+      "native_roads": 21,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 7,
+      "original_facilities_admitted": 7,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "d3df65873fabd5562ca99fcc7c48f8d8e85ec3e7e06d21c6e4ee82ded3ef05b0",
+      "native_wasm_opening_sha256": "918ac63b3dd2e0ea2cbdeec37c96a926644d810813436a695edddf041d36cd14"
+    },
+    {
+      "npc_id": "cloudbreak",
+      "path": "res://data/compact-islands/cloudbreak.json",
+      "id": "compact-cloudbreak-v1",
+      "seed": 39563,
+      "file_sha256": "45fcf006f6e0581e68a916721e8951d71cfa5e31c33e6121290a8d8d644c267c",
+      "native_geometry_hash": "fnv1a64:1c091fa32175c344",
+      "sampling_window_m": [
+        1032.0,
+        1104.0
+      ],
+      "grid_points": [
+        259,
+        277
+      ],
+      "cell_m": 4,
+      "shore_vertices": 1234,
+      "shore_envelope_m": [
+        950.99,
+        601.06
+      ],
+      "shore_enclosed_area_m2": 420032.3728,
+      "ratio_to_demo": 2.58631,
+      "biome_vertices": {
+        "forest": 7148,
+        "grassland": 11791,
+        "mountain": 3830,
+        "river": 227,
+        "sand": 124,
+        "sea": 45608,
+        "sea_cliff": 2536,
+        "swamp": 479
+      },
+      "native_roads": 21,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 14,
+      "original_facilities_admitted": 8,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "98cf3485192131968cc1fda58f6b69b74b404e7d19e0e8a9ecb0104314228546",
+      "native_wasm_opening_sha256": "08697f0fa2a32a745765cd760ac113f5556b50539ace7b65ce86618f758323ff"
+    },
+    {
+      "npc_id": "iron_citadel",
+      "path": "res://data/compact-islands/iron_citadel.json",
+      "id": "compact-iron-citadel-v1",
+      "seed": 50389,
+      "file_sha256": "da867bb6110698d3c68eee9258c436c7a9d4e56340a1dee516f6088645010226",
+      "native_geometry_hash": "fnv1a64:55dab8fa5e2c892a",
+      "sampling_window_m": [
+        1008.0,
+        1032.0
+      ],
+      "grid_points": [
+        253,
+        259
+      ],
+      "cell_m": 4,
+      "shore_vertices": 1218,
+      "shore_envelope_m": [
+        898.8,
+        590.87
+      ],
+      "shore_enclosed_area_m2": 397039.1289,
+      "ratio_to_demo": 2.44473,
+      "biome_vertices": {
+        "forest": 7024,
+        "grassland": 11213,
+        "mountain": 3112,
+        "river": 211,
+        "sand": 125,
+        "sea": 40820,
+        "sea_cliff": 2513,
+        "swamp": 509
+      },
+      "native_roads": 23,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 14,
+      "original_facilities_admitted": 10,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "29dfdc5a88650f3943a74a0031d41191703e93b95776406f48bb4020dd6e97ad",
+      "native_wasm_opening_sha256": "b726a263fe25dd39161551d939506e11ea14099e84aa6632e798815299af9c83"
+    },
+    {
+      "npc_id": "storm_relay",
+      "path": "res://data/compact-islands/storm_relay.json",
+      "id": "compact-storm-relay-v1",
+      "seed": 61751,
+      "file_sha256": "504ec2106b5805982dede4ae66e2f07272cce863af2c027e400559330e271d65",
+      "native_geometry_hash": "fnv1a64:d7ac12dfe079e859",
+      "sampling_window_m": [
+        1088.0,
+        1168.0
+      ],
+      "grid_points": [
+        273,
+        293
+      ],
+      "cell_m": 4,
+      "shore_vertices": 1252,
+      "shore_envelope_m": [
+        926.31,
+        680.25
+      ],
+      "shore_enclosed_area_m2": 434516.1037,
+      "ratio_to_demo": 2.67549,
+      "biome_vertices": {
+        "forest": 7602,
+        "grassland": 12307,
+        "mountain": 3796,
+        "river": 221,
+        "sand": 123,
+        "sea": 52938,
+        "sea_cliff": 2509,
+        "swamp": 493
+      },
+      "native_roads": 21,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 14,
+      "original_facilities_admitted": 12,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "853001835be136833c3b40f60a30bec25f6f7e75fc04501937c8f27ef09079ba",
+      "native_wasm_opening_sha256": "c0dde2e8f9e4a7b337b8d246e813cbf70f8972a220df790ea9856084499d552b"
+    },
+    {
+      "npc_id": "old_arsenal",
+      "path": "res://data/compact-islands/old_arsenal.json",
+      "id": "compact-old-arsenal-v1",
+      "seed": 72817,
+      "file_sha256": "836662a315ca442f7f0c825f32b4b14539195968b7a38cd30ba42119997a0fb2",
+      "native_geometry_hash": "fnv1a64:444186576122fb6c",
+      "sampling_window_m": [
+        1200.0,
+        1232.0
+      ],
+      "grid_points": [
+        301,
+        309
+      ],
+      "cell_m": 4,
+      "shore_vertices": 1304,
+      "shore_envelope_m": [
+        983.37,
+        672.0
+      ],
+      "shore_enclosed_area_m2": 465031.811,
+      "ratio_to_demo": 2.86339,
+      "biome_vertices": {
+        "forest": 8223,
+        "grassland": 13235,
+        "mountain": 3879,
+        "river": 173,
+        "sand": 121,
+        "sea": 64056,
+        "sea_cliff": 2813,
+        "swamp": 509
+      },
+      "native_roads": 21,
+      "native_landing_slots": 3,
+      "valid_spaced_plots": 17,
+      "original_facilities_admitted": 14,
+      "native_residential_buildings": 0,
+      "native_wasm_preview_sha256": "e8ab8712959500a722c920748ff5f37cb3d7bdcb2939309e467f1635a31a23b0",
+      "native_wasm_opening_sha256": "8d58e46fdb28b2598b1bbff4ab20d05a4c65fb6fd23bbba182b2cdcec49c84e5"
+    }
+  ]
+}

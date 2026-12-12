@@ -13,7 +13,7 @@ var quote:Dictionary={}
 var selected:String=""
 var transaction:String=""
 static func open(owner)->void:
-	var ui=load("res://scripts/home_defense_v2_ui.gd").new();ui.app=owner;ui.home=owner.home;ui.war=ui.home.latest_island();ui._build()
+	var ui=load("res://scripts/home_defense_v2_ui.gd").new();ui.app=owner;ui.home=owner.home;ui.war=ui.home.latest_home_defense();ui._build()
 func _cost(value:Dictionary)->String:
 	var parts:Array[String]=[]
 	for key in value:parts.append(str(home.RESOURCE_NAMES.get(key,key))+" "+str(value[key]))
@@ -21,9 +21,11 @@ func _cost(value:Dictionary)->String:
 func _build()->void:
 	screen=app.open_modal("家园布防 · 拖动选址");screen.name="HomeDefenseV2";screen.set_meta("ui_owner",self)
 	var keys:Array=["land_mine","beach_position","sea_mine",""]
+	if war.get("compact_battlefields")==true:
+		keys=["land_mine","beach_position","sea_mine","","trench","house","wall","wire"]
 	for index in range(keys.size()):
 		var chosen:String=str(keys[index]);var title:String=str(war.DEPLOYABLES[chosen].name) if not chosen.is_empty() else "查看 / 撤除"
-		var button:Button=app.button(screen,title,380+index*208,206,196,58,func():kind=chosen;quote={};selected="";transaction="";chart.draw_kind=kind;chart.marker_visible=false;chart.queue_redraw();_instruction(),chosen==kind);button.name="DefenseKind_"+(chosen if not chosen.is_empty() else "inspect");button.add_theme_font_size_override("font_size",20)
+		var button:Button=app.button(screen,title,380+(index%4)*208,197+floori(index/4.0)*38,196,35,func():kind=chosen;quote={};selected="";transaction="";chart.draw_kind=kind;chart.marker_visible=false;chart.queue_redraw();_instruction(),chosen==kind);button.name="DefenseKind_"+(chosen if not chosen.is_empty() else "inspect");button.add_theme_font_size_override("font_size",20)
 	chart=Chart.new();chart.name="HomeDefenseChart";chart.draw_kind=kind;app.place(chart,screen,380,275,820,346);chart.picked.connect(_pick);chart.deployment_selected.connect(_select)
 	status=app.label(screen,"",380,629,820,45,18,Design.MUTED);status.name="HomeDefenseStatus"
 	app.button(screen,"取消选址",380,684,200,60,func():quote={};selected="";transaction="";chart.marker_visible=false;chart.queue_redraw();_instruction()).name="CancelDefensePlacement"

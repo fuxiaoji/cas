@@ -24,9 +24,9 @@ static func entry(id:String)->Dictionary:
 	return row if bool(row.get("approved",false)) else {}
 
 static func sd_path(card:Dictionary)->String:
-	for key in ["chibi_generated","chibi","chibi_reference"]:
+	for key in ["chibi_generated","chibi"]:
 		var path:String=str(card.get(key,""))
-		if not path.is_empty() and ResourceLoader.exists(path):return path
+		if not path.is_empty() and not path.begins_with("res://assets/characters/chibis/") and ResourceLoader.exists(path):return path
 	return ""
 
 static func available(card:Dictionary)->bool:

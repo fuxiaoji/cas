@@ -8,6 +8,7 @@ const DEPLOYABLES:Dictionary={
 	"sea_mine":{"name":"近海水雷","cost":{"scrap":35,"alloy":30,"energy":20},"limit":12,"placement":"岸外水域"}
 }
 const Core=preload("res://scripts/core_bridge.gd")
+const Receipts=preload("res://scripts/island_account_receipt.gd")
 var home
 var account
 var growth
@@ -89,6 +90,8 @@ func prepare(mode:String,npc_id:String,units:Array=[],ships:Array=[],preset:Stri
 	request["vehicle_condition"]=party.vehicle_condition.duplicate(true)
 	if mode in ["defense","exercise"]:
 		island["forts"]=_forts();island["storage"]={};island["deployables"]=deployables() if deployable_override==null else deployable_override.duplicate(true)
+		if not island.forts.any(func(building):return building.get("kind","")=="warehouse"):
+			return home._fail("先到家园建设一座补给仓库，再开启本岛防御或无损演习。")
 		for key in ["credits","scrap","alloy","protocols"]:island.storage[key]=int(storage.exposed.get(key,0))
 	if mode=="exercise":
 		var defender:Dictionary=_party(home.state().tactical_garrison,home.state().garrison,"balanced",[],true)
@@ -171,14 +174,14 @@ func begin(request:Dictionary,serialized:String)->Dictionary:
 	var active:Dictionary={"run_id":run_id,"mode":"littoral","ruleset":VERSION,"stage_id":str(request.mode),"title":title,"request":request.duplicate(true),"snapshot":serialized,"fleet":ids.duplicate(),"home_frozen":{"units":home.state().units.duplicate(true),"ships":request.ships.duplicate(true),"resources":home.state().resources.duplicate(true),"loaded_ammo":int(plan.loaded_ammo),"borrowed_tutorial":false,"loan_units":[],"loan_ships":[],"storage":plan.storage.duplicate(true)},"home_replay":{"initial_snapshot":serialized,"initial_request":request.duplicate(true),"local_simulation":true,"core_version":_core_build()}}
 	account.state.wallet.ammo_stock=int(account.state.wallet.ammo_stock)-int(plan.loaded_ammo)
 	for row in request.ships:account.state.owned[str(row.id)].ammo=0
+	active.home_frozen["ammunition_by_ship"]=Receipts.loads(request)
 	account.state.active_run=active
 	return home._commit(before,"本地人机模拟已开始 · 实际弹药与损耗生效",active.duplicate(true))
-func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
+func settle(view:Dictionary,serialized:String,abandon:bool=false,expected_run:String="")->Dictionary:
 	if bool(view.get("island_war",{}).get("exercise",false)):return home._fail("无损演习不结算账号或奖励")
 	var active:Dictionary=account.state.get("active_run",{})
-	if active.is_empty():
-		var last:Dictionary=account.latest_receipt()
-		return {"ok":true,"duplicate":true,"receipt":last} if str(last.get("ruleset",""))==VERSION else home._fail("没有岛屿战行动")
+	if active.is_empty() or (not expected_run.is_empty() and expected_run!=active.get("run_id","")):
+		return Receipts.already_settled(account.state,VERSION,serialized,expected_run)
 	if str(active.get("ruleset",""))!=VERSION:return home._fail("当前不是新版岛屿战")
 	var proof:Dictionary=_native(serialized)
 	if not proof.get("ok",false):return proof
@@ -198,7 +201,7 @@ func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
 	if str(active.request.mode)=="defense":
 		for key in plundered:
 			if not home.RESOURCE_NAMES.has(key) or int(plundered[key])<0 or int(plundered[key])>int(active.home_frozen.storage.exposed.get(key,0)):return home._fail("掠夺超过出航时公示的可掠份额")
-			losses[key]=int(plundered[key])
+			losses[key]=Receipts.chargeable_loss(active.home_frozen.storage,home.state().resources,key,int(plundered[key]))
 	var before:Dictionary=account.state.duplicate(true);var seen:Array=[];var now:int=home._now()
 	var earned_xp:int=clampi(int(actual.get("island_war",{}).get("outcome",{}).get("unit_xp",0)),0,1000)
 	for row in outcome.get("units",[]):
@@ -224,11 +227,12 @@ func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
 		home.state().units[id].get_or_add("vehicle_condition_v3",{})[str(company)]=hp
 	if returned_vehicles.size()!=expected_vehicles.size():account.state=before;return home._fail("原核尚未完整提供逐连载具战损，已保留航次")
 	var returned:int=0;seen.clear()
+	var loaded_by_ship:Dictionary=active.home_frozen.get("ammunition_by_ship",Receipts.loads(active.request))
 	for row in outcome.get("ships",[]):
 		var id:String=str(row.get("id",""))
 		if not active.fleet.has(id) or seen.has(id):account.state=before;return home._fail("舰娘返航记录身份不一致")
 		seen.append(id);account.state.owned[id].hp=clampi(int(floor(float(row.get("hp_percent",0)))),0,100);account.state.owned[id].ammo=0
-		if not bool(row.get("sunk",false)) and bool(row.get("recovered",false)):returned+=clampi(int(floor(float(row.get("ammo_percent",0)))),0,100)
+		returned+=Receipts.returned_units(row,loaded_by_ship,int(active.home_frozen.loaded_ammo)-returned)
 	if seen.size()!=active.fleet.size():account.state=before;return home._fail("舰娘返航记录未覆盖全部舰只")
 	account.state.wallet.ammo_stock=int(account.state.wallet.ammo_stock)+returned
 	if str(active.request.mode)=="defense":
@@ -252,10 +256,9 @@ func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
 			retained=retained.filter(func(row):return str(row.id)!=id)
 		if home.state().has("defense_v2"):home.state().defense_v2.deployables=retained
 		for key in losses:home.state().resources[key]=maxi(0,int(home.state().resources.get(key,0))-int(losses[key]))
-	var credited:Dictionary={};var overflow:Dictionary={};var balances:Dictionary=home.state().resources.duplicate(true)
-	home._give(rewards)
-	for key in rewards:
-		credited[key]=int(home.state().resources.get(key,0))-int(balances.get(key,0));overflow[key]=int(rewards[key])-int(credited[key])
+	var award:Dictionary=Receipts.credit_award(home,rewards)
+	var credited:Dictionary=award.credited
+	var overflow:Dictionary=award.overflow
 	var run_id:String=str(active.run_id)
 	var replay:Dictionary={"run_id":run_id,"title":str(active.title),"mode":str(active.request.mode),"at":now,"success":success,"ruleset":VERSION,"core_version":str(active.home_replay.get("core_version",VERSION)),"local_simulation":true,"snapshot":serialized,"initial_snapshot":str(active.home_replay.initial_snapshot),"initial_request":active.request.duplicate(true),"resources":credited.duplicate(true),"losses":losses.duplicate(true)}
 	if serialized.length()>8*1024*1024:
@@ -266,6 +269,9 @@ func settle(view:Dictionary,serialized:String,abandon:bool=false)->Dictionary:
 		var oldest:String=str(home.state().development_v2.replays.keys()[0]);home.state().development_v2.replays.erase(oldest)
 	var receipt:Dictionary={"run_id":run_id,"mode":"littoral","ruleset":VERSION,"success":success,"borrowed":false,"home_tutorial_loan":false,"title":str(active.title),"return_route":"home","rewards":credited,"earned":rewards,"reward_overflow":overflow,"home_losses":losses,"units":outcome.units.duplicate(true),"ships":outcome.ships.duplicate(true),"ammo_loaded":int(active.home_frozen.loaded_ammo),"ammo_returned":returned,"request":active.request.duplicate(true),"replay_id":run_id,"local_simulation":true}
 	receipt["vehicles"]=vehicle_rows.duplicate(true)
+	receipt["account_snapshot_sha256"]=serialized.sha256_text()
+	receipt["ammo_spent"]=int(active.home_frozen.loaded_ammo)-returned
+	receipt["reported_home_losses"]=plundered.duplicate(true) if str(active.request.mode)=="defense" else {}
 	home.state().records.append({"run_id":run_id,"mode":str(active.request.mode),"success":success,"at":now,"local_simulation":true})
 	while home.state().records.size()>50:home.state().records.pop_front()
 	account.state.settled[run_id]=receipt.duplicate(true);account.state.last_receipt_id=run_id;account.state.active_run={}

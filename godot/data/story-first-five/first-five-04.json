@@ -1,0 +1,288 @@
+{
+  "id": "first-five-04",
+  "title": "三港护航协定",
+  "version": "first-five-v3",
+  "entry": "c4-receipts",
+  "recap": "三港各自签收，阿拉斯加另报误期船归港。值班板上有了三个呼号，也写着各自能帮什么。",
+  "guests": {
+    "captain": {
+      "name": "登陆船长"
+    },
+    "insurer": {
+      "name": "保险代理"
+    },
+    "clerk": {
+      "name": "港务员"
+    },
+    "engineer": {
+      "name": "泵房师傅"
+    },
+    "north": {
+      "name": "守门军官"
+    },
+    "tender": {
+      "name": "航标换班员"
+    },
+    "alaska": {
+      "name": "阿拉斯加"
+    },
+    "carrier": {
+      "name": "联邦协防航母"
+    },
+    "resident": {
+      "name": "等船的居民"
+    },
+    "medic": {
+      "name": "随船护士"
+    }
+  },
+  "scenes": [
+    {
+      "id": "c4-receipts",
+      "title": "三张装货单",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 长桌",
+      "actors": [
+        "perkins"
+      ],
+      "lines": [
+        {
+          "speaker": "clerk",
+          "text": "盐栈港肯留一批水，机修港让出船台，南岬灯站答应夜里照常亮灯。话说完还有三张单，我们得先把他们各自缺的东西送到。"
+        },
+        {
+          "speaker": "perkins",
+          "text": "每一家自己签收。你把原件给他们，我这儿留副本。",
+          "source_text": "Let each port sign its own receipt. Give them the originals. I'll keep copies.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "alaska",
+          "text": "我去接那条过了钟点的船。别在我的名字下面盖你们的章。它要是回来了，我自己告诉你。",
+          "source_text": "I'll bring in the overdue boat. Don't sign my name for me. You'll hear from me when she's home.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "player",
+          "text": "先要去哪家码头，航次里由我们来排。回来我带签收单见你。"
+        }
+      ],
+      "next": "c4-nightbook"
+    },
+    {
+      "id": "c4-nightbook",
+      "title": "三封夹在一起的便条",
+      "kind": "dialogue",
+      "location": "港务间 · 出港以前",
+      "lines": [
+        {
+          "speaker": "clerk",
+          "text": "盐栈只收盖蜡的桶，说盐雾会从桶盖渗进去。机修港拿零件，清点完就归架。南岬另抄了一份人名。"
+        },
+        {
+          "speaker": "tender",
+          "text": "那是两个人的名，不是一份两件的清单。我上夜班，他交接完还得回去抱孩子。"
+        },
+        {
+          "speaker": "perkins",
+          "text": "我把要找的人写在副本右角。看见灯也先靠岸，要有人签。",
+          "source_text": "I'll put the receiver in the top corner. Even if the light is on, go ashore for the signature.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "player",
+          "text": "先走哪条线可以在船上定。每站签完就把单子收好，最后三张一起带回灯岛。"
+        }
+      ],
+      "actors": [
+        "perkins"
+      ],
+      "next": "c4-signatures"
+    },
+    {
+      "id": "c4-signatures",
+      "title": "三港逐笔交接",
+      "objective": "从灯岛给盐栈港送密封补给、给机修港送备件、给南岬送换班员。次序自选，三站各自签收后返回灯岛交单。",
+      "kind": "charter",
+      "origin": "返航灯岛",
+      "ports": [
+        "返航灯岛",
+        "盐栈港",
+        "机修港",
+        "南岬灯站"
+      ],
+      "capacity": {
+        "人": 2,
+        "格": 4
+      },
+      "jobs": [
+        {
+          "id": "supply",
+          "label": "密封补给",
+          "count": 2,
+          "unit": "格",
+          "pickup": "返航灯岛",
+          "drop": "盐栈港",
+          "receiver": "盐栈仓管"
+        },
+        {
+          "id": "service",
+          "label": "维修备件",
+          "count": 2,
+          "unit": "格",
+          "pickup": "返航灯岛",
+          "drop": "机修港",
+          "receiver": "船台领班"
+        },
+        {
+          "id": "beacon",
+          "label": "航标换班员",
+          "count": 2,
+          "unit": "人",
+          "pickup": "返航灯岛",
+          "drop": "南岬灯站",
+          "receiver": "灯站守夜人"
+        }
+      ],
+      "next": "c4-beacon",
+      "background": "harbor"
+    },
+    {
+      "id": "c4-beacon",
+      "title": "三处都能看见的灯",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 南岬航标回报",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "三张回执刚放到灯岛桌上，南岬便来了消息。守夜人说顶灯已经亮了。灯罩上的盐壳太厚，他只擦开一个巴掌大的圆。"
+        },
+        {
+          "speaker": "tender",
+          "text": "我亮灯时只看得见南岬这一站。你们说其他两家也签了，我才敢跟下一条船报三站都有人。"
+        },
+        {
+          "speaker": "ahe",
+          "text": "等下回天更黑了呢？"
+        },
+        {
+          "speaker": "tender",
+          "text": "那就照回执叫人。灯对了，还得有对的人来接。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c4-beacon.png",
+      "next": "c4-proof"
+    },
+    {
+      "id": "c4-proof",
+      "kind": "desk",
+      "title": "核对协定原件",
+      "location": "三港会签 · 邮袋封口前",
+      "clue": "袋里装着仓管、船台领班和灯站守夜人各自签字的回执。返航灯岛保管副本。应该由谁为这趟联合服务作证？",
+      "answers": [
+        {
+          "id": "central",
+          "label": "用一枚战帮章代签三方",
+          "feedback": "当地接收者各自负责，对应签名已在原件上。"
+        },
+        {
+          "id": "local",
+          "label": "由三名接收者各签自己负责的一站",
+          "accept": true
+        },
+        {
+          "id": "alaska",
+          "label": "请阿拉斯加代替三港签字",
+          "feedback": "她接回了误期船，并未代替仓管、领班和守夜人交货。"
+        }
+      ],
+      "next": "c4-agreement"
+    },
+    {
+      "id": "c4-agreement",
+      "title": "签在各自那一栏",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 值班屋",
+      "actors": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "三张原件摆齐，还空着给误期船的那一栏。雨衣上的水没有抖干，一个高个子女人推开了门。"
+        },
+        {
+          "speaker": "clerk",
+          "text": "灯站和盐栈先签了。人和饭都能安排，机修港就等最后送来的备件开船台。",
+          "if_last_delivery": {
+            "node": "c4-signatures",
+            "value": "service"
+          }
+        },
+        {
+          "speaker": "clerk",
+          "text": "机修港的备件和灯站的人都先交了。盐栈最后签收，这下修船和领水的时间可以一起报给下一班。",
+          "if_last_delivery": {
+            "node": "c4-signatures",
+            "value": "supply"
+          }
+        },
+        {
+          "speaker": "tender",
+          "text": "补给和备件先到了。我的换班人手最后一趟才下船，刚好赶上守夜人换灯芯。",
+          "if_last_delivery": {
+            "node": "c4-signatures",
+            "value": "beacon"
+          }
+        },
+        {
+          "speaker": "alaska",
+          "text": "船到了。你把壶拿走，把门留着，有个老伙计还在帮人上岸。",
+          "source_text": "Boat's in. Take the kettle and leave the door open. An old friend is still helping people ashore.",
+          "source_locale": "en-US"
+        },
+        {
+          "speaker": "clerk",
+          "text": "这一次，我们能把账一项一项看完了。下一次该谁先掉头，谁就知道还有人在岸上等。"
+        },
+        {
+          "speaker": "player",
+          "text": "你下回需要我，报这个泊位。"
+        }
+      ],
+      "cg": true,
+      "background_asset": "res://assets/story/first-five-v3/c4-agreement.png",
+      "next": "c4-callback"
+    },
+    {
+      "id": "c4-callback",
+      "title": "谁来接下一声铃",
+      "kind": "dialogue",
+      "location": "返航灯岛 · 港务值班板",
+      "lines": [
+        {
+          "speaker": "",
+          "text": "港务员圈了三个呼号，下面各有一条允许夜间叫醒值班人的条件。盐栈的字挤得最小，说自己其实睡不沉。"
+        },
+        {
+          "speaker": "player",
+          "text": "下一次求援，我们得先叫谁？"
+        },
+        {
+          "speaker": "clerk",
+          "text": "就叫能做这件事的人。签过一回字，不代表谁从此得听谁的。"
+        },
+        {
+          "speaker": "",
+          "text": "阿禾把阿拉斯加的泊位写在边角，用的不是公章，是一支刚削尖的铅笔。"
+        }
+      ],
+      "next": "c4-end"
+    },
+    {
+      "id": "c4-end",
+      "kind": "complete",
+      "title": "本章终",
+      "text": "三港签收与实际抵达顺序已存。协议开放了地区协防关系，各港仍各自作主。"
+    }
+  ]
+}
