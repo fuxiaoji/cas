@@ -890,7 +890,13 @@ func prepare_littoral(mode:String,seed:int,units:Array=[],ships:Array=[],preset:
 
 func _canonical(value:Variant)->Variant:
 	if value is Dictionary:
-		var keys:Array=value.keys();keys.sort();var result:Array=[]
+		# Dot assignments can add StringName keys. Their native sort order is
+		# not the lexical order used by the String keys parsed from JSON.
+		var keys:Array=[]
+		for key in value:
+			keys.append(String(key) if key is StringName else key)
+		keys.sort()
+		var result:Array=[]
 		for key in keys:result.append([str(key),_canonical(value[key])])
 		return result
 	if value is Array:

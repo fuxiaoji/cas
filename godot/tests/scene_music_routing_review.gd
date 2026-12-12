@@ -42,7 +42,8 @@ func run()->void:
 	app.show_page("chapter");await cue("story",true,"chapter/rescue read-only dialogue")
 	app.remove_meta("chapter_replay_node");app.remove_meta("chapter_replay_line")
 	app.show_page("home")
-	var prepared:Dictionary=app.home.prepare_littoral("tutorial",42,["MCP-034"],["IBS-U-USN-FLETCHER"],"balanced")
+	# Let the current lesson supply its fixed loan roster, just like the UI.
+	var prepared:Dictionary=app.home.prepare_littoral("tutorial",42)
 	if check(prepared.get("ok",false),"normal prepared sea-land tutorial"):
 		app.launch_littoral(prepared.request)
 		check(not app.running and app.audio._paused,"new littoral battle starts deliberately paused")
