@@ -335,6 +335,9 @@ func _draw_ship(ship: Dictionary, enemy: bool) -> void:
 	var direction := Vector2(sin(heading), -cos(heading))
 	var color := Color("f18d80") if enemy else Color("9ce1da")
 	var sprite_drawn := false
+	if chibis and not enemy:
+		var surface_clock := float(environment_layer.visual_time) if is_instance_valid(environment_layer) else 0.0
+		preload("res://scripts/forks/waters.gd").draw_wake(self,p+Vector2(0,15),direction,15.,float(ship.get("speed",0.))>1.,surface_clock)
 	if enemy:
 		var visual_clock := float(environment_layer.visual_time) if is_instance_valid(environment_layer) else 0.0
 		sprite_drawn = preload("res://scripts/monster_renderer.gd").draw_contact(self,ship,p,zoom,visual_clock,textures,enemy_animation)

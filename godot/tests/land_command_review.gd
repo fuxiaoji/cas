@@ -104,6 +104,9 @@ func _review()->bool:
 	await click(readout.detail)
 	await click(chip(battle,"move"))
 	check(readout.line.text.contains("取消") and strip.cancel_button.visible,"pending target has an exit")
+	map.grab_focus()
+	await _shortcut(KEY_BRACKETRIGHT)
+	check(not battle.coastal_pending.is_empty() and battle.selected_unit=="MCP-022-C01" and commands.size()==before,"switch cannot confirm or interrupt pending movement")
 	await screenshot("02-pending")
 	await click(strip.cancel_button)
 	check(battle.coastal_pending.is_empty() and commands.size()==before and readout.line.text.contains("已取消"),"cancel is visible and side-effect free")
@@ -157,10 +160,40 @@ func _review()->bool:
 	await click(strip.cancel_button)
 	check(battle.coastal_pending.is_empty() and commands.size()==amount,"960 pointer cancels without issuing")
 	await screenshot("06-company-960")
+	map.grab_focus()
+	await _shortcut(KEY_BRACKETLEFT)
+	check(battle.selected_unit=="MCP-022-C01" and map.selected_unit==battle.selected_unit and battle.selected_vehicle_id==0,"previous deployed company without taking over a vehicle")
+	await _shortcut(KEY_BRACKETRIGHT)
+	check(battle.selected_unit=="MCP-103-C01" and battle.coastal_pending.is_empty(),"next deployed company skips embarked siblings")
+	await click(chip(battle,"vehicle"))
+	map.grab_focus()
+	map.reset_camera()
+	await _shortcut(KEY_F)
+	var focused:=Vector2(map.camera_center)
+	var transport:Dictionary=landed["MCP-103-C01"]
+	check(map.zoom>1 and map.bounds().has_point(Vector2(transport.x,transport.y)) and battle.selected_vehicle_id==int(transport.id),"focus current vehicle from overview")
+	await _shortcut(KEY_F)
+	check(map.camera_center.is_equal_approx(focused) and map.zoom>1,"focus is idempotent")
+	map.camera_pointer_down=true
+	await _shortcut(KEY_BRACKETRIGHT)
+	map.camera_pointer_down=false
+	check(battle.selected_unit=="MCP-103-C01","pointer gesture blocks switching")
+	await _shortcut(KEY_BRACKETLEFT,true)
+	check(battle.selected_unit=="MCP-103-C01","modified shortcut is ignored")
+	check(commands.size()==amount and battle.coastal_pending.is_empty(),"map shortcuts never submit orders")
+	await screenshot("07-focused-960")
 	battle.set_primary_map("sea")
 	await frames()
 	check(not strip.is_visible_in_tree(),"land-only selection hides at sea")
 	return true
+
+func _shortcut(code:Key,modified:=false)->void:
+	for pressed:bool in [true,false]:
+		var key:=InputEventKey.new()
+		key.keycode=code
+		key.pressed=pressed
+		key.ctrl_pressed=modified
+		await inject(key)
 
 func _select(battle,id:String)->void:
 	var card:=company_card(battle,id)

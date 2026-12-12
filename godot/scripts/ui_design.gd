@@ -11,7 +11,7 @@ static var faces: Dictionary = {}
 static func font(weight: int = 400) -> Font:
 	if faces.has(weight): return faces[weight]
 	var face := FontVariation.new()
-	face.base_font = load("res://assets/fonts/NotoSansSC.ttf")
+	face.base_font = load("res://assets/fonts/NotoSansSC.ttf") if ResourceLoader.exists("res://assets/fonts/NotoSansSC.ttf") else SystemFont.new()
 	face.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): float(weight)}
 	faces[weight] = face
 	return face

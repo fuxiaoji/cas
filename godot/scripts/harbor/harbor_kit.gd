@@ -16,7 +16,7 @@ static var title_font: FontVariation
 static func face() -> Font:
 	if title_font == null:
 		title_font = FontVariation.new()
-		title_font.base_font = load("res://assets/fonts/NotoSerifSC.ttf")
+		title_font.base_font = load("res://assets/fonts/NotoSerifSC.ttf") if ResourceLoader.exists("res://assets/fonts/NotoSerifSC.ttf") else SystemFont.new()
 		title_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650.0}
 		title_font.spacing_glyph = 1
 	return title_font

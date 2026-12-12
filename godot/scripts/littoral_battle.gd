@@ -80,6 +80,7 @@ func build()->void:
 	app.sea.cards=app.cards;app.sea.chibis=app.ship_mode;app.sea.drag_requested.connect(_arm)
 	ui.get_node("LandWindow/Map").point_selected.connect(_land_click)
 	var field_map=ui.get_node("LandWindow/Map")
+	if _coastal_controls():field_map.company_focus_requested.connect(_focus_company)
 	for key:String in ["sea","land"]:
 		var map:Control=app.sea if key=="sea" else field_map
 		var receipt:=CommandFeedback.new()
@@ -284,11 +285,30 @@ func _layout_autonomy()->void:
 func _focus_map()->void:
 	if primary_map=="land":ui.get_node("LandWindow/Map").focus_selected()
 	else:app.sea.zoom=1 if app.sea.zoom>1 else 1.8;app.sea.queue_redraw()
+func _focus_company(direction:int)->void:
+	if primary_map!="land" or replay_mode or restoring_ui or app.screen!="battle":return
+	if app.core.view.get("result")!=null or is_instance_valid(app.modal):return
+	if is_instance_valid(facility_gallery) and facility_gallery.visible:return
+	if tutorial!=null and tutorial.active:return
+	if not drag_layer.payload.is_empty() or not coastal_pending.is_empty() or not support_mode.is_empty():return
+	var map=ui.get_node("LandWindow/Map")
+	var target:Dictionary=map.company_focus_target(direction)
+	if target.is_empty():
+		_timed_hint("所选连队尚未在岛上，按 [ 或 ] 切换已上岸连队",1800)
+		return
+	if selected_unit!=target.id:
+		var payload:=_company_fields(target.id)
+		payload.merge({"kind":"unit","map_origin":true})
+		_card_clicked(payload)
+	map.center_company(target.center)
+	_save_ui_deferred()
 func _refresh_focus_label()->void:
 	if not is_instance_valid(ui):return
 	var land=ui.get_node("LandWindow/Map");var label:String="概览" if land.zoom>1 else "街区"
 	ui.get_node("FocusMap").text=label if primary_map=="land" and _world_naval() else "⊕"
 	ui.get_node("FocusMap").tooltip_text="聚焦所选部队或附近街区，再次点击返回全岛概览" if primary_map=="land" and _world_naval() else "调整地图视野"
+	if primary_map=="land" and _coastal_controls() and not replay_mode:
+		ui.get_node("FocusMap").tooltip_text+="\n地图获得焦点后，按 F 定位当前单位，按 [ 或 ] 切换已上岸连队。"
 func serialize_ui_state()->Dictionary:
 	var progress:Dictionary=tutorial.snapshot_progress() if tutorial!=null else tutorial_progress.duplicate(true)
 	progress["dismissed"]=tutorial_dismissed;progress["completed"]=str(progress.get("step_id",""))=="complete"

@@ -14,6 +14,7 @@ var model: Node3D
 var heading: Label
 var paragraph: Label
 var detail: Label
+var chapter: Button
 var tabs: Array[Button] = []
 var page := -1
 var bearing := .55
@@ -33,7 +34,7 @@ func open(app,previous: Callable) -> void:
 	app.panel(self,56,47,1488,806,Color("f4f0df"))
 	app.panel(self,56,47,1488,94,Color("103945"))
 	app.label(self,"海岛手记",92,58,252,69,36,Color("fff3d5"))
-	app.label(self,"地形预览   /   仅供观赏，尚未开放出航",331,67,792,54,22,Color("bcdbd8"))
+	app.label(self,"地形预览   /   五汊洲已开放海陆联动剧情",331,67,792,54,22,Color("bcdbd8"))
 	app.button(self,"‹   返回航区图册",1265,64,250,60,previous).name = "ModalNavigateBack"
 	viewport = SubViewport.new()
 	viewport.name = "ReliefViewport"
@@ -81,6 +82,8 @@ func open(app,previous: Callable) -> void:
 	heading = app.label(self,"",1110,449,393,70,34)
 	paragraph = app.label(self,"",1110,534,389,205,24,Color("304e53"))
 	detail = app.label(self,"",1110,722,389,93,19,Color("486065"))
+	chapter = app.button(self,"五汊洲  ·  第五盏灯",1110,744,398,74,preload("res://scripts/forks/chapter.gd").present.bind(app),true)
+	chapter.name = "ForksFromNotes"
 	_select(0)
 
 func _select(index: int) -> void:
@@ -95,6 +98,8 @@ func _select(index: int) -> void:
 	model = fresh
 	viewport.add_child(model)
 	page = index
+	chapter.visible = index==1
+	detail.visible = index!=1
 	for i in tabs.size(): Design.apply_button(tabs[i],i==page)
 	heading.text = entry[2]
 	paragraph.text = entry[3]

@@ -4,6 +4,8 @@ signal point_selected(point:Vector2,target:Variant,kind:String)
 signal actor_drag_requested(row:Dictionary,point:Vector2,pointer:int)
 signal actor_drag_cancelled
 signal box_selected(ids:Array)
+signal company_focus_requested(direction:int)
+const FOCUS_KEYS := {&"cas_focus_company":KEY_F,&"cas_previous_company":KEY_BRACKETLEFT,&"cas_next_company":KEY_BRACKETRIGHT}
 var field_selection:=false
 var box_mode:=false
 var box_pointer:=false
@@ -104,6 +106,13 @@ func _notification(what:int)->void:
 	if what in [NOTIFICATION_FOCUS_EXIT,NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		camera_joy=Vector2.ZERO;camera_pointer_down=false;camera_touch_points.clear();camera_gesture=false;actor_pointer_armed=false
 func _ready()->void:
+	if not Engine.is_editor_hint():
+		for action: StringName in FOCUS_KEYS:
+			if InputMap.has_action(action):continue
+			InputMap.add_action(action)
+			var key:=InputEventKey.new()
+			key.keycode=FOCUS_KEYS[action]
+			InputMap.action_add_event(action,key)
 	font=Design.font(500);clip_contents=true;texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;resized.connect(_resize_visuals);focus_mode=Control.FOCUS_ALL
 	ocean=ColorRect.new();ocean.name="ProceduralOcean";ocean.mouse_filter=Control.MOUSE_FILTER_IGNORE;ocean.show_behind_parent=true;ocean.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);ocean.visible=false
 	var water:=ShaderMaterial.new();water.shader=preload("res://shaders/salvage_sea.gdshader");ocean.material=water;add_child(ocean)
@@ -489,6 +498,52 @@ func zoom_at(factor:float,anchor:Vector2)->void:
 func pan_between(previous:Vector2,current:Vector2)->void:
 	if miniature or show_drag_target or zoom<=1:return
 	camera_center+=unproject_base(previous)-unproject_base(current);_camera_updated()
+
+# Camera shortcuts never synthesize clicks. A click may commit an outstanding order.
+func company_focus_target(direction:int)->Dictionary:
+	var rows:Dictionary={}
+	for row:Dictionary in land.get("entities",[]):
+		if not _selectable(row):continue
+		var id:=company_key(row)
+		if id.is_empty():continue
+		if not rows.has(id):rows[id]=[]
+		rows[id].append(row)
+	var companies:=rows.keys()
+	if companies.is_empty():return {}
+	var current:=selected_unit
+	if direction!=0:
+		companies.sort()
+		var index:=companies.find(selected_unit)
+		if index==-1:index=-1 if direction>0 else 0
+		current=companies[posmod(index+direction,companies.size())]
+	if not rows.has(current):return {}
+	var center:=Vector2.ZERO
+	for row:Dictionary in rows[current]:
+		if current==selected_unit and int(row.id) in [selected_body,selected_equipment]:
+			return {"id":current,"center":pos(row)}
+		center+=pos(row)
+	return {"id":current,"center":center/rows[current].size()}
+
+func center_company(point:Vector2)->void:
+	# Keep a player's close-up scale. From overview, frame a neighborhood.
+	if zoom<=1.0:
+		var span:=source_bounds().size
+		zoom=clampf(maxf(span.x,span.y)/180.,2.25,40.)
+	camera_center=point
+	_camera_updated()
+
+func _company_shortcut(event:InputEventKey)->bool:
+	if not has_focus() or not actor_commands_enabled or not is_visible_in_tree():return false
+	if show_drag_target or actor_pointer_armed or camera_pointer_down or camera_gesture or aim:return false
+	if not boxed_ids.is_empty() or not camera_touch_points.is_empty():return false
+	if not company_focus_requested.has_connections():return false
+	for action:StringName in FOCUS_KEYS:
+		if event.is_action_pressed(action,false,true):
+			var direction:=0 if action==&"cas_focus_company" else (-1 if action==&"cas_previous_company" else 1)
+			company_focus_requested.emit(direction)
+			return true
+	return false
+
 func focus_selected()->void:
 	if zoom>1:
 		reset_camera()
@@ -757,7 +812,8 @@ func _gui_input(event:InputEvent)->void:
 	if event is InputEventMagnifyGesture:zoom_at(event.factor,event.position);accept_event();return
 	if event is InputEventPanGesture:pan_between(event.position,event.position-event.delta*24);accept_event();return
 	if event is InputEventKey and event.pressed:
-		if event.keycode in [KEY_HOME,KEY_0]:reset_camera();accept_event()
+		if _company_shortcut(event):accept_event()
+		elif event.keycode in [KEY_HOME,KEY_0]:reset_camera();accept_event()
 		elif event.keycode in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD]:zoom_at(1.2,size*.5);accept_event()
 		elif event.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]:zoom_at(1.0/1.2,size*.5);accept_event()
 		elif event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:

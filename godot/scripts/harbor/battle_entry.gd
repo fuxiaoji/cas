@@ -2,6 +2,7 @@ extends RefCounted
 ## Two entry points, shared by the harbor and sortie book. Scenario data stays in the original services.
 const Kit = preload("res://scripts/harbor/harbor_kit.gd")
 const Cinema = preload("res://scripts/cinematic_presentation.gd")
+const Forks = preload("res://scripts/forks/chapter.gd")
 
 static func land(app, lesson: String = "landing") -> void:
 	if app.screen not in ["harbor", "modes"] or app.home_exercise_session != null and app.home_exercise_session.active:
@@ -24,6 +25,12 @@ static func sea(app) -> void:
 	load("res://scripts/modes_presentation.gd").day_course(app)
 
 static func shortcuts(app) -> void:
+	var chapter: Button = app.button(app.page, "五汊洲  ·  第五盏灯", 70, 147, 314, 86, Forks.present.bind(app))
+	chapter.name = "ForksQuickStart"
+	chapter.tooltip_text = "海陆联动剧情章。全图鉴体验编队，独立存档。"
+	Kit.style(chapter, "sea", 25)
+	chapter.add_theme_font_override("font", Kit.face())
+	app.panel(app.page,70,147,6,86,Kit.BRASS)
 	var active: bool = not app.economy.state.get("active_run", {}).is_empty()
 	var width := 440 if active else 215
 	var ground: Button = app.button(app.page, "MCP 陆战", 1100, 156, width, 112, land.bind(app))
@@ -74,18 +81,20 @@ static func render(app) -> void:
 	_action(app, "FleetLessons", "舰桥学堂", Rect2(1070,463,220,68), app.show_page.bind("academy"), "sea")
 	var arena := _action(app, "FleetArena", "舰队竞技", Rect2(1306,463,222,68), app.show_page.bind("arena"), "sea")
 	arena.tooltip_text = "人机排位与 3v3，真人对战待开放"
-	var routes := [["剧情航线", "canon_catalog", "story", "从第五小队的救援开始"], ["搜打撤", "expedition", "compass", "带队登岛，带回物资"]]
+	var routes := [["剧情航线", "canon_catalog", "story", "第五小队的救援"], ["五汊洲", "tidal_forks", "compass", "舰娘与 MCP 联合剧情"], ["搜打撤", "expedition", "compass", "登岛带回物资"]]
 	for index in routes.size():
 		var row: Array = routes[index]
-		var x := 48 + 768 * index
-		var route := _action(app, "Mode_" + row[1], row[0], Rect2(x, 586, 736, 114), app.show_page.bind(row[1]), "paper")
+		var x := 48 + 508 * index
+		var callback: Callable = Forks.present.bind(app) if index==1 else app.show_page.bind(row[1])
+		var route := _action(app, "Mode_" + row[1], row[0], Rect2(x, 586, 488, 114), callback, "primary" if index==1 else "paper")
 		route.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for state: String in ["normal","hover","pressed","focus"]:
 			route.get_theme_stylebox(state).content_margin_left = 86
+			route.get_theme_stylebox(state).content_margin_bottom = 35
 		route.add_theme_font_override("font", Kit.face())
 		route.add_theme_font_size_override("font_size", 28)
 		app.icon(app.page, row[2], x + 25, 622, 42, 42, Kit.SEA)
-		app.label(app.page, row[3], x + 266, 618, 450, 53, 21, Kit.PENCIL)
+		app.label(app.page, row[3], x + 88, 645, 383, 40, 20, Kit.INK)
 	var links := {"编队整备":"formation", "历史战役":"campaign", "资源海域":"resources", "天梯挑战":"ladder", "航次档案":"archives"}
 	var i := 0
 	for title: String in links:
