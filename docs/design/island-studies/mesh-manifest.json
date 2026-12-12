@@ -1,0 +1,218 @@
+[
+  {
+    "id": "shoal_watch_landmark",
+    "triangles": 856,
+    "dimensions": [
+      6.7,
+      6.7,
+      18.21
+    ]
+  },
+  {
+    "id": "shoal_watch_tree",
+    "triangles": 280,
+    "dimensions": [
+      8.697,
+      5.658,
+      10.712
+    ]
+  },
+  {
+    "id": "shoal_watch_rocks",
+    "triangles": 256,
+    "dimensions": [
+      6.686,
+      6.112,
+      4.842
+    ]
+  },
+  {
+    "id": "shoal_watch_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.045,
+      4.296,
+      2.239
+    ]
+  },
+  {
+    "id": "rust_quay_landmark",
+    "triangles": 444,
+    "dimensions": [
+      7.32,
+      7.32,
+      15.594
+    ]
+  },
+  {
+    "id": "rust_quay_tree",
+    "triangles": 280,
+    "dimensions": [
+      8.566,
+      5.674,
+      7.926
+    ]
+  },
+  {
+    "id": "rust_quay_rocks",
+    "triangles": 256,
+    "dimensions": [
+      7.177,
+      5.887,
+      5.244
+    ]
+  },
+  {
+    "id": "rust_quay_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.112,
+      4.312,
+      2.239
+    ]
+  },
+  {
+    "id": "cloudbreak_landmark",
+    "triangles": 204,
+    "dimensions": [
+      8.478,
+      7.875,
+      11.216
+    ]
+  },
+  {
+    "id": "cloudbreak_tree",
+    "triangles": 206,
+    "dimensions": [
+      5.743,
+      5.515,
+      11.2
+    ]
+  },
+  {
+    "id": "cloudbreak_rocks",
+    "triangles": 256,
+    "dimensions": [
+      6.625,
+      5.617,
+      5.205
+    ]
+  },
+  {
+    "id": "cloudbreak_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.091,
+      4.303,
+      2.444
+    ]
+  },
+  {
+    "id": "iron_citadel_landmark",
+    "triangles": 224,
+    "dimensions": [
+      7.951,
+      7.46,
+      12.85
+    ]
+  },
+  {
+    "id": "iron_citadel_tree",
+    "triangles": 134,
+    "dimensions": [
+      6.025,
+      5.669,
+      10.96
+    ]
+  },
+  {
+    "id": "iron_citadel_rocks",
+    "triangles": 176,
+    "dimensions": [
+      6.393,
+      5.407,
+      7.576
+    ]
+  },
+  {
+    "id": "iron_citadel_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.092,
+      4.305,
+      1.964
+    ]
+  },
+  {
+    "id": "storm_relay_landmark",
+    "triangles": 292,
+    "dimensions": [
+      11.796,
+      7.49,
+      15.618
+    ]
+  },
+  {
+    "id": "storm_relay_tree",
+    "triangles": 280,
+    "dimensions": [
+      8.4,
+      5.993,
+      9.692
+    ]
+  },
+  {
+    "id": "storm_relay_rocks",
+    "triangles": 256,
+    "dimensions": [
+      6.55,
+      5.602,
+      4.542
+    ]
+  },
+  {
+    "id": "storm_relay_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.111,
+      4.305,
+      2.538
+    ]
+  },
+  {
+    "id": "old_arsenal_landmark",
+    "triangles": 384,
+    "dimensions": [
+      5.865,
+      6.015,
+      17.26
+    ]
+  },
+  {
+    "id": "old_arsenal_tree",
+    "triangles": 280,
+    "dimensions": [
+      8.693,
+      6.318,
+      10.677
+    ]
+  },
+  {
+    "id": "old_arsenal_rocks",
+    "triangles": 176,
+    "dimensions": [
+      6.144,
+      5.402,
+      4.516
+    ]
+  },
+  {
+    "id": "old_arsenal_patch",
+    "triangles": 272,
+    "dimensions": [
+      3.051,
+      4.295,
+      2.321
+    ]
+  }
+]

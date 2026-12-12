@@ -2,7 +2,7 @@ extends RefCounted
 ## Contextual island management. Every battle and recording is explicitly local NPC simulation.
 const Design=preload("res://scripts/ui_design.gd")
 const Art=preload("res://scripts/character_art.gd")
-const Facility=preload("res://scripts/home_building_art.gd")
+const Atlas=preload("res://scripts/island_atlas.gd")
 var app
 var home
 var screen:Control
@@ -25,6 +25,9 @@ func _cost(value:Dictionary)->String:
 	for key in value:items.append("%s %d"%[str(home.RESOURCE_NAMES.get(key,key)),int(value[key])])
 	return " · ".join(items)
 func _build(section:String)->void:
+	if section=="islands":
+		Atlas.new().show_atlas(self,home.latest_island().catalogue())
+		return
 	_shell("返航灯岛 · 本地岛务")
 	var tabs:=HBoxContainer.new();body.add_child(tabs)
 	for row in [{"id":"islands","title":"人机海域"},{"id":"defenses","title":"岛屿布防"},{"id":"storage","title":"仓储与扩区"},{"id":"records","title":"攻防录像"}]:
@@ -38,26 +41,10 @@ func _build(section:String)->void:
 	elif section=="records":_records()
 	elif section=="defenses":
 		app.close_modal();load("res://scripts/home_defense_v2_ui.gd").open(app);return
-	else:_islands()
 	app.button(screen,"指挥训练",370,660,270,80,func():
 		app.close_modal();var island:Node=app.page.find_child("HomeIsland",true,false)
 		if island!=null:island._training_lessons()).name="HomeCommandTraining"
 	app.button(screen,"返回海岛",655,660,570,80,func():app.close_modal(),true).name="CloseHomeConflict"
-func _islands()->void:
-	var rows:Array=home.latest_island().catalogue()
-	if rows.is_empty():_label(body,"人机岛屿目录准备中，尚未产生费用。",22);return
-	var grid:=GridContainer.new();grid.columns=2;grid.add_theme_constant_override("h_separation",14);grid.add_theme_constant_override("v_separation",14);body.add_child(grid)
-	for island in rows:
-		var id:String=str(island.get("id",island.get("npc_id","")))
-		var card:=PanelContainer.new();card.custom_minimum_size=Vector2(408,180);card.size_flags_horizontal=Control.SIZE_EXPAND_FILL;card.add_theme_stylebox_override("panel",Design.panel_style());grid.add_child(card)
-		var box:=VBoxContainer.new();box.add_theme_constant_override("separation",7);card.add_child(box)
-		var heading:=HBoxContainer.new();box.add_child(heading)
-		var art:=Facility.new();art.kind="depot" if str(island.get("archetype","")).contains("warehouse") else "hq";art.custom_minimum_size=Vector2(85,75);heading.add_child(art)
-		var name:=VBoxContainer.new();name.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(name);_label(name,str(island.get("name",id))+" · Lv%d"%int(island.get("level",1)),25);_label(name,"守舰%d · 驻地%d人 · 建议%d分"%[island.get("garrison",[]).size(),int(island.get("land_personnel",0)),int(island.get("recommended_points",0))],17,Design.MUTED)
-		var action:Button=_button(box,"侦察并编队",func():_deploy(id,"raid"),true);action.name="InspectIsland_"+id
-	var defense:Button=_button(body,"手动开启防御模拟 · 使用已保存驻防",func():_deploy(str(rows[0].get("id",rows[0].get("npc_id",""))),"defense"));defense.name="StartLocalDefense"
-	defense.tooltip_text="会产生真实弹药、本人战损、设施损伤及公示的仓储损失；仅在确认出击后开始。"
-	var exercise:Button=_button(body,"自家无损演习 · 自己的攻击队对自己的驻防",func():_deploy("","exercise"),true);exercise.name="StartOwnIslandExercise";exercise.tooltip_text="独立模拟，不扣弹药、不损整备、不损设施、不发奖励；原航次原样保留。"
 func _deploy(id:String,mode:String)->void:
 	app.set_meta("home_npc_id",id);app.set_meta("home_battle_mode",mode);app.close_modal()
 	var island:Node=app.page.find_child("HomeIsland",true,false)

@@ -5,6 +5,8 @@ uniform sampler2D grove_map : filter_linear_mipmap,repeat_disable;
 uniform vec4 grove_rect;
 uniform bool has_groves=false;
 uniform int landscape=0;
+// A visual treatment only for the six named fictional coastlines.
+uniform int coast=-1;
 uniform int cutout_count=0;
 uniform vec4 cutouts[24];
 varying vec3 point;
@@ -62,13 +64,35 @@ void fragment(){
 		float moss=smoothstep(.40,.66,brush+.12*bedding)*(1.-smoothstep(.39,.88,incline));
 		stone=mix(stone,vec3(.207,.361,.115),.55*moss);
 	}
+	if(coast==1){
+		grass=mix(vec3(.37,.20,.079),vec3(.75,.435,.156),sunpatch);
+		stone=mix(vec3(.275,.072,.035),vec3(.64,.242,.097),smoothstep(.28,.72,bedding));
+		float vein=smoothstep(.74,.89,fract(point.y*.115+brush*.22));
+		stone=mix(stone,vec3(.78,.414,.163),vein*.42);
+	}else if(coast==2){
+		stone=mix(vec3(.18,.255,.39),vec3(.61,.733,.83),seam*.38+sunpatch*.62);
+		stone=mix(stone,grass,.62*(1.-smoothstep(.12,.35,incline)));
+	}else if(coast==3){
+		grass=mix(vec3(.089,.207,.135),vec3(.356,.483,.226),sunpatch);
+		stone=mix(vec3(.075,.095,.155),vec3(.263,.306,.357),.52*seam+.48*field);
+		strand=mix(vec3(.34,.278,.194),vec3(.75,.622,.451),sunpatch);
+	}else if(coast==4){
+		grass=mix(vec3(.056,.228,.178),vec3(.244,.524,.301),sunpatch);
+		grass=mix(grass,vec3(.54,.517,.134),smoothstep(.57,.76,brush)*.43);
+		stone=mix(vec3(.106,.153,.154),vec3(.289,.374,.339),seam);
+	}else if(coast==5){
+		grass=mix(vec3(.347,.167,.057),vec3(.733,.477,.116),sunpatch);
+		grass=mix(grass,vec3(.50,.117,.028),woodland*(.26+brush*.37));
+		stone=mix(vec3(.203,.127,.104),vec3(.477,.335,.236),.43*seam+.57*field);
+	}
 	vec3 ground=mix(mix(grass,stone,rock),strand,sand*(1.-.78*ledge));
 	float sky_shadow=smoothstep(.59,.72,texture(grain,p*.0018+vec2(.74+TIME*.00014,.18)).r);
 	if(has_groves && landscape==0){
 		vec4 bank=texture(grove_map,(p-grove_rect.xy)/grove_rect.zw);
 		float mottling=texture(grain,p*.080+vec2(.1,.31)).r;
 		float shade=smoothstep(.09,.79,bank.r+(mottling-.5)*.24);
-		ground=mix(ground,vec3(.046,.131,.12),shade*.78);
+		vec3 undergrowth=coast==5 ? vec3(.218,.067,.027) : vec3(.046,.131,.12);
+		ground=mix(ground,undergrowth,shade*.78);
 		ground=mix(ground,vec3(.56,.345,.21),bank.a*(.72+.22*mottling)*(1.-ledge));
 	}
 	ALBEDO=ground*mix(vec3(1.),vec3(.86,.92,.96),sky_shadow*.65);

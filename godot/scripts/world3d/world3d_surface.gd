@@ -8,6 +8,10 @@ const HomeArchitecture = preload("res://scripts/world3d/home_architecture.gd")
 const WastelandArchitecture = preload("res://scripts/world3d/wasteland_architecture.gd")
 const SalvageFacilityFinish = preload("res://scripts/world3d/salvage_facility_finish.gd")
 const VergeArt = preload("res://scripts/world3d/battle_verge_art.gd")
+const IslandStudies = preload("res://scripts/world3d/island_studies.gd")
+var study_id := ""
+var study_canopy: Dictionary = {}
+var scenic_anchor := Vector2.INF
 var land: Dictionary = {}
 var projection = NativeProjection.new()
 var native_grid=Grid.new()
@@ -107,6 +111,7 @@ func build(parent: Node3D) -> Node3D:
 	root.set_meta("authority", "published native land; display only")
 	root.set_meta("units", "metres")
 	root.set_meta("core_origin", origin)
+	study_id = IslandStudies.for_grid(land.get("geography",{})) if has_grid and bool(get_meta("compact_illustration",false)) and bool(get_meta("battlefield_presentation",false)) else ""
 	_build_ground()
 	_build_water()
 	if has_grid:_build_inland_water()
@@ -121,6 +126,7 @@ func build(parent: Node3D) -> Node3D:
 		streets.append_array(land.get("town",{}).get("roads",[]))
 		preload("res://scripts/world3d/roadside_furnishings.gd").new().build(self,streets,_low)
 	_build_forest()
+	IslandStudies.plant(self,study_id)
 	if has_grid and is_instance_valid(verge) and verge.climate=="temperate":
 		preload("res://scripts/world3d/island_lagoon_art.gd").new().build(self)
 		if _has_temperate_headlands() and not _palm_parts.is_empty():
@@ -143,6 +149,8 @@ func _surface_material(color: Color, stone: bool = false, layer:int=1) -> Shader
 			material.shader=preload("res://shaders/island_painted_ground.gdshader")
 			material.set_shader_parameter("grain",grain)
 			material.set_shader_parameter("landscape",["temperate","winter","arid"].find(str(get_meta("landscape","temperate"))))
+			if not study_id.is_empty():
+				material.set_shader_parameter("coast",IslandStudies.SERIES[study_id][3])
 		elif bool(get_meta("battlefield_presentation",false)) and layer>0:
 			preload("res://scripts/world3d/survey_materials.gd").configure(material,str(get_meta("landscape","temperate")),layer)
 		_materials[key] = material
@@ -323,6 +331,9 @@ func _update_water(focus:Vector2,span:float)->void:
 	var extent:float=ceilf(maxf(512.0,span*3.5)/256.0)*256.0
 	var quantum:float=maxf(64.0,extent*.125)
 	var snapped:Vector2=(focus/quantum).floor()*quantum
+	# A wide oblique camera can see the near corner beyond a whole snap
+	# interval. Center the *visual* patch on its closest grid intersection.
+	if not study_id.is_empty(): snapped=(focus/quantum).round()*quantum
 	var depth_frame:=Rect2(snapped-Vector2.ONE*extent*.5,Vector2.ONE*extent)
 	if fixed_coast:depth_frame=frame.grow(128.)
 	if depth_frame==_water_frame:return
@@ -634,6 +645,11 @@ func _forest_chunk(chunk:Vector2i)->Node3D:
 	if not frame.intersects(Rect2(Vector2(chunk)*256.,Vector2(256.,256.))):return result
 	var rng:=RandomNumberGenerator.new();rng.seed=int(land.get("seed",714))+9281+chunk.x*7187+chunk.y*16927
 	var groups:Array=[[],[],[]]
+	var species_set := _tree_meshes
+	if not study_canopy.is_empty():
+		species_set = _tree_meshes.duplicate()
+		for slot in range(3 if study_id=="old_arsenal" else 2):
+			species_set[slot] = study_canopy
 	var seasonal:bool=is_instance_valid(verge) and verge.climate!="temperate"
 	var seasonal_trees:Array[Transform3D]=[]
 	var palms:Array[Transform3D]=[]
@@ -680,7 +696,7 @@ func _forest_chunk(chunk:Vector2i)->Node3D:
 			seasonal_trees.append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*size_m),world(point)))
 			continue
 		var species:int=rng.randi_range(0,maxi(0,_tree_meshes.size()-1))
-		var bounds:AABB=_tree_meshes[species].bounds
+		var bounds:AABB=species_set[species].bounds
 		var base_scale:float=(12.2 if has_grid else 10.0)/maxf(.01,bounds.size.y)
 		var basis:=Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*base_scale*rng.randf_range(.8,1.25))
 		var anchor:Vector3=world(point)-basis*Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)
@@ -688,7 +704,7 @@ func _forest_chunk(chunk:Vector2i)->Node3D:
 		if painted_shadows:painted_shadows.tree(self,point,bounds.size.y*basis.y.length(),"temperate")
 	for species:int in range(_tree_meshes.size()):
 		if groups[species].is_empty():continue
-		for part:Dictionary in _tree_meshes[species].parts:
+		for part:Dictionary in species_set[species].parts:
 			var multi:=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D;multi.mesh=part.mesh;multi.instance_count=groups[species].size()
 			for index:int in range(groups[species].size()):multi.set_instance_transform(index,groups[species][index]*part.transform)
 			var node:=MultiMeshInstance3D.new();node.name="Canopy_%d"%species;node.multimesh=multi;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if has_grid or not _low else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -723,6 +739,7 @@ func _populate_ground_props(chunk:Vector2i,parent:Node3D)->void:
 	for i:int in range(700 if _low else 1800):
 		var p:Vector2=Vector2(chunk)*256+Vector2(rng.randf(),rng.randf())*256
 		if not native_grid.contains(p):continue
+		if p.distance_squared_to(scenic_anchor)<6.*6.:continue
 		var cell:Vector2=(p-native_grid.origin)/native_grid.cell_size
 		var biome:String=native_grid.biome_at(clampi(roundi(cell.x),0,native_grid.columns-1),clampi(roundi(cell.y),0,native_grid.rows-1))
 		var h:float=height_at(p)
@@ -797,6 +814,7 @@ func _collect_tree_meshes(node:Node, transform:Transform3D, result:Array[Diction
 	for child:Node in node.get_children():_collect_tree_meshes(child,local,result)
 
 func _has_temperate_headlands()->bool:
+	if study_id in ["iron_citadel","storm_relay","old_arsenal"]:return false
 	return bool(get_meta("compact_illustration",false)) and str(land.get("geography",{}).get("id","")).begins_with("compact-")
 
 func set_detail(near:bool,focus:Vector2=Vector2.ZERO,span:float=500)->void:
