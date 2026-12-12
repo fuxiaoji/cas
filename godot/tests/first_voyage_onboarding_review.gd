@@ -41,24 +41,51 @@ func new_account(name:String):
 	var account=Economy.new(directory+name+".json")
 	check(account.load_state().get("ok",false),"actual economy creates isolated account "+name)
 	return account
+
+func opening_contract(story,book:String)->void:
+	check(story.state().selected==book and story.node().id=="v2c1-drifting" and story.chapter().line==0,book+" begins at the first drifting line")
+	check(story.node().get("perspective")=="first_person",book+" uses first-person perspective")
+	var cast:Dictionary=Data.chapter(book).cast
+	check(cast.warning_voice.name=="……" and cast.warning_voice!=cast.fsm_ai,book+" keeps the unknown voice separate from the assistant")
+	var lines:Array=story.visible_lines(story.node())
+	var warnings:Array=lines.filter(func(line):return line.get("speaker")=="warning_voice")
+	check(warnings.all(func(line):return line.get("text_effect")=="echo"),book+" every warning has the authored echo effect")
+	if book=="first-five-01":
+		check(warnings.size()==2 and lines.find(warnings[0])==1 and lines.find(warnings[1])==4,"current opening has two distinct warnings around the player's response")
+		check(warnings.map(func(line):return line.get("cue_id"))==["drift.warning","drift.cut"],"current warning precedes the interrupted warning")
+		check(warnings.map(func(line):return int(line.get("characters_per_second",0)))==[16,22],"current cues preserve both authored reading speeds")
+	else:
+		check(warnings.size()==3 and warnings[0].get("text_effect")=="echo","legacy opening retains its three warnings and first echo")
+		check(warnings.all(func(line):return int(line.get("characters_per_second",0))==24),"legacy warnings retain the original pace")
+	records.append({"book":book,"warnings":warnings.size(),"node":story.node().id})
+
+func legacy_opening()->void:
+	# Real older opt-in markers have no book field. Exercise the same persisted
+	# fallback as an existing player, independently of the new profile route.
+	var marked=new_account("older-opt-in")
+	marked.state.progression[Entry.KEY].erase("chapter")
+	check(marked.save_state().ok,"older opt-in marker saved to isolated profile")
+	var restored=Economy.new(marked.save_path)
+	check(restored.load_state().ok and not restored.state.progression[Entry.KEY].has("chapter"),"older marker loads without the new book field")
+	check(Entry.prepare_route(restored,"title").route=="canon_story","older marker still routes through the reader")
+	opening_contract(Story.new(restored),"chapter-01")
+
 func run()->void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	var normal:Dictionary={"main":FileAccess.get_sha256("user://cas_port_v1.json"),"backup":FileAccess.get_sha256("user://cas_port_v1.json.bak")}
 	var account=new_account("future-fresh")
 	check(Entry.pending(account),"actual new_profile opts in with an explicit marker")
+	check(account.state.progression[Entry.KEY].get("chapter")=="first-five-01","new profile explicitly selects the current opening book")
 	var result:Dictionary=Entry.prepare_route(account,"title")
 	check(result.get("ok",false) and result.get("route")=="canon_story","fresh account enters chapter one without a harbor detour")
 	var story=Story.new(account)
-	check(story.state().selected=="chapter-01" and story.node().id=="v2c1-drifting","new story begins at first-person drifting node")
-	check(Data.chapter("chapter-01").scenes[0].get("perspective")=="first_person","authored entry uses first-person perspective")
-	var warnings:Array=story.visible_lines(story.node()).filter(func(line):return line.get("speaker")=="warning_voice")
-	check(warnings.size()>=3 and warnings[0].get("text_effect")=="echo","unknown warning recurs with authored brief echo treatment")
-	check(Data.chapter("chapter-01").cast.warning_voice.name=="……" and Data.chapter("chapter-01").cast.warning_voice!=Data.chapter("chapter-01").cast.fsm_ai,"hallucination does not impersonate the later state-machine assistant")
+	opening_contract(story,"first-five-01")
+	legacy_opening()
 	check(story.move("next").get("ok",false),"reading first line saves an actual reading position")
 	var position:int=int(story.chapter().line)
 	var resumed=Economy.new(account.save_path)
 	check(resumed.load_state().ok and Entry.prepare_route(resumed,"title").route=="canon_story","reload resumes initial voyage directly")
-	check(int(Story.new(resumed).chapter().line)==position,"restart preserves the read line and never resets to zero")
+	check(Story.new(resumed).state().selected=="first-five-01" and int(Story.new(resumed).chapter().line)==position,"restart preserves the book and read line and never resets to zero")
 	# Explicit state fixtures below test branches only, not simulated gameplay.
 	var old=new_account("legacy-fixture")
 	old.state.progression.erase(Entry.KEY)
@@ -115,6 +142,7 @@ func actual_boot()->void:
 	if stage==null:return
 	check(stage.reader!=null and stage.reader.is_processing(),"first paragraph has a live reader, not a frozen empty text panel")
 	var service=Story.new(app.economy)
+	check(service.state().selected=="first-five-01","the normal cold boot uses the current opening book")
 	while int(service.chapter().line)<1:stage.reader.continue_reading();await process_frame
 	check(stage.get_node("Speaker").text=="……","warning voice uses an unknown identity nameplate")
 	check(stage.reader.text_effect=="echo","normal scene applies the authored transient warning effect")

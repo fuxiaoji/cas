@@ -3,7 +3,18 @@ extends RefCounted
 ## The authored 2026-11-14 canon is independent of the frozen v1 story.
 const IDS:Array[String]=["chapter-01","chapter-02","chapter-03"]
 const FIRST_FIVE:Array[String]=["first-five-01","first-five-02","first-five-03","first-five-04","first-five-05"]
+const CUE_FIELDS := ["actors", "tone", "caption", "text_effect", "characters_per_second", "advance_label"]
 static var cache:Dictionary={}
+
+# Cue names survive text edits. A staging note can never redirect the scene,
+# change the speaker or alter the player's choices and completion conditions.
+static func apply_cues(lines:Array, cues:Dictionary)->void:
+	for line:Dictionary in lines:
+		if not line.has("cue_id"):continue
+		var cue:Dictionary=cues.get(line.cue_id,{})
+		for field:String in CUE_FIELDS:
+			if cue.has(field):line[field]=cue[field]
+
 static func chapter(id:String)->Dictionary:
 	if not IDS.has(id) and not FIRST_FIVE.has(id):return {}
 	if not cache.has(id):
@@ -20,6 +31,7 @@ static func chapter(id:String)->Dictionary:
 				opening.cast["neighbor"]={"name":"山上住客"}
 				opening.cast["stranger"]={"name":"陌生女人"}
 				var script_book:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/chapter-one-dialogue.json"))
+				var cues:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/chapter-one-cues.json"))
 				var voices:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/story-first-five/chapter-one-voices.json"))
 				var backgrounds:Dictionary=book.get("scene_backgrounds",{})
 				for index in opening.scenes.size():
@@ -27,7 +39,9 @@ static func chapter(id:String)->Dictionary:
 					if book.replacements.has(scene_id):opening.scenes[index]=book.replacements[scene_id]
 					if backgrounds.has(scene_id):
 						opening.scenes[index]["background_asset"]=backgrounds[scene_id]
-					if script_book.script.has(scene_id):opening.scenes[index].lines=script_book.script[scene_id]
+					if script_book.script.has(scene_id):
+						opening.scenes[index].lines=script_book.script[scene_id]
+						apply_cues(opening.scenes[index].lines,cues)
 					elif voices.has(scene_id):
 						var spoken:int=0
 						for line in opening.scenes[index].lines:

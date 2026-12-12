@@ -2,6 +2,9 @@ extends RefCounted
 ## Quiet default view; precise controls live in the optional tactical drawer.
 const Design = preload("res://scripts/ui_design.gd")
 const Art = preload("res://scripts/character_art.gd")
+const FleetCommand = preload("res://scripts/fleet_command.gd")
+const FirstVoyage = preload("res://scripts/fleet_first_voyage.gd")
+const Kit = preload("res://scripts/harbor/harbor_kit.gd")
 const INK := Design.INK
 const MUTED := Design.MUTED
 const PAPER := Design.PAPER
@@ -29,6 +32,10 @@ var weather_label: Label
 var weather_image: TextureRect
 var weather_icons: Dictionary = {}
 var range_button: Button
+var help_button: Button
+var next_group: Button
+var last_selected := -1
+var first_voyage := false
 
 func _init(controller) -> void:
 	_battle = weakref(controller)
@@ -51,6 +58,7 @@ func action(parent: Control, text: String, x: float, y: float, w: float, h: floa
 	return button
 
 func _scene_title() -> String:
+	if first_voyage:return str(app.run.get("context",{}).get("title","雾线突围"))
 	var campaign:Variant=app.core.view.get("campaign",{})
 	if campaign is Dictionary and not str(campaign.get("missionLabel","")).is_empty():return str(campaign.missionLabel)
 	if not str(app.run.get("title","")).is_empty():return str(app.run.title)
@@ -61,6 +69,7 @@ func _scene_title() -> String:
 
 func build() -> void:
 	# A full world viewport never jumps or rescales when a drawer opens.
+	first_voyage = FirstVoyage.applies(app.core.view.get("chapter", {}))
 	app.sea = battle.create_map()
 	app.place(app.sea, app.page, 0, 0, 1600, 900)
 	app.sea.cards = app.cards
@@ -97,11 +106,17 @@ func build() -> void:
 	weather_label = app.label(weather_status, "", 560, 0, 1000, 900, 20, INK)
 	weather_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	weather_status.hide()
+	help_button = action(app.page, "航行帮助", 184, 112, 110, 42, _show_help)
+	help_button.name = "FleetHelpButton"
+	Kit.style(help_button, "sea", 18, 6)
+	next_group = action(app.page, "下一队", 304, 112, 96, 42, _cycle_group)
+	next_group.name = "NextFleet"
+	Kit.style(next_group, "sea" if first_voyage else "primary", 18, 6)
 	pane(app.page, 1210, 24, 140, 56)
 	battle.clock_label = app.label(app.page, "", 1228, 27, 115, 48, 25, INK)
 	battle.clock_label.add_theme_font_override("font", Design.font(600))
 	app.battle_status = battle.clock_label
-	app.pause_button = action(app.page, "开始", 1362, 24, 80, 56, app.toggle_pause, true)
+	app.pause_button = action(app.page, "开始", 1362, 24, 80, 56, app.toggle_pause, not first_voyage)
 	speed_button = action(app.page, "1×", 1454, 24, 62, 56, toggle_tools)
 	action(app.page, "菜单", 1528, 24, 54, 56, battle.open_pause_menu)
 	battle.state_label = app.label(app.page, "", 1194, 86, 300, 26, 18, PAPER)
@@ -168,6 +183,8 @@ func build() -> void:
 
 func configure_amphibious_layout()->void:
 	# Same command desk, with room for a distinct tactical/aviation tray below it.
+	help_button.hide()
+	next_group.hide()
 	app.place_reposition(fleet_scroll,28,610,572,108)
 	app.place_reposition(context,624,610,552,108)
 	for control in map_controls:
@@ -249,6 +266,8 @@ func refresh() -> void:
 		var events:Array=chapter.get("events",[])
 		objective.tooltip_text={"reach_and_extract":"抵达返航信标后，全队进入同一撤离区并开始撤离。","archive_and_extract":"收回指定信标档案，再带领全队集结撤离。","defeat_boss":"集中火力击败渊喉，驶离公开的攻击预警区。"}.get(kind,"")
 		objective.text={"reach_and_extract":"抵达信标 → 撤离","archive_and_extract":"回收档案 → 撤离","defeat_boss":"击败渊喉 · 避开预警"}.get(kind,"第五驱逐小队 · 突围")
+		if first_voyage:
+			objective.text="护送避难船 · 全队归航"
 		if kind=="reach_and_extract" and events.has("beacon_reached"):objective.text="信标已抵达 · 集结撤离"
 		if kind=="archive_and_extract" and salvage.get("cargo",[]).has("archive"):objective.text="档案已回收 · 集结撤离"
 		for key in ["collecting","extracting"]:
@@ -281,13 +300,37 @@ func refresh_weather() -> void:
 	var next := str(weather.get("next", ""))
 	weather_status.tooltip_text = "当前天气：%s\n能见度：%s%%\n%d秒后：%s（能见度 %s%%）" % [weather_label.text, str(weather.get("visibility", "—")), remaining, str(WEATHER_NAMES.get(next, next)), str(weather.get("next_visibility", "—"))]
 
+func _show_help() -> void:
+	FleetCommand.help(app, help_button)
+
+func _cycle_group() -> void:
+	var fleets: Array = app.core.view.get("fleets", [])
+	var current := -1
+	for i: int in fleets.size():
+		if int(fleets[i].id) == battle.fleet_id:
+			current = i
+			break
+	for offset: int in range(1, fleets.size()):
+		var group: Dictionary = fleets[(current + offset) % fleets.size()]
+		for ship: Dictionary in app.core.view.get("ships", []):
+			if int(ship.id) == int(group.get("leader", -1)):
+				battle.select("ship", ship)
+				return
+	app.notify({"message":"当前没有其他在队领舰。"})
+
 func refresh_fleet() -> void:
 	var ships: Array = app.core.view.get("ships", [])
+	var fleets: Array = app.core.view.get("fleets", [])
+	next_group.visible = help_button.visible and fleets.size() > 1
+	var group_index: Dictionary = {}
+	for i: int in fleets.size():
+		group_index[int(fleets[i].id)] = i + 1
 	var ids: Array = []
 	for ship in ships: ids.append(ship.id)
 	var signature := str(ids)
 	if signature != fleet_signature:
 		fleet_signature = signature
+		last_selected = -1
 		for child in fleet_strip.get_children(): child.queue_free()
 		fleet_cards.clear()
 		for ship in ships:
@@ -296,7 +339,7 @@ func refresh_fleet() -> void:
 				var selected: Dictionary = {}
 				for row in app.core.view.get("ships", []):
 					if int(row.id) == id: selected = row
-				battle.select("ship", selected))
+				if not selected.is_empty(): battle.select("ship", selected))
 			app.page.remove_child(card)
 			fleet_strip.add_child(card)
 			card.custom_minimum_size = Vector2(104, 122)
@@ -314,25 +357,18 @@ func refresh_fleet() -> void:
 				var face := TextureRect.new()
 				face.texture = crop
 				face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card.add_child(face)
 				face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				face.offset_left = 4; face.offset_right = -4; face.offset_top = 4; face.offset_bottom = -34
+				face.offset_left = 4; face.offset_right = -4; face.offset_top = 26; face.offset_bottom = -34
 			else:
-				var emblem:=TextureRect.new()
-				emblem.texture=Design.icon_texture("fleet")
-				emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-				emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE
-				card.add_child(emblem);emblem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				emblem.offset_left=20;emblem.offset_right=-20;emblem.offset_top=16;emblem.offset_bottom=-42
-				card.tooltip_text+="\n暂无对应角色素材 · 保留舰体显示"
+				FleetCommand.placeholder(card, id)
 			var name_label := Label.new()
 			name_label.text = str(ship.name)
 			name_label.add_theme_color_override("font_color", INK)
 			name_label.add_theme_font_override("font", Design.font(500))
-			name_label.add_theme_font_size_override("font_size", 20)
+			name_label.add_theme_font_size_override("font_size", 18)
 			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -347,34 +383,57 @@ func refresh_fleet() -> void:
 			hp.offset_left = 6; hp.offset_right = -6; hp.offset_top = -7; hp.offset_bottom = -3
 			var fill := StyleBoxFlat.new(); fill.bg_color = TEAL; fill.set_corner_radius_all(2)
 			hp.add_theme_stylebox_override("fill", fill)
-			fleet_cards[id] = {"button": card, "hp": hp}
+			fleet_cards[id] = {"button": card, "hp": hp, "badge": FleetCommand.card_badge(card), "label": name_label, "description": card.tooltip_text}
 	for ship in ships:
 		if fleet_cards.has(int(ship.id)):
 			var item: Dictionary = fleet_cards[int(ship.id)]
 			item.hp.max_value = maxf(1, float(ship.maxHp)); item.hp.value = float(ship.hp)
-			item.button.modulate = Color.WHITE if int(ship.id) == battle.ship_id else Color(0.88, 0.94, 0.95)
+			var number: int = group_index.get(int(ship.get("fleet", -1)), 0)
+			var lead := number > 0 and int(fleets[number - 1].get("leader", -1)) == int(ship.id)
+			var active: bool = app.selection_kind == "ship" or app.sea.editing
+			var selected: bool = active and int(ship.id) == battle.ship_id
+			FleetCommand.style_card(item, number, selected, active and int(ship.get("fleet", -1)) == battle.fleet_id, lead)
+			var group_name := str(fleets[number - 1].name) if number > 0 else "单舰"
+			item.button.tooltip_text = "%s\n%s%s · 耐久 %.0f%%" % [item.description, group_name, " · 领舰" if lead else "", item.hp.ratio * 100]
+			if selected and last_selected != int(ship.id):
+				last_selected = int(ship.id)
+				fleet_scroll.ensure_control_visible.call_deferred(item.button)
+	if app.selection_kind.is_empty():
+		last_selected = -1
+
+func _brief(text: String, y: int, width: int, pixels: int, tint: Color) -> Label:
+	var label: Label = app.label(context, text, 55, y, width, 210, pixels, tint)
+	label.max_lines_visible = 1
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.tooltip_text = text
+	return label
 
 func refresh_context() -> void:
 	# Controls remain stable between observation ticks; rebuild only on actual selection changes.
 	if app.selection_kind=="ruin":
 		for ruin in app.core.view.get("salvage",{}).get("ruins",[]):
 			if int(ruin.id)==int(app.selected.get("id",-1)): app.selected=ruin.duplicate(true)
-	var signature := str([app.selection_kind, battle.ship_id, battle.target_id, app.selected, app.sea.planned, battle.preview, battle.replay_mode, app.sea.editing, battle._ship().get("hp", 0)])
+	var remaining := maxi(0, int(battle.preview.get("executionReadyTick",0)) - int(app.core.view.get("tick",0)))
+	var orders := FleetCommand.route_status(battle._fleet())
+	var extracting := app.core.view.get("salvage", {}).get("extracting") is Dictionary
+	var signature := str([app.selection_kind, battle.ship_id, battle.fleet_id, battle.route_mode, battle.target_id, app.selected.get("id"), app.selected.get("collected"), app.sea.planned, battle.preview, remaining, battle._closed(), app.sea.editing, battle._ship().get("hp", 0), orders, extracting])
 	if signature == context_signature: return
 	context_signature = signature
 	for child in context.get_children(): context.remove_child(child); child.queue_free()
-	if app.selection_kind.is_empty() and app.sea.planned.is_empty(): return
+	if app.selection_kind.is_empty() and app.sea.planned.is_empty() and not app.sea.editing: return
 	pane(context, 0, 0, 1600, 900)
 	var title := str(battle._ship().get("name", "舰队"))
+	var group_name := str(battle._fleet().get("name", "当前编队"))
 	if not app.sea.planned.is_empty() or app.sea.editing:
-		title = "%s · %d个航点" % ["领舰航路" if battle.route_mode == "follow" else "同步航路", app.sea.planned.size()]
-		app.label(context, title, 55, 15, 1400, 240, 23, INK)
-		var route_hint:=str(battle.preview.get("error", "航路可用" if battle.preview.get("valid", false) else "点击海面添加航点"))
+		title = "草稿  %d  ｜  %s  ·  %s" % [app.sea.planned.size(), group_name, "领舰移动" if battle.route_mode == "follow" else "同步移动"]
+		_brief(title, 10, 1480, 22, Kit.INK).name = "FleetRouteTitle"
+		var route_hint:=str(battle.preview.get("error", "航路可用 · 尚未提交" if battle.preview.get("valid", false) else "等待第一个航点 · 尚未提交"))
 		if battle.route_mode=="sync" and battle.preview.has("executionChance"):
 			route_hint="同步执行 %.2f%% · 失败保持原航线"%(float(battle.preview.executionChance)*100.0)
 			var ready:=int(battle.preview.get("executionReadyTick",0))-int(app.core.view.get("tick",0))
 			if ready>0: route_hint+=" · %d秒后重试"%ready
-		app.label(context,route_hint,55,265,1450,160,20,MUTED)
+		_brief(route_hint, 225, 1480, 18, Kit.PENCIL)
 		action(context, "撤销一点", 55, 480, 430, 300, func(): app.sea.planned.pop_back(); battle.refresh_preview()).disabled = app.sea.planned.is_empty()
 		action(context, "取消草稿", 535, 480, 430, 300, battle.cancel_draft)
 		action(context, "下达航线", 1015, 480, 530, 300, battle.commit_route, true).disabled = not battle.preview.get("valid", false) or battle._closed()
@@ -383,15 +442,17 @@ func refresh_context() -> void:
 		var ruin: bool = app.selection_kind == "ruin"
 		var collected:bool=ruin and bool(app.selected.get("collected",false))
 		app.label(context, "沉船残骸" if ruin else "归航水域", 55, 15, 1400, 240, 24, INK)
-		app.label(context, "靠近后搜索战利品" if ruin else "集结舰队后开始撤离", 55, 270, 1400, 180, 20, MUTED)
-		action(context, ("已打捞" if collected else "打捞残骸") if ruin else "开始撤离", 55, 490, 900, 300, func(): app.issue({"op": "salvage_collect", "ruin": int(app.selected.id)} if ruin else {"op": "salvage_extract", "exit": int(app.selected.index)}), true).disabled = battle._closed() or collected
+		app.label(context, "靠近后搜索战利品" if ruin else "已申请接驳" if extracting else "全队集结后可申请接驳", 55, 270, 1400, 180, 20, MUTED)
+		action(context, ("已打捞" if collected else "打捞残骸") if ruin else ("撤离中" if extracting else "开始撤离"), 55, 490, 900, 300, func(): app.issue({"op": "salvage_collect", "ruin": int(app.selected.id)} if ruin else {"op": "salvage_extract", "exit": int(app.selected.index)}), true).disabled = battle._closed() or collected or (not ruin and extracting)
 		action(context, "航次货舱", 1015, 490, 530, 300, app.cargo_manifest)
 		return
-	app.label(context, title, 55, 15, 920, 260, 24, INK)
+	_brief(title, 20, 920, 23, Kit.INK).name = "FleetShipTitle"
 	var ship: Dictionary = battle._ship()
 	var hp := float(ship.get("hp", 0)) / maxf(1, float(ship.get("maxHp", 1))) * 100
 	app.label(context, "耐久 %.0f%%" % hp, 1040, 35, 500, 210, 20, MUTED)
-	app.label(context, "拖动舰旁炮 / 雷标记瞄准", 55, 275, 1440, 170, 20, MUTED)
+	var hint := "只读" if battle._closed() else orders
+	_brief("%s  ·  %s" % [group_name, hint], 235, 1480, 18, Kit.PENCIL).name = "FleetSelection"
 	for i in range(4):
 		var key: String = ["follow", "sync", "ship", "ai"][i]
-		action(context, ["领舰移动", "同步移动", "舰况", "战术 AI"][i], 55 + i * 380, 500, 350, 280, func(): battle.choose_route(key) if key in ["follow", "sync"] else battle.show_tab(key), i == 0)
+		var control := action(context, ["领舰移动", "同步移动", "舰况", "战术 AI"][i], 55 + i * 380, 500, 350, 280, func(): battle.choose_route(key) if key in ["follow", "sync"] else battle.show_tab(key), i == 0 and not first_voyage)
+		control.disabled = i < 2 and battle._closed()

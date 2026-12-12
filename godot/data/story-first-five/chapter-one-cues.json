@@ -1,0 +1,49 @@
+{
+  "drift.warning": {
+    "characters_per_second": 16,
+    "text_effect": "echo"
+  },
+  "drift.cut": {
+    "characters_per_second": 22,
+    "text_effect": "echo"
+  },
+  "drift.breathe": {
+    "characters_per_second": 24
+  },
+  "rescue.three": {
+    "characters_per_second": 42
+  },
+  "deck.turnip": {
+    "tone": "bright"
+  },
+  "deck.roll": {
+    "actors": [],
+    "caption": "货舱里 · 点名",
+    "characters_per_second": 29
+  },
+  "deck.extra": {
+    "actors": [],
+    "caption": "货舱里 · 点名",
+    "characters_per_second": 25
+  },
+  "chart.float": {
+    "tone": "concern"
+  },
+  "chart.pencil": {
+    "actors": [],
+    "characters_per_second": 27
+  },
+  "chart.handover": {
+    "tone": "resolve",
+    "advance_label": "查看归航任务  ›"
+  },
+  "return.last": {
+    "actors": [],
+    "caption": "甲板 · 天亮后",
+    "characters_per_second": 26
+  },
+  "return.extra": {
+    "actors": [],
+    "characters_per_second": 26
+  }
+}

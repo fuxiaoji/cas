@@ -4,10 +4,11 @@
     "v2c1-drifting": [
       {
         "speaker": "",
-        "text": "一根木刺扎在指腹里。我不敢松手，每松一根手指，木板就往浪里滑一点。远处有盏灯。我抬头去找，眼前却浮出一排排亮着的水下窗洞。"
+        "text": "木板上有根刺。浪一顶，刺就往我指肚里钻。我试着松了松手，整块板子差点溜走。远处有盏灯。我抬头去找，眼前却浮出一排排亮着的水下窗洞。"
       },
       {
         "speaker": "warning_voice",
+        "cue_id": "drift.warning",
         "text": "不要打开星门。"
       },
       {
@@ -16,10 +17,11 @@
       },
       {
         "speaker": "",
-        "text": "我以为她就在木板另一头。伸手一摸，那里只有水。我想喊人，才发现连自己的名字都记不得。"
+        "text": "声音近得像是有人趴在木板另一头。我伸手去摸，扑了个空。我想喊一声，报上自己的名字。嘴张了半天。叫什么来着？"
       },
       {
         "speaker": "warning_voice",
+        "cue_id": "drift.cut",
         "text": "不管谁来找你，都不要——"
       },
       {
@@ -28,8 +30,9 @@
       },
       {
         "speaker": "jintsu",
-        "text": "抓紧！对，跟着我调整呼吸。再来一次！",
-        "source_text": "しっかりつかまって！ そう、息を合わせて。もう一度！",
+        "cue_id": "drift.breathe",
+        "text": "抓紧。看着我，吸气……对。再来一次。",
+        "source_text": "しっかりつかまって。私を見て、息を吸って……そう。もう一度。",
         "source_locale": "ja-JP"
       }
     ],
@@ -54,7 +57,7 @@
       },
       {
         "speaker": "",
-        "text": "她们没有先问我从哪里来。德雷顿用毯子裹住我的肩；另一个长着一模一样面孔的德雷顿正从后舱取来干净纱布。我眨了眨眼，以为自己还没从海水的幻觉里醒来。"
+        "text": "德雷顿腾出两只手，往我肩上裹了条毯子。我低头一看，她的手还在给我包指头。再一抬眼，两张一模一样的脸一块儿看着我。"
       },
       {
         "speaker": "player",
@@ -62,8 +65,9 @@
       },
       {
         "speaker": "drayton",
-        "text": "这艘船上有三个我。现在先别数了。",
-        "source_text": "There are three of me on this ship. Don't count them now.",
+        "cue_id": "rescue.three",
+        "text": "船上一共三个。我去拿干纱布了，待会儿你别吓一跳。",
+        "source_text": "Three of me aboard. I'm fetching dry gauze, too. Don't jump when I get back.",
         "source_locale": "en-US"
       },
       {
@@ -86,10 +90,11 @@
     "v2c1-wet-deck": [
       {
         "speaker": "",
-        "text": "听见她们说话时，我先听见两种语言。一种像流水被石子截断，另一种几乎跟风一样快。耳边贴上一只临时耳机后，主角视野才出现两行细字：上面是声音本来的样子，下面是我能读懂的翻译。"
+        "text": "两种语言在我耳边抢着说话。有人替我夹好一只临时耳机，眼前浮出两行小字。上面那行我看不懂，下面那行倒是认得。字字都认得。"
       },
       {
         "speaker": "fletcher",
+        "cue_id": "deck.turnip",
         "text": "欢迎上船。我们的翻译器说，你的名字是“漂浮的萝卜”。",
         "source_text": "Welcome aboard. Our translator says your name is ‘Drifting Turnip.’",
         "source_locale": "en-US"
@@ -136,11 +141,11 @@
       },
       {
         "speaker": "",
-        "text": "一小阵不合时宜的安静。神通没有追问。她先拧干一块毛巾，递给我，再把那片异常记进海图边的空白栏。"
+        "text": "神通把毛巾拧干，递给我。她在海图边上写了个“门”字，笔尖悬了一会儿，又在旁边添了个问号。"
       },
       {
         "speaker": "fsm_ai",
-        "text": "临时权限连接成功。我能翻译收到的通信，整理你实际看见的航迹；无法读取遗失的记忆。"
+        "text": "临时连接已建立。我能翻译来电，整理你眼前的航迹。你的记忆，我读不到。"
       },
       {
         "speaker": "player",
@@ -148,7 +153,7 @@
       },
       {
         "speaker": "fsm_ai",
-        "text": "不是。连接建立之前的声音没有可信采集记录。"
+        "text": "不是我。我刚刚才接进来，没有你说的那段录音。"
       },
       {
         "speaker": "fletcher",
@@ -196,7 +201,7 @@
       },
       {
         "speaker": "",
-        "text": "神通将“左、右、停、跟上”画成四个小符号。弗莱彻故意把“停”画得很夸张，德雷顿则把那只医用箱放到了再也不会滑落的位置。人们并不因为语言不同就无法相处，只是必须学着不把误会当作对方的过错。"
+        "text": "神通画了四个记号，左、右、停、跟上。弗莱彻把“停”描得又粗又黑，举到我鼻尖底下。德雷顿蹲在她背后，给那只医用箱多系了一道绳。"
       },
       {
         "speaker": "player",
@@ -210,11 +215,13 @@
       },
       {
         "speaker": "",
-        "text": "走过半暗的货舱时，我终于知道这不是一艘专门载人的船。帆布裹着备件，靠近舷侧是扎在一起的床垫；一口锅用皮带固定在桌边。阿禾用两枚螺母压住一本花名册，每念一个名字，便把一段铅笔头挪到下一格。"
+        "cue_id": "deck.roll",
+        "text": "货舱里，床垫挤在备件堆旁，连饭锅都拿皮带拴在桌上。阿禾用两枚螺母压住花名册。每有人应一声“到”，她就把手里那截铅笔往下挪一格。"
       },
       {
         "speaker": "ahe",
-        "text": "四十五个。都在。加上刚刚捞上来的——四十六个。她看着我，停笔，没有问我能不能付钱。"
+        "cue_id": "deck.extra",
+        "text": "四十五。都在了。再加上你，四十六……名字想不起来也行。我在底下给你画一格。"
       },
       {
         "speaker": "player",
@@ -252,7 +259,7 @@
       },
       {
         "speaker": "fsm_ai",
-        "text": "已观察到三个接触目标转向。本席数据支持“可能正在追踪信标”，不支持确定其动机。"
+        "text": "我看见三个目标转了向。它们可能在追信标。再多的，我看不出来。"
       },
       {
         "speaker": "jintsu",
@@ -261,10 +268,78 @@
         "source_locale": "ja-JP"
       }
     ],
+    "v2c1-first-order": [
+      {
+        "speaker": "fletcher",
+        "cue_id": "chart.float",
+        "text": "刚才还直冲咱们来呢。你瞧，那块浮板就在它跟前，碰都没碰。",
+        "source_text": "It came straight at us. Look, the board's right there. It hasn't even touched it.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "perkins",
+        "text": "也许是碰巧。神通，出口过不去了。",
+        "source_text": "Could be luck. Jintsu, the way out is blocked.",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "信标的回收锁卡住了。丢了它，后面那条避难船的拖缆往哪儿挂？",
+        "source_text": "信標の回収ロックが外れない。捨てたら、後ろの避難船の曳き綱をどこに掛けるの？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fsm_ai",
+        "text": "我把刚才的航迹标在海图上了。西边浅滩有两处空白。那里究竟有什么，我看不见。"
+      },
+      {
+        "speaker": "player",
+        "text": "神通，能借我看一眼吗？我好像……知道怎么回去。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "海图给你。先告诉我，你说的“回去”，算上后头那条船了吗？",
+        "source_text": "はい、海図。ひとつ聞かせて。あなたの言う「帰る」には、後ろの船も入ってる？",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "player",
+        "text": "算上了。我把线画到这里就停。她们没跟上来，我就不往下画。"
+      },
+      {
+        "speaker": "perkins",
+        "text": "自己的名字都忘了，倒还认得海图？",
+        "source_text": "You can't remember your name, but you can still read a chart?",
+        "source_locale": "en-US"
+      },
+      {
+        "speaker": "player",
+        "text": "我也想知道为什么。……铅笔能借我一下吗？"
+      },
+      {
+        "speaker": "",
+        "cue_id": "chart.pencil",
+        "text": "神通往后看了一眼。舷边的孩子还在往盆里拧湿衣裳，连一滴淡水也舍不得洒。有人往我手里塞了截短得快要捏不住的铅笔。"
+      },
+      {
+        "speaker": "jintsu",
+        "text": "你来画。什么时候走，我来定。手别攥那么紧，刚包好的。",
+        "source_text": "あなたが引いて。いつ出るかは私が決める。そんなに握りしめないで。手当てしたばかりでしょう。",
+        "source_locale": "ja-JP"
+      },
+      {
+        "speaker": "fletcher",
+        "cue_id": "chart.handover",
+        "text": "我这边、神通、还有避难船。三声“到”，少一声你就叫停。记得怎么比画吧？",
+        "source_text": "My group, Jintsu, and the refugee boat. Three check-ins. If we're one short, call a halt. Remember the sign?",
+        "source_locale": "en-US"
+      }
+    ],
     "v2c1-after-breakout": [
       {
         "speaker": "",
-        "text": "天亮时，德雷顿把湿名册摊在甲板上。帕金斯逐艘叫号，神通靠着舷栏等最后一声答复。直到最慢的那条船也回了话，她才在名册下写下“归港”。"
+        "cue_id": "return.last",
+        "text": "天已经亮了。帕金斯挨个叫号，神通的笔停在湿名册上。过了好一会儿，耳机里才响起第三声“到”。她这才落笔，写下“归港”。"
       },
       {
         "speaker": "fletcher",
@@ -294,11 +369,12 @@
       },
       {
         "speaker": "",
-        "text": "阿禾把那截铅笔头放回册子上方。她一直攥着漏水的小茶桶，点完人，才把桶搁到甲板上。"
+        "cue_id": "return.extra",
+        "text": "阿禾腾出一只手接过铅笔，另一只还攥着那只漏水的小茶桶。点到最底下那格，她没出声，只抬起头看我。"
       },
       {
         "speaker": "player",
-        "text": "下回也给最慢的船留时间。我们能一起回来，我才肯签归港。"
+        "text": "到。……神通，下回也等最慢的那条船。人都回来了，我才肯签归港。"
       },
       {
         "speaker": "jintsu",

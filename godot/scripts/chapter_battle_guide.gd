@@ -1,6 +1,7 @@
 extends Control
 ## A companion to the real battle controller. It observes accepted commands and public observations.
 const Design=preload("res://scripts/ui_design.gd")
+const FirstVoyage=preload("res://scripts/fleet_first_voyage.gd")
 var app
 var stage_id:=""
 var step_id:=""
@@ -23,6 +24,7 @@ func bind()->void:
 	$Card.add_theme_stylebox_override("panel",Design.box(Color(.97,.985,.98,.97),7,Color(.65,.82,.82)))
 	var ring:=Design.box(Color(0,0,0,0),6,Color("efcb7d"));ring.set_border_width_all(3);$Focus.add_theme_stylebox_override("panel",ring)
 	Design.apply_button($Card/Action,true);Design.apply_button($Card/Collapse,false,true);Design.apply_button($Reopen,false,true)
+	if FirstVoyage.applies(app.core.view.get("chapter",{})):FirstVoyage.style(self)
 	$Card/Action.pressed.connect(func():if action.is_valid():action.call();_observe())
 	$Card/Collapse.pressed.connect(func():collapsed=true;$Card.hide();$Focus.hide();$Reopen.show())
 	$Reopen.pressed.connect(func():collapsed=false;$Reopen.hide();$Card.show();_observe())
@@ -98,13 +100,23 @@ func _observe_canon(chapter:Dictionary)->void:
 		if not bool(candidate.get("done",false)):
 			step=candidate
 			break
-	if step.is_empty():
+	var first_voyage:=FirstVoyage.applies(chapter)
+	if step.is_empty() and not first_voyage:
 		_set_step("canon_wait","目标已完成，确认返航","保持时间推进，等待实际战报。若还在海上，按归航区提示完成撤离。","",Callable())
 		return
-	var ident:String=str(step.get("id",step.get("action","current")))
+	var ident:String=str(step.get("id",step.get("action","wait")))
 	var raw_action:String=str(step.get("action",""))
 	var kind:String={"search_salvage":"search","salvage_extract":"extract","gun":"focus_fire"}.get(raw_action,raw_action)
 	if kind=="route":kind="rally" if ident=="rally" else "escort" if ident=="escort" else "move"
+	set_meta("canon_native_step",ident)
+	set_meta("canon_native_action",kind)
+	set_meta("canon_native_command",raw_action)
+	var steps:Array=chapter.get("tutorialSteps",[])
+	var index:int=steps.size() if step.is_empty() else steps.find(step)+1
+	if first_voyage and kind in ["move","escort","rally","extract",""]:
+		FirstVoyage.observe(self,step,kind)
+		$Card/Chapter.text="首航  %d / %d     ·     %s" % [index,steps.size(),"航行中" if app.running else "已暂停"]
+		return
 	var label:String=str(step.get("label","完成海图上的当前目标"))
 	var title:String=label
 	var body:String=""
@@ -174,11 +186,7 @@ func _observe_canon(chapter:Dictionary)->void:
 		_:
 			body=label
 	_set_step("canon_"+ident,title,body,button,callback,focus)
-	set_meta("canon_native_step",ident)
-	set_meta("canon_native_action",kind)
-	set_meta("canon_native_command",raw_action)
-	var tutorial:Dictionary=chapter.get("tutorial",{})
-	$Card/Chapter.text="第五小队 · "+str(chapter.get("title","实战引导"))+"  "+str(int(tutorial.get("completeSteps",0))+1)+" / "+str(tutorial.get("totalSteps",chapter.get("tutorialSteps",[]).size()))
+	$Card/Chapter.text="第五小队 · %s  %d / %d" % [str(chapter.get("title","实战引导")),index,steps.size()]
 
 func _locate_canon_step(step:Dictionary)->void:
 	var point:Variant=step.get("point")
@@ -213,6 +221,9 @@ func _canon_recovery_hint()->bool:
 		if not reason.is_empty():
 			_set_step("canon_route_blocked","这条草稿还不能下达",reason+"。暂停后调整航点，绕开陆地与危险接触。","继续调整航线",func():app.battle_controller.choose_route("follow"))
 			return true
+	# On the escort run a prior stop remains in the log even after arrival.
+	# Check it against actual positions in FirstVoyage before suggesting a reroute.
+	if FirstVoyage.applies(app.core.view.get("chapter",{})):return false
 	for fleet in app.core.view.get("fleets",[]):
 		if not str(fleet.get("notice","")).contains("因航行危险停止"):continue
 		var has_live_ship:bool=app.core.view.get("ships",[]).any(func(ship):return int(ship.get("fleet",-1))==int(fleet.id) and float(ship.get("hp",0))>0)

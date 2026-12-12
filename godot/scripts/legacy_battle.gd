@@ -212,11 +212,12 @@ func choose_route(mode: String) -> void:
 	route_mode = mode
 	app.sea.editing = true
 	refresh_preview()
-	app.notify({"message": "点击海图添加航点；拖动已画航点可修改，确认前不改变舰队命令。"})
+	app.notify({"message": "%s · 正在编辑航线" % str(_fleet().get("name", "当前编队"))})
 
 func cancel_draft(record_user := true) -> void:
 	if record_user and not app.sea.planned.is_empty():
 		record_signal("draftCancelled")
+		app.notify({"message":"已取消草稿，原航线保留。"})
 	app.sea.planned.clear()
 	app.sea.editing = false
 	preview = {}
@@ -227,17 +228,56 @@ func cancel_draft(record_user := true) -> void:
 	rebuild()
 
 func commit_route() -> void:
+	if _closed():
+		app.notify({"ok":false, "message":"这支编队当前只可查看，无法下达航线。"})
+		return
 	if not preview.get("valid", false):
 		app.notify({"ok": false, "message": preview.get("error", "先选择机动方式并在海图添加航点。")})
 		return
 	var points: Array = []
 	for point in app.sea.planned:
 		points.append({"x": point.x, "y": point.y})
+	var recipient := str(_fleet().get("name", "当前编队"))
 	var response: Dictionary = app.issue({"op": "route", "fleet": fleet_id, "mode": route_mode, "speed": cruise, "points": points})
 	if response.get("ok", false):
 		cancel_draft(false)
+		app.notify({"message":"%s · 已提交 %d 个航点" % [recipient, points.size()]})
+
+func _can_switch_group(next: int) -> bool:
+	if next == fleet_id or app.sea.planned.is_empty():
+		return true
+	app.notify({"message":"%s 还有草稿 · 未切换编队" % str(_fleet().get("name","当前编队"))})
+	return false
+
+func _inspect_ship(id: int) -> void:
+	for ship: Dictionary in app.core.view.get("ships", []):
+		if int(ship.id) == id:
+			select("ship", ship)
+			return
+
+func _select_group(id: int) -> void:
+	if _can_switch_group(id):
+		fleet_id = id
+		ship_id = int(_fleet().leader)
+		app.sea.selected_ship = ship_id
+		app.sea.draft_leader = ship_id
+		app.sea.readonly = _closed()
+		app.selection_kind = "ship"
+		app.selected = _ship()
+		if app.sea.planned.is_empty():
+			cancel_draft(false)
+			return
+	rebuild()
 
 func select(kind: String, object: Dictionary) -> void:
+	if kind == "ship" and not _can_switch_group(int(object.get("fleet", fleet_id))):
+		# Main.select_object may already have updated the selection before delegation.
+		app.selection_kind = "ship"
+		app.selected = _ship()
+		app.sea.selected_ship = ship_id
+		app.sea.queue_redraw()
+		rebuild()
+		return
 	app.selection_kind = kind
 	app.selected = object
 	# The retained firing target is distinct from explicitly opening monster intelligence.
@@ -246,6 +286,8 @@ func select(kind: String, object: Dictionary) -> void:
 		ship_id = int(object.id)
 		fleet_id = int(object.get("fleet", fleet_id))
 		app.sea.selected_ship = ship_id
+		app.sea.draft_leader = int(_fleet().get("leader", ship_id))
+		app.sea.queue_redraw()
 		tab = "ship"
 	elif kind == "contact":
 		if str(object.id).begins_with("R"):
@@ -386,7 +428,7 @@ func render_fleet() -> void:
 	if fleet.is_empty():
 		_label("当前没有可指挥编队。")
 		return
-	_choice("选择编队", names, ids, fleet_id, func(value): fleet_id = int(value); ship_id = int(_fleet().leader); cancel_draft(false))
+	_choice("选择编队", names, ids, fleet_id, _select_group)
 	_label("%s   %d艘在队" % [str(fleet.name), fleet.get("members", []).size()], 25, GOLD)
 	if _ai_ally(int(fleet.id)):_label("AI队友独立指挥 · 可查看舰况",18,MUTED)
 	_label("当前 %.1f节   可用上限 %.1f节" % [float(fleet.get("actual", 0)), float(fleet.get("maxSpeed", 0))], 18, MUTED)
@@ -442,7 +484,7 @@ func render_ship() -> void:
 	for own in app.core.view.get("ships", []):
 		names.append(str(own.name)+(" · AI队友" if _ai_ally(int(own.get("fleet",0))) else ""))
 		ids.append(int(own.id))
-	_choice("查看舰艇", names, ids, ship_id, func(value): ship_id = int(value);fleet_id=int(_ship().get("fleet",fleet_id));app.sea.selected_ship = ship_id;app.sea.readonly=_closed();rebuild())
+	_choice("查看舰艇", names, ids, ship_id, _inspect_ship)
 	if not ship.get("systems", {}).get("radars", []).is_empty():
 		_button("查看舰上雷达", radar_dialog)
 	_label("舰体耐久 %.1f / %.1f DP" % [float(ship.hp), float(ship.maxHp)], 18, MUTED)

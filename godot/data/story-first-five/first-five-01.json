@@ -1,5 +1,6 @@
 {
   "scene_backgrounds": {
+    "v2c1-wet-deck": "res://assets/backgrounds/night-sea-v2.png",
     "v2c1-protocol-found": "res://assets/story/chapter1/archive-room-v1.png",
     "v2c1-protocol-choice": "res://assets/story/chapter1/archive-room-v1.png",
     "v2c1-keep-word": "res://assets/story/chapter1/archive-room-v1.png",
@@ -33,6 +34,17 @@
       "design_minutes": 5,
       "action_type": "native_battle",
       "objective": "选中舰娘卡，画航线并确认命令。第五驱逐舰小队、神通和避难船全部进入归航水域后，点撤离区开始撤离。",
+      "guide_goal": "让第五驱逐舰小队、神通和避难船一起回港。",
+      "guide_pages": [
+        ["选一支编队", "进入海图后，点下方的舰娘卡。找不到她时，可以点「定位并选择领舰」。"],
+        ["准备画线", "点引导里的「准备画航线」。刚才选中的编队会等你画好再走。"],
+        ["放一个航点", "在开阔的水面点一下。金色线条是草稿，画错还可以改。"],
+        ["确认草稿", "点「下达航线」。海图暂停时，编队会等到时间继续才动。"],
+        ["让时间继续", "点右上角的「开始」。需要想一想，随时可以再暂停。"],
+        ["等大家到齐", "分别给第五驱逐舰小队、神通和避难船画线，让三支编队都进入同一个归航圈。"],
+        ["选中归航圈", "三支编队都到齐时，点海图上的撤离区。只进圈还不会自动回港。"],
+        ["回港", "点「开始撤离」。保持时间推进，等到这趟航程结束。"]
+      ],
       "optional": false,
       "action": {
         "type": "native_battle",
